@@ -345,6 +345,28 @@ table.edt input[type=checkbox]{width:16px;height:16px}
 .srv-acoes .btn{background:var(--sb-2);border-color:var(--sb-line);color:var(--sb-hi)}
 @media (max-width:900px){.srv-acoes{flex-direction:row;align-items:center}.srv-acoes #srv-status{display:none}}
 @media (prefers-reduced-motion:no-preference){.btn,.sb nav a,tbody tr td{transition:background-color .12s}}
+/* Visual mais limpo: menos caixas e bordas */
+#app{gap:20px}
+.panel,.card,.banner,.area,.req,.tbl-wrap{border-color:transparent;box-shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.04)}
+.panel-h,.area-h{background:transparent;border-bottom-color:rgba(127,140,160,.18)}
+.panel-h{padding-top:12px}
+.banner-kv{background:transparent;border-top-color:rgba(127,140,160,.18)}
+.banner-kv div{border-right:0}
+.banner-kv div+div{padding-left:8px}
+th{background:transparent;border-bottom:1px solid rgba(127,140,160,.22)}
+th,td{border-bottom-color:rgba(127,140,160,.14)}
+.stats{background:transparent;border:0;box-shadow:none;gap:12px}
+.stat{background:var(--surface);border:0!important;border-radius:var(--r);box-shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.04)}
+.toolbar{border-bottom-color:rgba(127,140,160,.18)}
+textarea[readonly]{border-color:transparent}
+.composer{border-top-color:rgba(127,140,160,.18)}
+.msg{border-bottom-color:rgba(127,140,160,.14)}
+.callout{border-color:transparent}
+.area-f{padding-top:4px}
+.area-alt{padding-top:0}
+.pill,.tag{border-color:transparent!important}
+.panel-h,.area-h{border-bottom-color:transparent}
+.area-h{padding-bottom:4px}
 </style>
 
 <div class="app">
