@@ -3,6 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 /* Layout: menu lateral fixo (navegação) + área de trabalho com barra superior (trilha + ações) e conteúdo em painéis/tabelas */
@@ -405,6 +406,50 @@ textarea[readonly]{border-color:transparent}
 .pill,.tag{border-color:transparent!important}
 .panel-h,.area-h{border-bottom-color:transparent}
 .area-h{padding-bottom:4px}
+/* Layout A: clínico claro */
+:root{--bg:#f6f7f6;--surface:#ffffff;--surface-2:#f4f6f5;--ink:#1b2422;--muted:#5b6663;--line:#dfe4e2;--line-2:#e9ecea;--field:#cdd4d1;
+  --accent:#0f766e;--accent-2:#0b5d57;--accent-soft:#e6f2f0;--on-accent:#ffffff;
+  --sb:#ffffff;--sb-2:#eef3f1;--sb-ink:#3d4845;--sb-hi:#0b5d57;--sb-line:#e3e7e5;--info-line:#b9dcd6;
+  --f-ui:"Inter","Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Arial,sans-serif;--r:8px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--accent:#5cc2b5;--accent-2:#7fd3c8;--accent-soft:#16302d;--on-accent:#0b1a18;--sb-hi:#ffffff;--info-line:#2a4a46}}
+:root[data-theme="dark"]{--accent:#5cc2b5;--accent-2:#7fd3c8;--accent-soft:#16302d;--on-accent:#0b1a18;--sb-hi:#ffffff;--info-line:#2a4a46}
+body{font-size:14px}
+.sb{border-right:1px solid var(--sb-line)}
+.sb-brand{border-bottom-color:transparent;padding:18px 16px 10px}
+.sb-brand b{color:var(--ink)}
+.sb-brand .sb-logo{display:grid;color:#fff;font-size:11px}
+.sb .grp{color:var(--muted)}
+.sb nav a{padding:9px 10px;border-radius:8px;font-size:13.5px}
+.sb nav a.on{background:var(--accent-soft);color:var(--accent-2);box-shadow:none;font-weight:600}
+.sb nav a:hover{background:var(--sb-2);color:var(--accent-2)}
+.sb-user select{color:var(--sb-ink)}
+.sb-who b{color:var(--ink)}
+.sb-perfil .edit{color:var(--muted)}
+.topbar{background:var(--bg);border-bottom-color:transparent}
+#app{padding-top:20px}
+.panel,.card,.banner,.area,.req,.tbl-wrap,.stat{border-radius:12px}
+.banner-top{padding:18px 20px 10px}
+.banner-top h1{font-size:22px;font-weight:700}
+.banner-kv{padding:0 4px}
+.prog{padding:6px 20px 18px;display:flex;flex-direction:column;gap:8px}
+.prog-h{display:flex;justify-content:space-between;gap:12px;font-size:13px}
+.prog-bar{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px}
+.prog-bar>div{display:flex;flex-direction:column;gap:6px;min-width:0}
+.prog-bar i{display:block;height:6px;border-radius:3px;background:var(--line)}
+.prog-bar .done i{background:var(--accent)}
+.prog-bar .alta i{background:var(--field)}
+.prog-bar span{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:640px){.prog-bar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tabs button{padding:11px 16px;font-size:13.5px}
+.area-h h3{font-size:15px}
+.obj-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.obj-side{display:flex;flex-direction:column;gap:16px;min-width:0}
+.obj-side .caso-2{grid-template-columns:1fr}
+.eq-mini{display:flex;flex-direction:column;gap:10px}
+.eq-row{display:flex;gap:10px;align-items:center;min-width:0}
+.eq-row b{display:block;font-weight:600;font-size:13px}
+.eq-row .small{display:block}
+@media (max-width:1180px){.obj-grid{grid-template-columns:minmax(0,1fr)}}
 </style>
 
 <div class="app">
@@ -821,7 +866,7 @@ function vPTS(p){
   else if(s.k==='ready') call=`<div class="callout ready"><div><b>${GOV()?'Todos assinaram pelo gov.br.':'Todas as áreas preencheram.'}</b> ${isResp?'Gere a ficha, explique ao paciente/responsável e registre a assinatura.':'Aguardando o responsável colher a assinatura.'}</div><div class="row"><a class="btn primary" href="#ficha-${p.id}">Ver ficha para impressão</a></div></div>`;
   else if(s.k==='signed') call=`<div class="callout signed"><div><b>Assinado em ${fmtD(p.assinadoEm)}.</b> Novo PTS previsto para ${fmtD(s.venc)} (12 meses).</div><div class="row"><a class="btn" href="#ficha-${p.id}">Ver ficha</a></div></div>`;
   else if(s.k==='late'&&p.assinadoEm) call=`<div class="callout late"><div><b>12 meses de tratamento completados em ${fmtD(s.venc)}.</b> Faça um novo PTS para continuidade do tratamento.</div><div class="row"><a class="btn" href="#ficha-${p.id}">Ver ficha anterior</a>${isResp?`<button class="btn primary" data-act="renovar" data-id="${p.id}">Abrir novo PTS</button>`:''}</div></div>`;
-  else call=`<div class="callout ${s.k==='late'?'late':'info'}"><div><b>${ft.length} de ${at.length} áreas concluídas.</b> ${p.prazo?(s.k==='late'?'O prazo terminou em ':'Prazo: ')+fmtD(p.prazo)+'.':''} ${at.filter(a=>!p.areas[a.k]?.concluidoEm).map(a=>esc(a.nome)).join(', ')?'Faltam: '+at.filter(a=>!p.areas[a.k]?.concluidoEm).map(a=>esc(a.nome)).join(', ')+'.':''}</div>${isResp?`<button class="btn" data-act="copiar-aviso" data-id="${p.id}">Copiar aviso para a equipe</button>`:''}</div>`;
+  else call=`<div class="callout ${s.k==='late'?'late':'info'}"><div>${p.prazo?(s.k==='late'?'O prazo terminou em ':'Prazo: ')+fmtD(p.prazo)+'.':''} ${at.filter(a=>!p.areas[a.k]?.concluidoEm).map(a=>esc(a.nome)).join(', ')?'Faltam: '+at.filter(a=>!p.areas[a.k]?.concluidoEm).map(a=>esc(a.nome)).join(', ')+'.':''}</div>${isResp?`<button class="btn" data-act="copiar-aviso" data-id="${p.id}">Copiar aviso para a equipe</button>`:''}</div>`;
 
   const areaCard=a=>{
     const pid=p.equipe[a.k];
@@ -855,7 +900,7 @@ function vPTS(p){
   if(tab==='discussao')setTimeout(()=>{marcarLido(p);const b=$('#msgs');if(b)b.scrollTop=b.scrollHeight},0);
   const sn=v=>v==='sim'?'Sim':v==='nao'?'Não':'—';
   let pane='';
-  if(tab==='objetivos')pane=`<div class="stack">${casoPanel(p)}${AREAS.map(areaCard).join('')}</div>`;
+  if(tab==='objetivos')pane=`<div class="obj-grid"><div class="stack">${AREAS.map(areaCard).join('')}</div><aside class="obj-side" aria-label="Caso e equipe">${casoPanel(p)}${equipeMini(p)}</aside></div>`;
   else if(tab==='discussao')pane=`<section class="panel chat"><div class="panel-h"><h2>Discussão do caso</h2><span class="small muted">${p.mensagens.length} mensage${p.mensagens.length===1?'m':'ns'}</span></div>
      <div class="msgs" id="msgs">${msgs||'<div class="empty">Nenhuma mensagem. Use este espaço para alinhar condutas com a equipe.</div>'}</div>
      ${podeFalar?`<form class="composer" id="form-msg" data-id="${p.id}"><label class="f" for="msg-txt">Nova mensagem para a equipe<textarea id="msg-txt" placeholder="Ex.: A família relatou piora do sono…"></textarea></label><div class="row" style="justify-content:space-between"><span class="small muted">Enter envia · Shift+Enter quebra linha</span><button class="btn primary" type="submit">Enviar</button></div></form>`:`<div class="composer small muted">Só a equipe deste PTS pode escrever aqui.</div>`}
@@ -889,9 +934,9 @@ function vPTS(p){
     <div><dt>Nascimento</dt><dd class="num">${fmtD(p.nasc)||'—'}</dd></div>
     <div><dt>Idade</dt><dd>${esc(idade(p.nasc))||'—'}</dd></div>
     <div><dt>Responsável</dt><dd>${esc(prof(p.respId)?.nome||'—')}</dd></div>
-    <div><dt>Áreas</dt><dd>${dots(p)}</dd></div>
     <div><dt>${p.assinadoEm?'Renovação':'Prazo'}</dt><dd class="num">${p.assinadoEm?fmtD(s.venc):(fmtD(p.prazo)||'—')}</dd></div>
    </dl>
+   ${progresso(p)}
   </section>
   ${call}
   <div class="tabs" role="tablist">${T('objetivos','Objetivos',ft.length+'/'+at.length)}${T('diag','Diagnóstico ampliado')}${T('plano','Plano de ações',(p.plano||[]).length)}${T('discussao','Discussão',nl?nl+' nova'+(nl>1?'s':''):p.mensagens.length,nl?'new':'')}${T('dados','Dados do PTS')}${T('historico','Histórico',p.historico.length)}</div>
@@ -914,6 +959,10 @@ async function salvarFoto(f){const u=me();try{if(typeof srvSalvarFoto==='functio
 document.addEventListener('change',async e=>{if(e.target.id!=='pf-file')return;const f=e.target.files&&e.target.files[0];if(!f)return;
   try{await salvarFoto(await lerFoto(f))}catch(x){const er=$('#pf-err');if(er){er.textContent=x.message;er.hidden=false}}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('dlg-perfil')?.remove()});
+function progresso(p){const at=AREAS.filter(a=>p.equipe[a.k]);if(!at.length)return '';const ft=feitas(p).length,tot=ativas(p).length;
+  return `<div class="prog"><div class="prog-h"><b>${ft} de ${tot} área${tot===1?'':'s'} concluída${ft===1?'':'s'}</b></div><div class="prog-bar" style="--n:${at.length}">${at.map(a=>{const al=altaDe(p,a.k),d=p.areas[a.k]?.concluidoEm;return `<div class="${al?'alta':d?'done':''}" title="${a.nome}"><i></i><span>${a.nome} · ${al?'alta':d?'concluída':'pendente'}</span></div>`}).join('')}</div></div>`}
+function equipeMini(p){const it=AREAS.filter(a=>p.equipe[a.k]);
+  return `<section class="panel"><div class="panel-h"><h2>Equipe</h2><span class="small muted">${it.length} área${it.length===1?'':'s'}</span></div><div class="panel-b eq-mini">${it.map(a=>{const pid=p.equipe[a.k],pr=prof(pid),al=altaDe(p,a.k);return `<div class="eq-row">${avatarHTML(pr,'lt')}<span style="min-width:0"><b>${esc(pr?.nome||'Profissional removido')}</b><span class="small muted">${a.nome}${pid===p.respId?' · responsável':''}${al?' · alta':''}</span></span></div>`}).join('')||'<span class="small muted">Sem equipe definida.</span>'}</div></section>`}
 function casoPanel(p){
   const u=me();const trav=!!p.assinadoEm||govIniciado(p);const pode=(naEquipe(p,u.id)||u.papel==='coord')&&!trav;
   const ta=(c,t,hint,ph)=>`<label class="f" for="cs-${c}">${t}${hint?`<span class="hint">${hint}</span>`:''}<textarea id="cs-${c}" data-caso="${c}" ${pode?'':'readonly'} placeholder="${pode?ph:'Não preenchido'}">${esc(p[c]||'')}</textarea></label>`;
