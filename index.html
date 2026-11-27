@@ -317,6 +317,32 @@ details.hist ol{margin:10px 0 0;padding-left:18px;font-size:12.5px;color:var(--m
 .sheet .signs .rs .styped{font-family:"Caveat",cursive;font-size:20px;color:#0d2a57;line-height:34px}
 .sheet .signs .rs .stamp{font-size:8px;color:#0d2a57}
 .sheet .signs .dt{text-align:left}
+.area-b .ob{grid-column:1/-1}
+div.f{display:flex;flex-direction:column;gap:4px;min-width:0}
+div.f>span:first-child{font-weight:600!important;font-size:12px!important;color:var(--muted)}
+div.f .seg{align-self:flex-start}
+.fisio-enc{padding-top:2px}
+.chkset{border:0;padding:0;margin:0;min-width:0}
+.chkset legend{font-weight:700;font-size:.88rem;color:var(--muted);padding:0;margin-bottom:6px}
+.chks{display:flex;flex-wrap:wrap;gap:6px 16px}
+.chks label{display:inline-flex;gap:6px;align-items:center;font-weight:400;color:var(--ink);font-size:13px}
+.caso-b{display:flex;flex-direction:column;gap:12px}
+.caso-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:640px){.caso-2{grid-template-columns:1fr}}
+.sheet .sm{font-size:10.5px}
+.sheet .wrapl{flex-wrap:wrap}.sheet .nw{white-space:nowrap}
+.sheet table.bio{width:100%;min-width:0;border-collapse:collapse;margin-top:14px;table-layout:fixed}
+.sheet table.bio th{border:1px solid var(--paper-ink);text-align:center;font-size:13px;padding:3px;background:transparent;color:var(--paper-ink);text-transform:none;letter-spacing:0}
+.sheet table.bio td{border:1px solid var(--paper-ink);vertical-align:top;padding:6px;font-size:12px;height:110px;background:transparent;color:var(--paper-ink)}
+.sheet table.bio .val,.sheet table.marcos li{color:#0d2a57;white-space:pre-wrap}
+.sheet .setores{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-flow:column;grid-template-rows:repeat(3,auto);gap:4px 10px;margin-top:6px;font-family:'Times New Roman',serif;font-size:13px}
+.sheet table.marcos{width:100%;min-width:0;border-collapse:collapse;margin-top:6px;table-layout:fixed}
+.sheet table.marcos td{border:1px solid var(--paper-ink);vertical-align:top;padding:6px 8px;font-size:12px;height:80px;background:transparent;color:var(--paper-ink)}
+.sheet table.marcos td.vazio{border:0}
+.sheet table.marcos ul{margin:4px 0 0;padding-left:28px}
+.sheet .decl{font-size:11.5px;text-align:justify;margin:10px 0 0 18px;line-height:1.45}
+.sheet .signs.two{grid-template-columns:1fr 1fr;gap:60px;margin-top:44px}
+
 
 /* Diagnóstico ampliado */
 .sugs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
@@ -392,14 +418,24 @@ function mostrarErro(msg){try{let el=document.getElementById('errbar');if(!el){e
 window.addEventListener('error',e=>mostrarErro((e.message||'erro')+(e.lineno?' [linha '+e.lineno+']':'')));
 window.addEventListener('unhandledrejection',e=>mostrarErro(String(e.reason&&e.reason.message||e.reason)));
 const AREAS=[
- {k:'fisio',nome:'Fisioterapia',form:'Fisioterapia:',sig:'Fisioterapeuta:',sigla:'FT'},
- {k:'fono',nome:'Fonoaudiologia',form:'Fonoaudiologia:',sig:'Fonoaudiólogo:',sigla:'FO'},
- {k:'nutri',nome:'Nutrição',form:'Nutrição:',sig:'Nutricionista:',sigla:'NU'},
- {k:'psico',nome:'Psicologia',form:'Psicologia:',sig:'Psicólogo:',sigla:'PS'},
- {k:'to',nome:'Terapia Ocupacional',form:'T.O.:',sig:'Terapeuta Ocupacional',sigla:'TO'},
- {k:'ss',nome:'Serviço Social',form:'Serviço Social:',sig:'Assistente Social:',sigla:'SS'}
+ {k:'fisio',nome:'Fisioterapia',form:'Fisioterapia:',sig:'Fisioterapeuta',sigla:'FT'},
+ {k:'fono',nome:'Fonoaudiologia',form:'Fonoaudiologia:',sig:'Fonoaudiólogo',sigla:'FO'},
+ {k:'nutri',nome:'Nutrição',form:'Nutrição:',sig:'Nutricionista',sigla:'NU'},
+ {k:'psico',nome:'Psicologia',form:'Psicologia:',sig:'Psicólogo',sigla:'PS'},
+ {k:'to',nome:'Terapia Ocupacional',form:'T. Ocupacional:',sig:'T. Ocupacional',sigla:'TO'},
+ {k:'ss',nome:'Serviço Social',form:'Serviço Social:',sig:'Assistente Social',sigla:'SS'}
 ];
 const SIG_ORDER=['fono','fisio','to','psico','nutri','ss'];
+const MARCOS_ORDER=['fono','psico','fisio','nutri','to','ss'];
+const REAB=[['intelectual','Intelectual'],['fisica','Física'],['multipla','Múltipla'],['visual','Visual'],['auditiva','Auditiva'],['ostomia','Ostomia'],['opm','OPM']];
+const SETORES=[['pediatria','Pediatria'],['neuroped','Neuropediatra'],['oftalmo','Oftalmologia'],['bera','BERA/Audiometria'],['otorrino','Otorrinolaringologia'],['psiqped','Psiquiatria Pediátrica'],['enferm','Enfermagem/Ostomia'],['fisiatria','Fisiatria'],['gastro','Gastroenterologia'],['opm','OPM'],['orto','Ortopedia'],['genetica','Genética Pediátrica']];
+const DECL='Declaro ciência de que o descumprimento reiterado e injustificado das responsabilidades pactuadas no PTS poderá resultar no encerramento do acompanhamento, mediante decisão fundamentada da equipe, após orientações, avaliação das dificuldades e tentativas de repactuação, com comunicação prévia ao responsável e orientação para continuidade do cuidado na rede.';
+function novaArea(){return {objetivos:'',orientacao:'',marcos:'',concluidoEm:null,atualizadoEm:null}}
+function objA(ar){return ar?(ar.objetivos!=null?ar.objetivos:[ar.medio,ar.longo].filter(Boolean).join('\n')):''}
+function fisioSN(p,c){const f=p.areas&&p.areas.fisio;return (f&&f[c]!=null?f[c]:p[c])||''}
+function naFicha(p,ordem){return ordem.filter(k=>k!=='ss'||p.equipe.ss)}
+function escolaTxt(p){return p.ensino==='sim'?'Sim':p.ensino==='nao'?'Não':p.ensino==='esp'?'Escola especializada'+(p.escolaQual?': '+p.escolaQual:''):'—'}
+function listaTxt(lista,sel){return lista.filter(([k])=>(sel||[]).includes(k)).map(x=>x[1]).join(', ')}
 const AREA=Object.fromEntries(AREAS.map(a=>[a.k,a]));
 const KEY='pts-compartilhado-v1';
 const $=s=>document.querySelector(s);
@@ -425,45 +461,61 @@ function seed(){
   ];
   const d=(n)=>{const x=new Date();x.setDate(x.getDate()+n);return x.toISOString()};
   const day=(n)=>d(n).slice(0,10);
-  const A=(medio,longo,conc)=>({medio,longo,concluidoEm:conc?d(-2):null,atualizadoEm:medio||longo?d(-2):null});
+  const A=(objetivos,orientacao,marcos,conc,extra)=>Object.assign({objetivos,orientacao,marcos,concluidoEm:conc?d(-2):null,atualizadoEm:objetivos?d(-2):null},extra||{});
   const pts=[
-  {id:'ex1',prontuario:'00123',nome:'(Exemplo) João Pedro Almeida',nasc:'2017-03-14',ensino:'sim',hipotese:'Paralisia cerebral espástica bilateral (diplegia) – GMFCS II',
+  {id:'ex1',prontuario:'00123',nome:'(Exemplo) João Pedro Almeida',nasc:'2017-03-14',ensino:'sim',escolaQual:'',hipotese:'Paralisia cerebral espástica bilateral (diplegia) – GMFCS II',
+   reab:['fisica'],admissao:'2024-02-12',setores:['neuroped','orto','fisiatria'],
    respId:'p1',objPaciente:'Família deseja que ele consiga andar na escola sem cair e subir no ônibus sozinho. Quer ser mais bem compreendido pelos colegas quando fala.',
-   therasuit:'sim',aquatica:'nao',prazo:day(5),criadoEm:d(-6),assinadoEm:null,dataExplicacao:'',
-   equipe:{fisio:'p1',fono:'p2',nutri:null,psico:'p4',to:'p5'},
+   histBreve:'Nasceu prematuro (32 semanas) e teve o diagnóstico de PC aos 18 meses. Marcha independente, com quedas frequentes no recreio. Mora com a mãe e a avó materna. Necessidades: mobilidade na escola, transporte e comunicação.',
+   fatRisco:'Renda familiar baixa, aguardando BPC. Mãe trabalha em período integral e a avó tem limitação de saúde. Mora a 12 km do CER.',
+   fatPrev:'Frequenta escola regular com boa aceitação dos colegas. Família assídua e participativa. Independente nas AVDs básicas, com supervisão no banho.',
+   previsao:'6',pactuacao:'Mãe: fazer o programa domiciliar de alongamento 5 vezes por semana e trazer o calendário preenchido. Avó: levar ao transporte escolar com a órtese colocada. Família: avisar a equipe com antecedência em caso de falta.',
+   prazo:day(5),criadoEm:d(-6),assinadoEm:null,dataExplicacao:'',
+   equipe:{fisio:'p1',fono:'p2',nutri:null,psico:'p4',to:'p5',ss:'p7'},
    areas:{
-    fisio:A('Melhorar o equilíbrio dinâmico e a resistência na marcha, reduzindo quedas no ambiente escolar; ganhar ADM de dorsiflexão com programa domiciliar de alongamento orientado à família.','Marcha comunitária independente em terrenos irregulares e subida/descida de degraus de ônibus com apoio de corrimão, sem auxílio de terceiros.',true),
-    fono:A('Melhorar a inteligibilidade de fala em contexto de conversa com familiares; ampliar o controle respiratório para a fala.','Ser compreendido por interlocutores não familiares (colegas e professores) na maior parte das trocas em sala de aula.',true),
-    nutri:A('','',false),
-    psico:A('Acolher a criança e a família em relação às frustrações nas atividades escolares.','',false),
-    to:A('','',false)},
+    fisio:A('Melhorar o equilíbrio dinâmico e a resistência na marcha, reduzindo as quedas no ambiente escolar; ganhar amplitude de dorsiflexão.','Programa domiciliar de alongamento de tríceps sural 5 vezes por semana e uso diário da órtese.','Subir e descer o degrau do ônibus com apoio do corrimão\nAndar 50 m em terreno irregular sem quedas\nPermanecer 10 segundos em apoio unipodal',true,{therasuit:'sim',aquatica:'nao'}),
+    fono:A('Melhorar a inteligibilidade da fala em conversa com familiares e colegas; ampliar o controle respiratório para a fala.','Ler em voz alta 10 minutos por dia com a mãe e evitar completar as frases por ele.','Ser compreendido pela professora na maior parte das conversas\nFormar frases de 5 palavras com fala inteligível',true),
+    nutri:A('','','',false),
+    psico:A('Acolher a criança e a família em relação às frustrações nas atividades escolares e fortalecer a autoestima.','','',false),
+    to:A('','','',false),
+    ss:A('Orientar a família sobre o BPC e o passe livre no transporte coletivo; articular com o CRAS de referência o acompanhamento da família.','Levar ao CRAS os documentos listados para o cadastro no CadÚnico.','',false)},
    mensagens:[
     {id:uid(),autorId:'p1',texto:'Pessoal, abri o PTS do João Pedro. A família trouxe como principal queixa as quedas no recreio e a dificuldade de subir no ônibus escolar. Indiquei Therasuit.',em:d(-6)},
     {id:uid(),autorId:'p2',texto:'Preenchi a parte da fono. A mãe comentou que ele tem evitado falar na sala por vergonha. Diego, vale olhar isso também?',em:d(-3)},
-    {id:uid(),autorId:'p4',texto:'Vou incluir. Comecei os objetivos de médio prazo, termino o longo prazo depois da próxima sessão com a família.',em:d(-2)}],
+    {id:uid(),autorId:'p4',texto:'Vou incluir. Já escrevi os objetivos; a orientação familiar e os marcos eu fecho depois da próxima sessão com a família.',em:d(-2)}],
    historico:[{em:d(-6),texto:'PTS aberto por Hugo Machado'},{em:d(-2),texto:'Fisioterapia concluiu os objetivos'},{em:d(-2),texto:'Fonoaudiologia concluiu os objetivos'}]},
-  {id:'ex2',prontuario:'00456',nome:'(Exemplo) Maria das Graças Souza',nasc:'1968-07-02',ensino:'nao',hipotese:'Sequela de AVC isquêmico com hemiparesia à direita e afasia de expressão',
+  {id:'ex2',prontuario:'00456',nome:'(Exemplo) Maria das Graças Souza',nasc:'1968-07-02',ensino:'nao',escolaQual:'',hipotese:'Sequela de AVC isquêmico com hemiparesia à direita e afasia de expressão',
+   reab:['fisica'],admissao:'2025-09-03',setores:['fisiatria'],
    respId:'p2',objPaciente:'Quer voltar a cozinhar para a família e conseguir ir sozinha à igreja do bairro. Gostaria de falar ao telefone com a filha.',
-   therasuit:'nao',aquatica:'sim',prazo:day(-1),criadoEm:d(-12),assinadoEm:null,dataExplicacao:'',
+   histBreve:'AVC isquêmico há 8 meses, com hemiparesia à direita e afasia de expressão. Mora com o marido e uma filha. Antes do AVC era independente e cuidava da casa.',
+   fatRisco:'Hipertensão com uso irregular da medicação. Marido idoso. Casa com escada na entrada.',
+   fatPrev:'Filha presente e participativa. Boa adesão às terapias. Marcha com bengala. Frequenta a igreja do bairro.',
+   previsao:'12',pactuacao:'Paciente: tomar a medicação conforme a prescrição e fazer os exercícios domiciliares. Filha: acompanhar às terapias e ajudar no treino de comunicação em casa.',
+   prazo:day(-1),criadoEm:d(-12),assinadoEm:null,dataExplicacao:'',
    equipe:{fisio:'p6',fono:'p2',nutri:'p3',psico:'p4',to:'p5'},
    areas:{
-    fisio:A('Melhorar a velocidade e a simetria da marcha com bengala; treino de transferências e de equilíbrio para reduzir o risco de quedas em casa.','Deambular na comunidade (cerca de 500 m) com bengala simples, de forma segura, até a igreja do bairro.',true),
-    fono:A('Ampliar a comunicação funcional com uso de pistas e de prancha de apoio; nomeação de itens do dia a dia.','Manter conversa curta ao telefone com familiar com o mínimo de apoio.',true),
-    nutri:A('Ajustar a consistência e o fracionamento das refeições; orientar redução de sódio.','Manter peso adequado e hábitos alimentares compatíveis com a prevenção secundária do AVC.',true),
-    psico:A('Acolher o luto pelas perdas funcionais e favorecer a adesão ao tratamento.','Retomar atividades sociais e religiosas com maior autonomia e menor sobrecarga da família.',true),
-    to:A('Treino de AVDs com adaptação para o uso do membro superior direito; avaliar adaptações na cozinha.','Preparar refeições simples de forma independente e segura, com adaptações.',true)},
+    fisio:A('Melhorar a velocidade e a simetria da marcha com bengala; treino de transferências e de equilíbrio para reduzir o risco de quedas em casa.','Retirar tapetes soltos e instalar barra de apoio no banheiro; caminhada diária acompanhada.','Sentar e levantar sem apoio das mãos\nAndar 500 m com bengala até a igreja',true,{therasuit:'nao',aquatica:'sim'}),
+    fono:A('Ampliar a comunicação funcional com pistas e prancha de apoio; nomeação de itens do dia a dia.','Dar tempo para ela responder e usar a prancha de comunicação nas conversas da família.','Nomear 20 objetos do cotidiano\nManter conversa curta ao telefone com a filha',true),
+    nutri:A('Ajustar a consistência e o fracionamento das refeições; reduzir o sódio da dieta.','Usar temperos naturais e evitar embutidos e enlatados.','Manter o peso atual em 3 meses',true),
+    psico:A('Acolher o luto pelas perdas funcionais e favorecer a adesão ao tratamento.','Incentivar a participação dela nas decisões da casa.','Retomar a ida semanal à igreja',true),
+    to:A('Treino de AVDs com adaptação para o uso do membro superior direito; avaliar adaptações na cozinha.','Deixar os utensílios mais usados em altura acessível.','Preparar uma refeição simples com supervisão\nVestir a blusa sem ajuda',true)},
    mensagens:[{id:uid(),autorId:'p2',texto:'Todos preencheram, obrigada! Vou marcar com a família para explicar o PTS e colher a assinatura.',em:d(-1)}],
    historico:[{em:d(-12),texto:'PTS aberto por Larissa Ortiz'},{em:d(-2),texto:'Todas as áreas concluíram os objetivos'}]},
-  {id:'ex3',prontuario:'00789',nome:'(Exemplo) Ana Luiza Ramos',nasc:'2019-11-20',ensino:'sim',hipotese:'Transtorno do espectro autista com atraso do desenvolvimento motor',
+  {id:'ex3',prontuario:'00789',nome:'(Exemplo) Ana Luiza Ramos',nasc:'2019-11-20',ensino:'sim',escolaQual:'',hipotese:'Transtorno do espectro autista com atraso do desenvolvimento motor',
+   reab:['intelectual'],admissao:'2024-08-15',setores:['neuroped','psiqped'],
    respId:'p5',objPaciente:'Família quer que ela se alimente com mais variedade e consiga se vestir sozinha.',
-   therasuit:'nao',aquatica:'nao',prazo:'2025-10-15',criadoEm:'2025-10-01T12:00:00.000Z',assinadoEm:'2025-10-20T12:00:00.000Z',dataExplicacao:'2025-10-20',
+   histBreve:'Diagnóstico de TEA aos 3 anos, com atraso motor. Seletividade alimentar importante. Mora com os pais e um irmão mais velho.',
+   fatRisco:'Crises em ambientes ruidosos. Rede de apoio restrita aos pais.',
+   fatPrev:'Frequenta escola regular com professora de apoio. Pais muito engajados no tratamento.',
+   previsao:'6',pactuacao:'Pais: seguir a rotina visual em casa e oferecer um alimento novo por semana.',
+   prazo:'2025-10-15',criadoEm:'2025-10-01T12:00:00.000Z',assinadoEm:'2025-10-20T12:00:00.000Z',dataExplicacao:'2025-10-20',
    equipe:{fisio:'p1',fono:null,nutri:'p3',psico:'p4',to:'p5'},
    areas:{
-    fisio:A('Melhorar a coordenação motora grossa e o equilíbrio.','Participar de brincadeiras de pular e correr com os colegas.',true),
-    fono:A('','',false),
-    nutri:A('Ampliar o repertório alimentar com exposição gradual.','Incluir ao menos um alimento de cada grupo na rotina.',true),
-    psico:A('Orientar a família quanto ao manejo de crises.','Reduzir a frequência de crises na rotina escolar.',true),
-    to:A('Treino de vestir peças simples com apoio visual.','Vestir-se de forma independente para ir à escola.',true)},
+    fisio:A('Melhorar a coordenação motora grossa e o equilíbrio.','Brincadeiras de pular e circuito no parque 3 vezes por semana.','Pular com os dois pés juntos\nSubir escada alternando os pés',true,{therasuit:'nao',aquatica:'nao'}),
+    fono:A('','','',false),
+    nutri:A('Ampliar o repertório alimentar com exposição gradual.','Oferecer o alimento novo junto com um preferido, sem forçar.','Aceitar uma fruta nova\nIncluir um legume no almoço',true),
+    psico:A('Orientar a família quanto ao manejo de crises.','Antecipar mudanças da rotina com o quadro visual.','Reduzir as crises na escola',true),
+    to:A('Treino de vestir peças simples com apoio visual.','Deixar a roupa separada na ordem de vestir.','Vestir camiseta e short sem ajuda',true)},
    mensagens:[],historico:[{em:'2025-10-01T12:00:00.000Z',texto:'PTS aberto por Camila Benites'},{em:'2025-10-20T12:00:00.000Z',texto:'Assinatura do responsável registrada'}]}
   ];
   return {profs,pts,currentUser:'p1',lidos:{},flags:{},inst1:'Associação de Pais e Amigos dos Excepcionais – APAE',inst2:'Centro Especializado de Reabilitação – CER'};
@@ -477,17 +529,22 @@ load();
 S.metodoAss=S.metodoAss||'govbr';
 function exemploAssinar(){
   const d=n=>{const x=new Date();x.setDate(x.getDate()+n);return x.toISOString()};
-  const A=(medio,longo)=>({medio,longo,concluidoEm:d(-1),atualizadoEm:d(-1)});
-  return {id:'ex4',prontuario:'00999',nome:'(Exemplo) Carlos Henrique Duarte',nasc:'1961-05-09',ensino:'nao',hipotese:'Sequela de AVC isquêmico com hemiparesia à esquerda',
+  const A=(objetivos,orientacao,marcos,extra)=>Object.assign({objetivos,orientacao,marcos,concluidoEm:d(-1),atualizadoEm:d(-1)},extra||{});
+  return {id:'ex4',prontuario:'00999',nome:'(Exemplo) Carlos Henrique Duarte',nasc:'1961-05-09',ensino:'nao',escolaQual:'',hipotese:'Sequela de AVC isquêmico com hemiparesia à esquerda',
+   reab:['fisica'],admissao:'2025-10-20',setores:['fisiatria'],
    respId:'p5',objPaciente:'Quer voltar a andar até a padaria sozinho e conseguir tomar banho sem ajuda da esposa.',
-   therasuit:'nao',aquatica:'sim',prazo:d(3).slice(0,10),criadoEm:d(-8),assinadoEm:null,dataExplicacao:'',
+   histBreve:'AVC isquêmico há 4 meses, com hemiparesia à esquerda. Mora com a esposa, que é a principal cuidadora. Antes trabalhava como motorista.',
+   fatRisco:'Sobrecarga da esposa. Diabetes. Aguarda auxílio por incapacidade.',
+   fatPrev:'Motivado para o tratamento. Marcha com bengala. Filhos ajudam aos fins de semana.',
+   previsao:'6',pactuacao:'Paciente: fazer os exercícios domiciliares todos os dias. Esposa: acompanhar às terapias e estimular que ele faça sozinho o que já consegue.',
+   prazo:d(3).slice(0,10),criadoEm:d(-8),assinadoEm:null,dataExplicacao:'',
    equipe:{fisio:'p1',fono:'p2',nutri:null,psico:'p4',to:'p5'},
    areas:{
-    fisio:A('Melhorar o equilíbrio estático e dinâmico e a simetria da marcha com bengala; treino de transferências e de sentar e levantar.','Marcha comunitária com bengala simples por cerca de 300 m, de forma segura, até a padaria do bairro.'),
-    fono:A('Avaliar e acompanhar a deglutição; orientar a família quanto à consistência dos alimentos.','Alimentação por via oral segura, sem episódios de engasgo.'),
-    nutri:{medio:'',longo:'',concluidoEm:null,atualizadoEm:null},
-    psico:A('Acolher o paciente e a esposa diante das mudanças na rotina e na autonomia.','Reduzir a sobrecarga da cuidadora e favorecer a participação do paciente nas decisões do tratamento.'),
-    to:A('Treino de AVDs (banho e vestuário) e avaliação de adaptações no banheiro.','Realizar o banho de forma independente com barra de apoio e cadeira de banho.')},
+    fisio:A('Melhorar o equilíbrio e a simetria da marcha com bengala; treino de transferências e de sentar e levantar.','Caminhada diária de 15 minutos acompanhado; exercícios de sentar e levantar.','Andar 300 m com bengala até a padaria\nLevantar da cadeira sem apoio das mãos',{therasuit:'nao',aquatica:'sim'}),
+    fono:A('Avaliar e acompanhar a deglutição; orientar a família quanto à consistência dos alimentos.','Oferecer os alimentos na consistência orientada, com ele sentado nas refeições.','Alimentação por via oral sem engasgos'),
+    nutri:novaArea(),
+    psico:A('Acolher o paciente e a esposa diante das mudanças na rotina e na autonomia.','Dividir as tarefas de cuidado com os filhos.','Reduzir a sobrecarga relatada pela esposa'),
+    to:A('Treino de AVDs (banho e vestuário) e avaliação de adaptações no banheiro.','Instalar barra de apoio e usar cadeira de banho.','Tomar banho sozinho com barra e cadeira de banho')},
    mensagens:[{id:uid(),autorId:'p5',texto:'Hugo, só falta a sua assinatura no gov.br para eu imprimir e chamar a família.',em:d(0)}],
    historico:[{em:d(-8),texto:'PTS aberto por Camila Benites'},{em:d(-1),texto:'Todas as áreas concluíram os objetivos'},{em:d(0),texto:'Assinaturas gov.br de Larissa Ortiz, Diego Ferraz e Camila Benites simuladas (demonstração)'}],
    gov:{base:null,ass:{p2:{em:d(0),simulado:true},p4:{em:d(0),simulado:true},p5:{em:d(0),simulado:true}}}};
@@ -535,8 +592,8 @@ async function sha(str){
   catch(e){let h1=0x811c9dc5,h2=0x01000193;for(let i=0;i<str.length;i++){h1=Math.imul(h1^str.charCodeAt(i),16777619);h2=Math.imul(h2+str.charCodeAt(i),2246822519)}return ((h1>>>0).toString(16).padStart(8,'0')+(h2>>>0).toString(16).padStart(8,'0')).repeat(4)}
 }
 const codeOf=h=>(h.slice(0,4)+'-'+h.slice(4,8)).toUpperCase();
-function payloadArea(p,k,sig){const ar=p.areas[k];return JSON.stringify({tipo:'area',pts:p.id,prontuario:p.prontuario,paciente:p.nome,area:k,medio:ar.medio,longo:ar.longo,prof:sig.profId,registro:sig.registro,em:sig.em})}
-function payloadResp(p,sig){return JSON.stringify({tipo:'responsavel',pts:p.id,prontuario:p.prontuario,paciente:p.nome,nasc:p.nasc,hipotese:p.hipotese,objetivos:p.objPaciente,therasuit:p.therasuit,aquatica:p.aquatica,areas:AREAS.filter(a=>a.k!=='ss'||p.equipe.ss).map(a=>p.areas[a.k]?.assinatura?.hash||null),prof:sig.profId,registro:sig.registro,em:sig.em})}
+function payloadArea(p,k,sig){const ar=p.areas[k];return JSON.stringify({tipo:'area',pts:p.id,prontuario:p.prontuario,paciente:p.nome,area:k,objetivos:objA(ar),orientacao:ar.orientacao||'',marcos:ar.marcos||'',therasuit:ar.therasuit||'',aquatica:ar.aquatica||'',prof:sig.profId,registro:sig.registro,em:sig.em})}
+function payloadResp(p,sig){return JSON.stringify({tipo:'responsavel',pts:p.id,prontuario:p.prontuario,paciente:p.nome,nasc:p.nasc,hipotese:p.hipotese,objetivos:p.objPaciente,escola:p.ensino,escolaQual:p.escolaQual||'',reab:p.reab||[],admissao:p.admissao||'',historico:p.histBreve||'',risco:p.fatRisco||'',preventivos:p.fatPrev||'',setores:p.setores||[],previsao:p.previsao||'',pactuacao:p.pactuacao||'',areas:AREAS.filter(a=>a.k!=='ss'||p.equipe.ss).map(a=>p.areas[a.k]?.assinatura?.hash||null),prof:sig.profId,registro:sig.registro,em:sig.em})}
 async function makeSig(p,k,profObj,img,modo){const sig={profId:profObj.id,nome:profObj.nome,registro:profObj.registro,em:nowISO(),img:modo==='desenho'?img:null,modo};sig.hash=await sha(k==='resp'?payloadResp(p,sig):payloadArea(p,k,sig));sig.codigo=codeOf(sig.hash);return sig}
 function sigMini(sig){return sig.img?`<img src="${sig.img}" alt="Assinatura de ${esc(sig.nome)}">`:`<span class="typed-mini">${esc(sig.nome)}</span>`}
 function sigStamp(sig){return `Assinado eletronicamente em ${fmtD(sig.em)} ${fmtDT(sig.em).split(' às ')[1]} · Cód. ${sig.codigo}`}
@@ -711,7 +768,7 @@ function vPedidos(){
 }
 function vForm(p,ped){
   const novo=!p;
-  p=p||{prontuario:ped?.prontuario||'',nome:ped?.nome||'',nasc:'',ensino:'',hipotese:'',respId:S.currentUser,objPaciente:'',therasuit:'',aquatica:'',prazo:(()=>{const x=new Date();x.setDate(x.getDate()+7);return x.toISOString().slice(0,10)})(),equipe:{fisio:null,fono:null,nutri:null,psico:null,to:null}};
+  p=p||{prontuario:ped?.prontuario||'',nome:ped?.nome||'',nasc:'',ensino:'',escolaQual:'',hipotese:'',reab:[],admissao:'',setores:[],respId:S.currentUser,objPaciente:'',prazo:(()=>{const x=new Date();x.setDate(x.getDate()+7);return x.toISOString().slice(0,10)})(),equipe:{fisio:null,fono:null,nutri:null,psico:null,to:null}};
   if(novo){const eu=me();if(!Object.values(p.equipe).some(Boolean))p.equipe[eu.area]=eu.id;if(ped){const so=prof(ped.solicitanteId);if(so)p.equipe[so.area]=so.id}}
   const seg=(name,val)=>`<span class="seg" role="radiogroup"><label><input type="radio" name="${name}" value="sim" ${val==='sim'?'checked':''}>Sim</label><label><input type="radio" name="${name}" value="nao" ${val==='nao'?'checked':''}>Não</label></span>`;
   return `
@@ -724,13 +781,15 @@ function vForm(p,ped){
      <label class="f c2" for="f-pront">Prontuário<input type="text" id="f-pront" name="prontuario" value="${esc(p.prontuario)}" inputmode="numeric"></label>
      <label class="f c2" for="f-nasc">Data de nascimento<input type="date" id="f-nasc" name="nasc" value="${esc(p.nasc)}"></label>
      <div class="f c2"><span style="font-weight:700;font-size:.88rem">Idade</span><span id="f-idade" style="padding:8px 0">${esc(idade(p.nasc))||'<span class="muted">calculada pela data</span>'}</span></div>
-     <div class="f c2"><span style="font-weight:700;font-size:.88rem">Frequenta ensino regular</span>${seg('ensino',p.ensino)}</div>
+     <div class="f c4"><span style="font-weight:700;font-size:.88rem">Frequenta ensino regular</span><span class="seg" role="radiogroup">${[['sim','Sim'],['nao','Não'],['esp','Escola especializada']].map(([v,t])=>`<label><input type="radio" name="ensino" value="${v}" ${p.ensino===v?'checked':''}>${t}</label>`).join('')}</span></div>
+     <label class="f c2" for="f-escq">Qual escola especializada<input type="text" id="f-escq" name="escolaQual" value="${esc(p.escolaQual||'')}"></label>
      <label class="f c6" for="f-hip">Hipótese diagnóstica<input type="text" id="f-hip" name="hipotese" value="${esc(p.hipotese)}"></label>
+     <fieldset class="f c4 chkset"><legend>Reabilitação</legend><div class="chks">${REAB.map(([k,t])=>`<label><input type="checkbox" name="reab" value="${k}" ${(p.reab||[]).includes(k)?'checked':''}>${t}</label>`).join('')}</div></fieldset>
+     <label class="f c2" for="f-adm">Data de admissão no sistema<input type="date" id="f-adm" name="admissao" value="${esc(p.admissao||'')}"></label>
+     <fieldset class="f c6 chkset"><legend>Setor médico (em que está inserido ou foi avaliado)</legend><div class="chks">${SETORES.map(([k,t])=>`<label><input type="checkbox" name="setor" value="${k}" ${(p.setores||[]).includes(k)?'checked':''}>${t}</label>`).join('')}</div></fieldset>
      <label class="f c3" for="f-resp">Profissional responsável pelo PTS<select id="f-resp" name="respId">${S.profs.map(x=>`<option value="${x.id}" ${x.id===p.respId?'selected':''}>${esc(x.nome)} (${esc(AREA[x.area].nome)})</option>`).join('')}</select></label>
      <label class="f c3" for="f-prazo">Prazo para a equipe preencher<input type="date" id="f-prazo" name="prazo" value="${esc(p.prazo||'')}"></label>
      <label class="f c6" for="f-obj">Objetivos manifestados pelo paciente / família<span class="hint">O que a família e o paciente trouxeram como queixa e desejo.</span><textarea id="f-obj" name="objPaciente" rows="3">${esc(p.objPaciente)}</textarea></label>
-     <div class="f c3"><span style="font-weight:700;font-size:.88rem">Encaminhamento para Therasuit</span>${seg('therasuit',p.therasuit)}</div>
-     <div class="f c3"><span style="font-weight:700;font-size:.88rem">Encaminhamento para Fisioterapia Aquática</span>${seg('aquatica',p.aquatica)}</div>
     </div>
    </section>
    <section class="card stack"><div><h2>Equipe que atende o paciente</h2><p class="muted small" style="margin:4px 0 0">Cada profissional escolhido verá o PTS em "Objetivos para você preencher". Falta alguém? Cadastre em <a href="#equipe">Equipe</a>.</p></div>
@@ -755,10 +814,10 @@ function vPTS(p){
   const areaCard=a=>{
     const pid=p.equipe[a.k];
     if(!pid) return `<article class="area na a-${a.k}"><div class="area-h"><h3>${a.nome}</h3><span class="small muted">Não atende</span></div><div class="area-b">Esta área não atende o paciente. Na ficha sai como "Não se aplica".</div></article>`;
-    const ar=p.areas[a.k]||(p.areas[a.k]={medio:'',longo:'',concluidoEm:null,atualizadoEm:null});
+    const ar=p.areas[a.k]||(p.areas[a.k]=novaArea());
     const podeAlta=pid===u.id||isResp||u.papel==='coord', al=altaDe(p,a.k);
     if(al)return `<article class="area alta a-${a.k}" id="area-${a.k}"><div class="area-h"><div><h3>${a.nome}</h3><div class="small muted">${esc(prof(pid)?.nome||'')}${pid===u.id?' (você)':''}</div></div><span class="pill alta">Alta em ${fmtD(al.em)}</span></div>
-     <div class="area-b">${(ar.medio||ar.longo)?`<label class="f">Médio prazo (6 meses)<textarea readonly>${esc(ar.medio)}</textarea></label><label class="f">Longo prazo (12 meses)<textarea readonly>${esc(ar.longo)}</textarea></label>`:'<p class="small muted" style="margin:0">Objetivos não preenchidos antes da alta.</p>'}</div>
+     <div class="area-b">${objA(ar)?`<label class="f ob">Objetivos<textarea readonly>${esc(objA(ar))}</textarea></label><label class="f">Orientação familiar<textarea readonly>${esc(ar.orientacao||'')}</textarea></label><label class="f">Marcos de desenvolvimento / funcionalidade<textarea readonly>${esc(ar.marcos||'')}</textarea></label>`:'<p class="small muted" style="margin:0">Objetivos não preenchidos antes da alta.</p>'}</div>
      <div class="area-f"><span class="lock"><b>Motivo da alta:</b> ${esc(al.motivo)}${al.obs?' · '+esc(al.obs):''} · registrada por ${esc(prof(al.porId)?.nome||'')}${pid===p.respId?' · segue como responsável pelo PTS':''}</span>${podeAlta?`<button class="btn" data-act="alta-desfazer" data-area="${a.k}">Desfazer alta</button>`:''}</div></article>`;
     const pode=pid===u.id&&!travado, done=!!ar.concluidoEm;
     const ro=!pode||done||(signing&&signing.pts===p.id&&signing.k===a.k);
@@ -766,8 +825,10 @@ function vPTS(p){
     return `<article class="area a-${a.k}" id="area-${a.k}">
      <div class="area-h"><div><h3>${a.nome}</h3><div class="small muted">${esc(prof(pid)?.nome||'')}${pid===u.id?' (você)':''}</div></div>${done?`<span class="pill signed">${GOV()?'Concluído':'Assinado'} ${fmtDT(ar.concluidoEm)}</span>`:`<span class="pill fill">Pendente</span>`}</div>
      <div class="area-b">
-      <label class="f" for="t-${a.k}-medio">Médio prazo (6 meses)<textarea id="t-${a.k}-medio" data-area="${a.k}" data-campo="medio" ${ro?'readonly':''} placeholder="${ro?'Ainda não preenchido':'Objetivos para os próximos 6 meses'}">${esc(ar.medio)}</textarea></label>
-      <label class="f" for="t-${a.k}-longo">Longo prazo (12 meses)<textarea id="t-${a.k}-longo" data-area="${a.k}" data-campo="longo" ${ro?'readonly':''} placeholder="${ro?'Ainda não preenchido':'Objetivos para 12 meses'}">${esc(ar.longo)}</textarea></label>
+      <label class="f ob" for="t-${a.k}-obj">Objetivos<span class="hint">Resultado que se pretende alcançar, desenvolver ou melhorar.</span><textarea id="t-${a.k}-obj" data-area="${a.k}" data-campo="objetivos" ${ro?'readonly':''} placeholder="${ro?'Ainda não preenchido':'Objetivos desta área'}">${esc(objA(ar))}</textarea></label>
+      <label class="f" for="t-${a.k}-ori">Orientação familiar<textarea id="t-${a.k}-ori" data-area="${a.k}" data-campo="orientacao" ${ro?'readonly':''} placeholder="${ro?'Ainda não preenchido':'O que a família deve fazer em casa'}">${esc(ar.orientacao||'')}</textarea></label>
+      <label class="f" for="t-${a.k}-mar">Marcos de desenvolvimento / funcionalidade<span class="hint">Etapa observável e alcançável. Um marco por linha.</span><textarea id="t-${a.k}-mar" data-area="${a.k}" data-campo="marcos" ${ro?'readonly':''} placeholder="${ro?'Ainda não preenchido':'Ex.: Subir o degrau do ônibus com apoio'}">${esc(ar.marcos||'')}</textarea></label>
+      ${a.k==='fisio'?`<div class="f ob fisio-enc"><div class="row" style="gap:10px 24px">${[['therasuit','Encaminhamento para Therasuit'],['aquatica','Encaminhamento para Fisioterapia Aquática']].map(([c,t])=>`<div class="row" style="gap:10px"><span style="font-weight:600;font-size:12px;color:var(--muted)">${t}</span><span class="seg" role="radiogroup" aria-label="${t}">${['sim','nao'].map(v=>`<label><input type="radio" name="${c}-${p.id}" value="${v}" data-area="fisio" data-campo="${c}" ${fisioSN(p,c)===v?'checked':''} ${ro?'disabled':''}>${v==='sim'?'Sim':'Não'}</label>`).join('')}</span></div>`).join('')}</div></div>`:''}
      </div>
      ${!GOV()&&done&&ar.assinatura?`<div class="area-f" style="justify-content:flex-start"><div class="sigline">${sigMini(ar.assinatura)}<span>${esc(sigStamp(ar.assinatura))}</span></div></div>`:''}
      ${emAss?signPanel(p,a.k):`<div class="area-f"><span class="lock" id="st-${a.k}">${pode?(done?(GOV()?'Concluído. Para editar, reabra'+(govIniciado(p)?' (as assinaturas gov.br serão reiniciadas).':'.'):'Assinado. Para editar, reabra (a assinatura será anulada).'):(ar.atualizadoEm?'Rascunho salvo '+fmtDT(ar.atualizadoEm):'Salva automaticamente enquanto você digita.')):(travado?'PTS assinado: objetivos travados.':'Só '+esc(prof(pid)?.nome||'')+' pode editar esta área.')}</span>
@@ -782,7 +843,7 @@ function vPTS(p){
   if(tab==='discussao')setTimeout(()=>{marcarLido(p);const b=$('#msgs');if(b)b.scrollTop=b.scrollHeight},0);
   const sn=v=>v==='sim'?'Sim':v==='nao'?'Não':'—';
   let pane='';
-  if(tab==='objetivos')pane=`<div class="stack">${AREAS.map(areaCard).join('')}</div>`;
+  if(tab==='objetivos')pane=`<div class="stack">${casoPanel(p)}${AREAS.map(areaCard).join('')}</div>`;
   else if(tab==='discussao')pane=`<section class="panel chat"><div class="panel-h"><h2>Discussão do caso</h2><span class="small muted">${p.mensagens.length} mensage${p.mensagens.length===1?'m':'ns'}</span></div>
      <div class="msgs" id="msgs">${msgs||'<div class="empty">Nenhuma mensagem. Use este espaço para alinhar condutas com a equipe.</div>'}</div>
      ${podeFalar?`<form class="composer" id="form-msg" data-id="${p.id}"><label class="f" for="msg-txt">Nova mensagem para a equipe<textarea id="msg-txt" placeholder="Ex.: A família relatou piora do sono…"></textarea></label><div class="row" style="justify-content:space-between"><span class="small muted">Enter envia · Shift+Enter quebra linha</span><button class="btn primary" type="submit">Enviar</button></div></form>`:`<div class="composer small muted">Só a equipe deste PTS pode escrever aqui.</div>`}
@@ -792,9 +853,12 @@ function vPTS(p){
   else if(tab==='dados')pane=`<section class="panel"><div class="panel-h"><h2>Dados do PTS</h2>${isResp&&!travado?`<a class="btn sm" href="#editar-${p.id}">Editar</a>`:''}</div><div class="panel-b"><dl class="dl">
       <div class="wide"><dt>Hipótese diagnóstica</dt><dd>${esc(p.hipotese)||'—'}</dd></div>
       <div class="wide"><dt>Objetivos manifestados pelo paciente</dt><dd>${esc(p.objPaciente)||'—'}</dd></div>
-      <div><dt>Encaminhamento para Therasuit</dt><dd>${sn(p.therasuit)}</dd></div>
-      <div><dt>Encaminhamento para Fisioterapia Aquática</dt><dd>${sn(p.aquatica)}</dd></div>
-      <div><dt>Frequenta ensino regular</dt><dd>${sn(p.ensino)}</dd></div>
+      <div><dt>Frequenta ensino regular</dt><dd>${esc(escolaTxt(p))}</dd></div>
+      <div><dt>Reabilitação</dt><dd>${esc(listaTxt(REAB,p.reab))||'—'}</dd></div>
+      <div><dt>Admissão no sistema</dt><dd class="num">${fmtD(p.admissao)||'—'}</dd></div>
+      <div class="wide"><dt>Setor médico</dt><dd>${esc(listaTxt(SETORES,p.setores))||'—'}</dd></div>
+      <div><dt>Encaminhamento para Therasuit</dt><dd>${sn(fisioSN(p,'therasuit'))}</dd></div>
+      <div><dt>Encaminhamento para Fisioterapia Aquática</dt><dd>${sn(fisioSN(p,'aquatica'))}</dd></div>
       <div><dt>Aberto em</dt><dd class="num">${fmtD(p.criadoEm)}</dd></div>
       <div><dt>Prazo de preenchimento</dt><dd class="num">${fmtD(p.prazo)||'—'}</dd></div>
       <div><dt>Responsável</dt><dd>${esc(prof(p.respId)?.nome||'—')}</dd></div>
@@ -822,28 +886,53 @@ function vPTS(p){
   ${pane}`;
 }
 
+function casoPanel(p){
+  const u=me();const trav=!!p.assinadoEm||govIniciado(p);const pode=(naEquipe(p,u.id)||u.papel==='coord')&&!trav;
+  const ta=(c,t,hint,ph)=>`<label class="f" for="cs-${c}">${t}${hint?`<span class="hint">${hint}</span>`:''}<textarea id="cs-${c}" data-caso="${c}" ${pode?'':'readonly'} placeholder="${pode?ph:'Não preenchido'}">${esc(p[c]||'')}</textarea></label>`;
+  return `<section class="panel caso"><div class="panel-h"><h2>Caso e família</h2><span class="small muted" id="cs-st">${trav?'Travado: as assinaturas já começaram. Para mudar, reabra uma área.':pode?'Qualquer profissional da equipe pode preencher. Salva automaticamente.':'Somente a equipe deste PTS pode editar.'}</span></div>
+   <div class="panel-b caso-b">
+    ${ta('histBreve','Breve histórico (clínico e funcional)','Resumo do caso, genograma e necessidades de saúde em geral.','Resumo do caso')}
+    <div class="caso-2">${ta('fatRisco','Fatores de risco','Fragilidades do caso: renda, benefícios, rede de apoio.','Fragilidades')}${ta('fatPrev','Fatores preventivos','Potencialidades: escola, medicação, funcionalidade, AVDs.','Potencialidades')}</div>
+    <div class="f"><span style="font-weight:600;font-size:12px;color:var(--muted)">Previsão para atingir os marcos</span><span class="seg" role="radiogroup" aria-label="Previsão para atingir os marcos">${['3','6','12'].map(v=>`<label><input type="radio" name="prev-${p.id}" value="${v}" data-caso="previsao" ${p.previsao===v?'checked':''} ${pode?'':'disabled'}>${v} meses</label>`).join('')}</span></div>
+    ${ta('pactuacao','Pactuação com corresponsabilização da família','O que a família assume. A ficha traz a declaração de ciência sobre o descumprimento.','Responsabilidades combinadas com a família')}
+   </div></section>`;
+}
 function fichaHTML(p){
   const resp=prof(respDoc(p));
   const v=t=>`<span class="v">${esc(t)}</span>`;
   const bx=on=>`<span class="bx">${on?'X':''}</span>`;
-  const obj=(k,campo)=>p.equipe[k]?(p.areas[k]?.[campo]||(altaDe(p,k)?'Alta em '+fmtD(altaDe(p,k).em):'')):'Não se aplica';
-  const sec=(t,campo)=>`<div class="sec"><div>Objetivos em <b>${t}</b></div>${AREAS.map(a=>`<div class="fl"><span class="lb">${a.form}</span>${v(obj(a.k,campo))}</div>`).join('')}</div>`;
+  const al=k=>altaDe(p,k)?'Alta em '+fmtD(altaDe(p,k).em):'';
+  const cmp=(k,c)=>p.equipe[k]?((c==='objetivos'?objA(p.areas[k]):(p.areas[k]?.[c]||''))||(c==='objetivos'?al(k):'')):'Não se aplica';
+  const marcos=k=>{if(!p.equipe[k])return '<li>Não se aplica</li>';const m=String(p.areas[k]?.marcos||'').split('\n').map(s=>s.trim()).filter(Boolean);return (m.length?m:['','','']).map(x=>`<li>${esc(x)||'&nbsp;'}</li>`).join('')};
+  const sig=SIG_ORDER.filter(k=>k!=='ss'||p.equipe.ss);
+  const mk=naFicha(p,MARCOS_ORDER);
   return `<div class="sheet" aria-label="Pré-visualização da ficha"><div class="logos"><img class="la" src="${LOGO_APAE}" alt="APAE Campo Grande"><img class="lc" src="${LOGO_CER}" alt="CER"></div>
    <div class="inst">${esc(S.inst1)}</div><div class="inst">${esc(S.inst2)}</div>
    <div class="ttl">PROJETO TERAPEUTICO SINGULAR - PTS</div>
    <div class="fl" style="justify-content:flex-end"><span class="lb">Prontuário:</span><span class="v" style="flex:0 0 150px">${esc(p.prontuario)}</span></div>
    <div class="fl"><span class="lb">Nome do Paciente:</span>${v(p.nome)}</div>
    <div class="fl"><span class="lb">Data de Nascimento:</span><span class="v" style="flex:0 0 120px">${fmtD(p.nasc)}</span><span class="lb">Idade:</span>${v(idade(p.nasc))}</div>
-   <div class="fl"><span class="lb">Frequenta ensino regular:</span>${bx(p.ensino==='sim')}Sim ${bx(p.ensino==='nao')}Não</div>
+   <div class="fl"><span class="lb">Frequenta ensino regular:</span>${bx(p.ensino==='sim')}Sim ${bx(p.ensino==='nao')}Não ${bx(p.ensino==='esp')}Escola especializada: Qual:${v(p.ensino==='esp'?p.escolaQual:'')}</div>
    <div class="fl"><span class="lb">Hipótese Diagnóstica:</span>${v(p.hipotese)}</div>
+   <div class="fl wrapl"><span class="lb">Reabilitação</span>${REAB.map(([k,t])=>`<span class="nw">${bx((p.reab||[]).includes(k))}${t}</span>`).join(' ')}</div>
+   <div class="fl"><span class="lb">Data de admissão no sistema:</span>${v(fmtD(p.admissao))}</div>
    <div class="fl"><span class="lb"><b>Profissional Responsável pelo PTS:</b></span>${v(resp?resp.nome+' – '+AREA[resp.area].nome:'')}</div>
-   <div class="fl"><span class="lb">Objetivos manifestados pelo paciente:</span>${v(p.objPaciente)}</div>
-   <div class="sec"><div>Encaminhamento para Therasuit ${bx(p.therasuit==='sim')}Sim ${bx(p.therasuit==='nao')}Não</div><div style="margin-top:4px">Encaminhamento para Fisioterapia Aquática ${bx(p.aquatica==='sim')}Sim ${bx(p.aquatica==='nao')}Não</div></div>
-   ${sec('MÉDIO PRAZO','medio').replace('</b>','</b> (6 meses)')}
-   ${sec('LONGO PRAZO','longo').replace('</b>','</b> (12 meses)')}
-   <table class="sig"><tr>${SIG_ORDER.map(k=>{const pr=prof(p.equipe[k]);return `<td>${AREA[k].sig}${(()=>{const ga=GOV()&&p.equipe[k]&&p.gov?.ass?.[p.equipe[k]];if(ga)return `<span class="simg"></span><span class="stamp" style="color:#22693f;font-weight:700">Assinado digitalmente via gov.br em ${fmtD(ga.em)}</span>`;const sg=!GOV()&&p.equipe[k]&&p.areas[k]?.assinatura;return sg?(sg.img?`<img class="simg" src="${sg.img}" alt="">`:`<span class="styped">${esc(sg.nome)}</span>`)+`<span class="stamp">Ass. eletrônica ${fmtD(sg.em)} · ${sg.codigo}</span>`:`<span class="simg"></span><span class="stamp">&nbsp;</span>`})()}${pr?`<span class="who">${esc(pr.nome)}<br>${esc(pr.registro)}</span>`:''}</td>`}).join('')}</tr></table>
-   <div class="foot">•&nbsp; APÓS 12 MESES DE TRATAMENTO FAZER NOVO PTS PARA CONTINUIDADE DO TRATAMENTO</div>
-   <div class="signs"><div class="dt">Data Explicação: <span style="border-bottom:1px solid var(--paper-line);display:inline-block;min-width:80px;color:#0d2a57">${fmtD(p.dataExplicacao)}</span></div><div class="rs">${GOV()&&p.gov?.ass?.[respDoc(p)]?`<span class="stamp" style="color:#22693f;font-weight:700">Assinado digitalmente via gov.br em ${fmtD(p.gov.ass[respDoc(p)].em)}</span>`:''}${!GOV()&&p.assResp?(p.assResp.img?`<img src="${p.assResp.img}" alt="">`:`<span class="styped">${esc(p.assResp.nome)}</span>`)+`<span class="stamp">${esc(p.assResp.nome)} · ${esc(p.assResp.registro)} · Cód. ${p.assResp.codigo}</span>`:''}<div class="ln" style="width:100%">Assinatura e Carimbo</div></div><div class="ln">Paciente ou Responsável</div></div>
+   <div class="fl"><span class="lb">Objetivos manifestados pelo paciente/responsável:</span>${v(p.objPaciente)}</div>
+   <div class="sec"><div>➢ Breve histórico (clínico e funcional): <span class="sm">resumo do caso, genograma, necessidades de saúde (geral)</span></div><div class="fl">${v(p.histBreve)}</div></div>
+   <table class="bio"><tr><th colspan="2">Fator Biopsicossocial</th></tr><tr><td><b>Fatores de risco</b> <span class="sm">(fragilidades do caso – renda, benefícios, rede apoio):</span><div class="val">${esc(p.fatRisco||'')}</div></td><td><b>Fatores preventivos</b> <span class="sm">(potencialidades do caso – se vai à escola, faz uso de medicação, funcionalidade, AVDs):</span><div class="val">${esc(p.fatPrev||'')}</div></td></tr></table>
+   <div class="sec"><div style="text-align:center;font-weight:700">Setor médico (que está inserido/avaliado)</div><div class="setores">${SETORES.map(([k,t])=>`<span>${bx((p.setores||[]).includes(k))}${t}</span>`).join('')}</div></div>
+   <div class="sec"><div>➢ <b>Objetivos</b> (resultado que se pretende alcançar, desenvolver ou melhorar)</div>
+    ${naFicha(p,AREAS.map(a=>a.k)).map(k=>`<div class="fl"><span class="lb"><b>${AREA[k].form}</b></span>${v(cmp(k,'objetivos'))}</div><div class="fl"><span class="lb">Orientação familiar:</span>${v(cmp(k,'orientacao'))}</div>${k==='fisio'?`<div class="fl"><span class="lb">*Encaminhamento para Therasuit</span>${bx(fisioSN(p,'therasuit')==='sim')}Sim ${bx(fisioSN(p,'therasuit')==='nao')}Não</div><div class="fl"><span class="lb">*Encaminhamento para Fisioterapia Aquática</span>${bx(fisioSN(p,'aquatica')==='sim')}Sim ${bx(fisioSN(p,'aquatica')==='nao')}Não</div>`:''}`).join('')}
+   </div>
+   <div class="sec"><div><b>Marcos de desenvolvimento/funcionalidade</b> (etapa observável e alcançável de evolução), habilidade / meta funcional:</div>
+    <table class="marcos">${Array.from({length:Math.ceil(mk.length/2)},(_,i)=>`<tr>${[mk[2*i],mk[2*i+1]].map(k=>k?`<td>${AREA[k].nome==='Terapia Ocupacional'?'T. Ocupacional':AREA[k].nome}<ul>${marcos(k)}</ul></td>`:'<td class="vazio"></td>').join('')}</tr>`).join('')}</table>
+    <div class="fl">Previsão para atingir marcos: ${bx(p.previsao==='3')}3 meses ${bx(p.previsao==='6')}6 meses ${bx(p.previsao==='12')}12 meses</div></div>
+   <div class="sec"><div>➢ <b>Pactuação com corresponsabilização da família:</b></div><div class="fl">${v(p.pactuacao)}</div>
+    <p class="decl"><b>Obs: ${DECL}</b></p></div>
+   <div class="fl" style="margin-top:14px"><span class="lb">Data da explicação:</span><span class="v" style="flex:0 0 130px">${fmtD(p.dataExplicacao)}</span></div>
+   <div style="margin-top:12px;font-weight:700">Assinatura e carimbo</div>
+   <table class="sig"><tr>${sig.map(k=>{const pr=prof(p.equipe[k]);return `<td>${AREA[k].sig}${(()=>{const ga=GOV()&&p.equipe[k]&&p.gov?.ass?.[p.equipe[k]];if(ga)return `<span class="simg"></span><span class="stamp" style="color:#22693f;font-weight:700">Assinado digitalmente via gov.br em ${fmtD(ga.em)}</span>`;const sg=!GOV()&&p.equipe[k]&&p.areas[k]?.assinatura;return sg?(sg.img?`<img class="simg" src="${sg.img}" alt="">`:`<span class="styped">${esc(sg.nome)}</span>`)+`<span class="stamp">Ass. eletrônica ${fmtD(sg.em)} · ${sg.codigo}</span>`:`<span class="simg"></span><span class="stamp">&nbsp;</span>`})()}${pr?`<span class="who">${esc(pr.nome)}<br>${esc(pr.registro)}</span>`:''}</td>`}).join('')}</tr></table>
+   <div class="signs two"><div class="rs">${GOV()&&p.gov?.ass?.[respDoc(p)]?`<span class="stamp" style="color:#22693f;font-weight:700">Assinado digitalmente via gov.br em ${fmtD(p.gov.ass[respDoc(p)].em)}</span>`:''}${!GOV()&&p.assResp?(p.assResp.img?`<img src="${p.assResp.img}" alt="">`:`<span class="styped">${esc(p.assResp.nome)}</span>`)+`<span class="stamp">${esc(p.assResp.nome)} · ${esc(p.assResp.registro)} · Cód. ${p.assResp.codigo}</span>`:''}<div class="ln" style="width:100%"><b>Assinatura e carimbo do responsável pelo PTS</b></div></div><div class="ln"><b>Paciente/ Responsável</b></div></div>
   </div>`;
 }
 
@@ -1002,7 +1091,7 @@ document.addEventListener('click',async e=>{
   const go=e.target.closest('[data-go]');if(go){location.hash=go.dataset.go;return}
   const b=e.target.closest('[data-act]');if(!b)return;
   const act=b.dataset.act,rm=route().match(/^(pts|ficha|editar)-(.+)$/),p=b.dataset.id?ptsById(b.dataset.id):(signing&&act.includes('assinar')?ptsById(signing.pts):(rm?ptsById(rm[2]):null));
-  if(act==='abrir-assinar'){const k=b.dataset.area;if(k!=='resp'){const ar=p.areas[k];if(!ar.medio.trim()||!ar.longo.trim()){toast('Preencha médio e longo prazo antes de assinar.');return}}signing={pts:p.id,k,modo:'desenho'};render();return}
+  if(act==='abrir-assinar'){const k=b.dataset.area;if(k!=='resp'){const ar=p.areas[k];if(!objA(ar).trim()){toast('Preencha os objetivos antes de assinar.');return}}signing={pts:p.id,k,modo:'desenho'};render();return}
   if(act==='cancelar-assinar'){signing=null;render();return}
   if(act==='alta-abrir'){altaForm={pts:p.id,k:b.dataset.area};render();setTimeout(()=>document.getElementById('form-alta')?.scrollIntoView({block:'nearest'}),0);return}
   if(act==='alta-cancelar'){altaForm=null;render();return}
@@ -1031,13 +1120,13 @@ document.addEventListener('click',async e=>{
   if(act==='gov-arq'){const a=govAss(p)[b.dataset.prof];const blob=await fget(a?.arquivoId);if(!blob){toast('Este arquivo foi enviado em outro computador. Na versão com servidor ele estaria disponível para todos.');return}await salvarArquivo(baseNome(p)+'_assinado_'+slug(prof(b.dataset.prof)?.nome||'')+'.pdf',blob);return}
   if(act==='gov-simular'){govAss(p)[S.currentUser]={em:nowISO(),simulado:true};hist(p,'Assinatura gov.br de '+me().nome+' simulada (demonstração)');save(true);render();toast(govCompleto(p)?'Todos assinaram. O PTS está pronto para o paciente.':'Assinatura simulada. Faltam '+govFaltam(p).length+'.');return}
   if(act==='anular-resp'){p.assResp=null;hist(p,'Assinatura do responsável anulada');save(true);render()}
-  if(act==='concluir'){const ar=p.areas[b.dataset.area];if(!ar.medio.trim()||!ar.longo.trim()){toast('Preencha médio e longo prazo antes de concluir.');return}ar.concluidoEm=nowISO();hist(p,AREA[b.dataset.area].nome+' concluiu os objetivos');save(true);render();toast(ativas(p).length===feitas(p).length?'Concluído. Todas as áreas preencheram, o PTS está pronto para assinatura.':'Sua parte foi concluída.')}
+  if(act==='concluir'){const ar=p.areas[b.dataset.area];if(!objA(ar).trim()){toast('Preencha os objetivos antes de concluir.');return}ar.concluidoEm=nowISO();hist(p,AREA[b.dataset.area].nome+' concluiu os objetivos');save(true);render();toast(ativas(p).length===feitas(p).length?'Concluído. Todas as áreas preencheram, o PTS está pronto para assinatura.':'Sua parte foi concluída.')}
   if(act==='reabrir'){govReset(p,AREA[b.dataset.area].nome+' reabriu os objetivos');p.areas[b.dataset.area].concluidoEm=null;p.areas[b.dataset.area].assinatura=null;if(p.assResp){p.assResp=null;hist(p,'Assinatura do responsável anulada porque uma área foi reaberta')}hist(p,AREA[b.dataset.area].nome+' reabriu os objetivos para edição (assinatura anulada)');save(true);render()}
-  if(act==='copiar-aviso'){const falt=ativas(p).filter(a=>!p.areas[a.k]?.concluidoEm);const t=`PTS – ${p.nome} (prontuário ${p.prontuario})\nPor favor, preencham os objetivos de médio e longo prazo no PTS Compartilhado${p.prazo?' até '+fmtD(p.prazo):''}.\nPendentes: ${falt.map(a=>a.nome+' ('+(prof(p.equipe[a.k])?.nome||'')+')').join(', ')||'nenhum'}.`;try{await navigator.clipboard.writeText(t);toast('Aviso copiado. Cole no grupo da equipe.')}catch(err){const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('aria-label','Aviso para copiar');b.replaceWith(ta);ta.select();toast('Selecione e copie o texto.')}}
+  if(act==='copiar-aviso'){const falt=ativas(p).filter(a=>!p.areas[a.k]?.concluidoEm);const t=`PTS – ${p.nome} (prontuário ${p.prontuario})\nPor favor, preencham os objetivos, a orientação familiar e os marcos no PTS Compartilhado${p.prazo?' até '+fmtD(p.prazo):''}.\nPendentes: ${falt.map(a=>a.nome+' ('+(prof(p.equipe[a.k])?.nome||'')+')').join(', ')||'nenhum'}.`;try{await navigator.clipboard.writeText(t);toast('Aviso copiado. Cole no grupo da equipe.')}catch(err){const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('aria-label','Aviso para copiar');b.replaceWith(ta);ta.select();toast('Selecione e copie o texto.')}}
   if(act==='pdf'){gerarPDF(p)}
   if(act==='assinar'){const dt=$('#f-dtexp')?.value||todayStr();p.dataExplicacao=dt;p.assinadoEm=new Date(dt+'T12:00:00').toISOString();hist(p,'Assinatura do paciente/responsável registrada');save(true);render();toast('Assinatura registrada. Renovação em '+fmtD(addMonths(p.assinadoEm,12))+'.')}
   if(act==='desfazer-assinatura'){p.assinadoEm=null;hist(p,'Registro de assinatura desfeito');save(true);render()}
-  if(act==='renovar'){const n=JSON.parse(JSON.stringify(p));AREAS.forEach(a=>{if(altaDe(p,a.k))n.equipe[a.k]=null});Object.assign(n,{altas:{},encerradoEm:null,respDoc:null,id:uid(),criadoEm:nowISO(),assinadoEm:null,dataExplicacao:'',objPaciente:'',mensagens:[],historico:[],prazo:(()=>{const x=new Date();x.setDate(x.getDate()+7);return x.toISOString().slice(0,10)})()});AREAS.forEach(a=>n.areas[a.k]={medio:'',longo:'',concluidoEm:null,atualizadoEm:null});hist(n,'Novo PTS (renovação) aberto por '+me().nome);S.pts.push(n);save(true);location.hash='#editar-'+n.id;toast('Novo PTS criado com os dados e a equipe anteriores. Revise e salve.')}
+  if(act==='renovar'){const n=JSON.parse(JSON.stringify(p));AREAS.forEach(a=>{if(altaDe(p,a.k))n.equipe[a.k]=null});Object.assign(n,{altas:{},encerradoEm:null,respDoc:null,id:uid(),criadoEm:nowISO(),assinadoEm:null,dataExplicacao:'',objPaciente:'',mensagens:[],historico:[],prazo:(()=>{const x=new Date();x.setDate(x.getDate()+7);return x.toISOString().slice(0,10)})()});AREAS.forEach(a=>{const th=a.k==='fisio'?{therasuit:'',aquatica:''}:{};n.areas[a.k]=Object.assign(novaArea(),th)});Object.assign(n,{histBreve:'',fatRisco:'',fatPrev:'',previsao:'',pactuacao:''});hist(n,'Novo PTS (renovação) aberto por '+me().nome);S.pts.push(n);save(true);location.hash='#editar-'+n.id;toast('Novo PTS criado com os dados e a equipe anteriores. Revise e salve.')}
   if(act==='excluir'){if(b.dataset.ok){S.pts=S.pts.filter(x=>x.id!==p.id);save(true);location.hash='#painel';toast('PTS excluído.')}else{b.dataset.ok='1';b.textContent='Clique de novo para excluir'}}
   if(act==='rm-prof'){const id=b.dataset.id;const uso=S.pts.filter(x=>x.respId===id||AREAS.some(a=>x.equipe[a.k]===id));if(uso.length){toast('Não dá para remover: está em '+uso.length+' PTS. Troque-o na equipe desses PTS antes.');return}if(S.profs.length<=1){toast('Mantenha ao menos um profissional.');return}S.profs=S.profs.filter(x=>x.id!==id);save(true);render()}
   if(act==='exportar'){const data=JSON.stringify(S,null,2);const fn='pts-backup-'+todayStr()+'.json';await salvarArquivo(fn,new Blob([data],{type:'application/json'}))}
@@ -1062,6 +1151,7 @@ document.addEventListener('change',async e=>{
 document.addEventListener('input',e=>{
   const t=e.target;
   if(t.dataset.area){const p=ptsById(route().slice(4));if(!p)return;const ar=p.areas[t.dataset.area];ar[t.dataset.campo]=t.value;ar.atualizadoEm=nowISO();save();const st=$('#st-'+t.dataset.area);if(st)st.textContent='Rascunho salvo '+fmtDT(ar.atualizadoEm)}
+  if(t.dataset.caso){const p=ptsById(route().slice(4));if(!p)return;p[t.dataset.caso]=t.value;p.casoEm=nowISO();save();const st=$('#cs-st');if(st)st.textContent='Salvo '+fmtDT(p.casoEm)}
   if(t.dataset.cfg){S[t.dataset.cfg]=t.value;save()}
   if(t.id==='flt-q')aplicarFiltro();
 });
@@ -1099,10 +1189,10 @@ document.addEventListener('submit',e=>{
     if(!g('nome')){err.textContent='Informe o nome do paciente.';err.hidden=false;$('#f-nome').focus();return}
     const equipe={};AREAS.forEach(a=>equipe[a.k]=g('eq-'+a.k)||null);
     if(!Object.values(equipe).some(Boolean)){err.textContent='Escolha ao menos um profissional para a equipe.';err.hidden=false;return}
-    const dados={nome:g('nome'),prontuario:g('prontuario'),nasc:g('nasc'),ensino:g('ensino'),hipotese:g('hipotese'),respId:g('respId'),prazo:g('prazo'),objPaciente:g('objPaciente'),therasuit:g('therasuit'),aquatica:g('aquatica'),equipe};
+    const dados={nome:g('nome'),prontuario:g('prontuario'),nasc:g('nasc'),ensino:g('ensino'),escolaQual:g('ensino')==='esp'?g('escolaQual'):'',hipotese:g('hipotese'),reab:fd.getAll('reab').map(String),admissao:g('admissao'),setores:fd.getAll('setor').map(String),respId:g('respId'),prazo:g('prazo'),objPaciente:g('objPaciente'),equipe};
     let p=f.dataset.id?ptsById(f.dataset.id):null;
-    if(p){govReset(p,'dados ou equipe editados');AREAS.forEach(a=>{if(p.equipe[a.k]!==dados.equipe[a.k]&&p.areas[a.k]){p.areas[a.k].assinatura=null;p.areas[a.k].concluidoEm=null}});if(p.assResp){p.assResp=null;hist(p,'Assinatura do responsável anulada por edição dos dados')}Object.assign(p,dados);AREAS.forEach(a=>{p.areas[a.k]=p.areas[a.k]||{medio:'',longo:'',concluidoEm:null,atualizadoEm:null}});hist(p,'Dados/equipe editados por '+me().nome)}
-    else{p={id:uid(),...dados,criadoEm:nowISO(),assinadoEm:null,dataExplicacao:'',areas:Object.fromEntries(AREAS.map(a=>[a.k,{medio:'',longo:'',concluidoEm:null,atualizadoEm:null}])),mensagens:[],historico:[]};hist(p,'PTS aberto por '+me().nome);S.pts.push(p);const pd=f.dataset.ped&&pedById(f.dataset.ped);if(pd){pd.status='atendido';pd.ptsId=p.id;pd.respondidoEm=nowISO();pd.historico.push({em:nowISO(),texto:'PTS aberto por '+me().nome});hist(p,'Aberto a pedido de '+(prof(pd.solicitanteId)?.nome||'')+' ('+haDias(pd.criadoEm)+')')}}
+    if(p){govReset(p,'dados ou equipe editados');AREAS.forEach(a=>{if(p.equipe[a.k]!==dados.equipe[a.k]&&p.areas[a.k]){p.areas[a.k].assinatura=null;p.areas[a.k].concluidoEm=null}});if(p.assResp){p.assResp=null;hist(p,'Assinatura do responsável anulada por edição dos dados')}Object.assign(p,dados);AREAS.forEach(a=>{p.areas[a.k]=p.areas[a.k]||novaArea()});hist(p,'Dados/equipe editados por '+me().nome)}
+    else{p={id:uid(),...dados,criadoEm:nowISO(),assinadoEm:null,dataExplicacao:'',areas:Object.fromEntries(AREAS.map(a=>[a.k,novaArea()])),mensagens:[],historico:[]};hist(p,'PTS aberto por '+me().nome);S.pts.push(p);const pd=f.dataset.ped&&pedById(f.dataset.ped);if(pd){pd.status='atendido';pd.ptsId=p.id;pd.respondidoEm=nowISO();pd.historico.push({em:nowISO(),texto:'PTS aberto por '+me().nome});hist(p,'Aberto a pedido de '+(prof(pd.solicitanteId)?.nome||'')+' ('+haDias(pd.criadoEm)+')')}}
     save(true);location.hash='#pts-'+p.id;toast(f.dataset.id?'Alterações salvas.':'PTS aberto. Ele já aparece para cada profissional da equipe.');
   }
 });
@@ -1462,33 +1552,67 @@ async function gerarPDF(p,opt){
   function wrap(text,firstW,restW){const out=[];const paras=String(text||'').split('\n');paras.forEach(pa=>{const words=pa.split(/\s+/).filter(Boolean);let lim=out.length?restW:firstW;let cur='';if(!words.length){out.push('');return}words.forEach(w=>{const t=cur?cur+' '+w:w;if(!cur||doc.getTextWidth(t)<=lim)cur=t;else{out.push(cur);cur=w;lim=restW}});out.push(cur)});return out.length?out:['']}
   function field(label,value,x,w,minLines,bold){font(bold?'bold':'normal',10);ink();doc.text(label,x,y);const lw=doc.getTextWidth(label)+2;font('normal',10);const lines=wrap(value,w-lw-1,w-1);while(lines.length<(minLines||1))lines.push('');lines.forEach((ln,i)=>{if(i>0){y+=LH;ensure(LH)}const x0=i===0?x+lw:x;blue();doc.text(ln,x0+.5,y);doc.line(x0,y+1.2,x+w,y+1.2)});ink();return lines.length}
   function box(x,label,on){doc.rect(x,y-3.2,3.6,3.6);if(on){font('bold',9);doc.text('X',x+.7,y-.3)}font('normal',10);doc.text(label,x+5,y);return x+5+doc.getTextWidth(label)+5}
-  // cabeçalho
-  try{doc.addImage(LOGO_APAE,'JPEG',M,6,16.6,22);doc.addImage(LOGO_CER,'JPEG',210-M-22.4,6,22.4,22)}catch(e){}
-  font('bolditalic',12.5);ink();doc.text(S.inst1,105,y,{align:'center'});y+=6;doc.text(S.inst2,105,y,{align:'center'});y+=9;
-  font('bold',13);doc.text('PROJETO TERAPEUTICO SINGULAR - PTS',105,y,{align:'center'});y+=8;
-  field('Prontuário:',p.prontuario,M+W-62,62);y+=LH+1.5;
-  field('Nome do Paciente:',p.nome,M,W);y+=LH+.8;
-  const ySave=y;field('Data de Nascimento:',fmtD(p.nasc),M,72);y=ySave;field('Idade:',idade(p.nasc),M+78,W-78);y+=LH+.8;
-  font('normal',10);doc.text('Frequenta ensino regular:',M,y);let bx=M+doc.getTextWidth('Frequenta ensino regular:')+3;bx=box(bx,'Sim',p.ensino==='sim');box(bx,'Não',p.ensino==='nao');y+=LH+.8;
-  field("Hipótese Diagnóstica:",p.hipotese,M,W);y+=LH+.8;
-  const r=prof(respDoc(p));field('Profissional Responsável pelo PTS:',r?r.nome+' – '+AREA[r.area].nome:'',M,W,1,true);y+=LH+.8;
-  field('Objetivos manifestados pelo paciente:',p.objPaciente,M,W,2);y+=LH+3;
-  ensure(16);font('normal',10);doc.text('Encaminhamento para Therasuit',M,y);bx=M+doc.getTextWidth('Encaminhamento para Therasuit')+3;bx=box(bx,'Sim',p.therasuit==='sim');box(bx,'Não',p.therasuit==='nao');y+=LH;
-  doc.text('Encaminhamento para Fisioterapia Aquática',M,y);bx=M+doc.getTextWidth('Encaminhamento para Fisioterapia Aquática')+3;bx=box(bx,'Sim',p.aquatica==='sim');box(bx,'Não',p.aquatica==='nao');y+=LH+4;
-  function secao(titulo,suf,campo){ensure(20);font('normal',10);ink();doc.text('Objetivos em ',M,y);let x=M+doc.getTextWidth('Objetivos em ');font('bold',10);doc.text(titulo,x,y);x+=doc.getTextWidth(titulo);font('normal',10);doc.text(' '+suf,x,y);y+=LH+.5;
-    AREAS.forEach(a=>{ensure(LH*2);const val=p.equipe[a.k]?(p.areas[a.k]?.[campo]||(altaDe(p,a.k)?'Alta em '+fmtD(altaDe(p,a.k).em):'')):'Não se aplica';field(a.form,val,M,W,val.trim()?1:2);y+=LH+.2});y+=2}
-  secao('MÉDIO PRAZO','(6 meses)','medio');
-  secao('LONGO PRAZO','(12 meses)','longo');
-  // tabela de assinaturas
-  ensure(52);const cw=W/SIG_ORDER.length,th=31;
-  for(let i=0;i<SIG_ORDER.length;i++){const k=SIG_ORDER[i];const x=M+i*cw;doc.rect(x,y,cw,th);font('normal',9);ink();doc.text(doc.splitTextToSize(AREA[k].sig,cw-3),x+1.5,y+4.5);const pr=prof(p.equipe[k]);const sg=!GOV()&&p.equipe[k]&&p.areas[k]?.assinatura;
-    if(sg){try{doc.addImage(await sigImg(sg),'PNG',x+1.5,y+6.5,Math.min(30,cw-3),Math.min(30,cw-3)/3)}catch(e){}font('normal',6);blue();doc.text('Ass. eletrônica '+fmtD(sg.em),x+1.5,y+18.8);doc.text('Cód. '+sg.codigo,x+1.5,y+21.6)}
-    const ga=p.equipe[k]&&gAss[p.equipe[k]];if(ga){font('bold',6.4);doc.setTextColor(34,105,63);doc.text('Assinado digitalmente',x+1.5,y+12);font('normal',6.2);doc.text('via gov.br em '+fmtD(ga.em),x+1.5,y+15)}
-    if(pr){font('normal',7);blue();doc.text(doc.splitTextToSize(pr.nome,cw-3)[0],x+1.5,y+th-5.6);doc.text(doc.splitTextToSize(pr.registro||'',cw-3)[0],x+1.5,y+th-2.2)}ink()}
-  y+=th+4.5;font('bold',8.5);ink();doc.text('•  APÓS 12 MESES DE TRATAMENTO FAZER NOVO PTS PARA CONTINUIDADE DO TRATAMENTO',M+4,y);
-  y+=13;font('normal',10);doc.text('Data Explicação:',M,y);const dx=M+doc.getTextWidth('Data Explicação:')+2;doc.line(dx,y+1.2,dx+26,y+1.2);if(p.dataExplicacao){blue();doc.text(fmtD(p.dataExplicacao),dx+1,y);ink()}
-  const sx1=M+58,sx2=M+124,sw=56;doc.line(sx1,y-4,sx1+sw,y-4);doc.line(sx2,y-4,sx2+sw,y-4);font('normal',9.5);doc.text('Assinatura e Carimbo',sx1+sw/2,y+.5,{align:'center'});if(gAss[respDoc(p)]){font('normal',6.2);doc.setTextColor(34,105,63);doc.text('Assinado digitalmente via gov.br em '+fmtD(gAss[p.respId].em),sx1+sw/2,y+4,{align:'center'});ink();font('normal',9.5)}
-  if(!GOV()&&p.assResp){try{doc.addImage(await sigImg(p.assResp),'PNG',sx1+sw/2-15,y-14.5,30,10)}catch(e){}font('normal',5.8);blue();doc.text('Ass. eletrônica '+fmtD(p.assResp.em)+' · Cód. '+p.assResp.codigo,sx1+sw/2,y+4,{align:'center'});ink();font('normal',9.5)}doc.text('Paciente ou Responsável',sx2+sw/2,y+.5,{align:'center'});
+  // cabeçalho (modelo do CER, 2 páginas)
+  const seta=(x,yy)=>{doc.setFillColor(20,20,20);doc.triangle(x,yy-3.1,x,yy-.1,x+2.8,yy-1.6,'F')};
+  function cabec(){try{doc.addImage(LOGO_APAE,'JPEG',M,6,16.6,22);doc.addImage(LOGO_CER,'JPEG',210-M-22.4,6,22.4,22)}catch(e){}
+    y=15;font('bolditalic',12.5);ink();doc.text(S.inst1,105,y,{align:'center'});y+=6;doc.text(S.inst2,105,y,{align:'center'});y+=8;
+    font('normal',12);doc.text('PROJETO TERAPEUTICO SINGULAR - PTS',105,y,{align:'center'});y+=8}
+  const ensure2=h=>{if(y+h>BOT){doc.addPage();cabec()}};
+  cabec();
+  field('Prontuário:',p.prontuario,M+W-62,62);y+=LH+1.2;
+  field('Nome do Paciente:',p.nome,M,W);y+=LH+.6;
+  const ySave=y;field('Data de Nascimento:',fmtD(p.nasc),M,72);y=ySave;field('Idade:',idade(p.nasc),M+78,W-78);y+=LH+.6;
+  font('normal',10);doc.text('Frequenta ensino regular:',M,y);let bx=M+doc.getTextWidth('Frequenta ensino regular:')+3;bx=box(bx,'Sim',p.ensino==='sim');bx=box(bx,'Não',p.ensino==='nao');bx=box(bx,'Escola especializada: Qual:',p.ensino==='esp');
+  {const x0=bx-3;doc.line(x0,y+1.2,M+W,y+1.2);if(p.ensino==='esp'&&p.escolaQual){blue();doc.text(doc.splitTextToSize(p.escolaQual,M+W-x0-1)[0],x0+.5,y);ink()}}y+=LH+.6;
+  field('Hipótese Diagnóstica:',p.hipotese,M,W);y+=LH+.6;
+  font('normal',10);doc.text('Reabilitação',M,y);bx=M+doc.getTextWidth('Reabilitação')+3;REAB.forEach(([k,t])=>{bx=box(bx,t,(p.reab||[]).includes(k))});y+=LH+.6;
+  field('Data de admissão no sistema:',fmtD(p.admissao),M,W);y+=LH+.6;
+  const r=prof(respDoc(p));field('Profissional Responsável pelo PTS:',r?r.nome+' – '+AREA[r.area].nome:'',M,W,1,true);y+=LH+.6;
+  field('Objetivos manifestados pelo paciente/responsável:',p.objPaciente,M,W,2);y+=LH+2;
+  ensure2(30);font('normal',10);ink();seta(M+4,y);doc.text('Breve histórico (clínico e funcional):',M+9,y);let hx=M+9+doc.getTextWidth('Breve histórico (clínico e funcional):')+1.5;font('normal',8.5);doc.text('resumo do caso, genograma, necessidades de saúde (geral)',hx,y);y+=LH+.6;
+  field('',p.histBreve,M,W,3);y+=LH+3;
+  // fator biopsicossocial
+  {font('normal',9);const cw2=W/2;const tl=doc.splitTextToSize(String(p.fatRisco||''),cw2-4),tr=doc.splitTextToSize(String(p.fatPrev||''),cw2-4);
+   const hb=Math.max(26,12+Math.max(tl.length,tr.length)*4.2);ensure2(hb+8);
+   doc.rect(M,y,W,7);font('bold',10.5);doc.text('Fator Biopsicossocial',105,y+5,{align:'center'});y+=7;
+   doc.rect(M,y,cw2,hb);doc.rect(M+cw2,y,cw2,hb);
+   font('normal',9.5);ink();doc.text(doc.splitTextToSize('Fatores de risco (fragilidades do caso – renda, benefícios, rede apoio):',cw2-4),M+2,y+4.5);
+   doc.text(doc.splitTextToSize('Fatores preventivos (potencialidades do caso – se vai à escola, faz uso de medicação, funcionalidade, AVDs):',cw2-4),M+cw2+2,y+4.5);
+   font('normal',9);blue();doc.text(tl,M+2,y+14);doc.text(tr,M+cw2+2,y+14);ink();y+=hb+5}
+  // setor médico
+  ensure2(22);font('bold',10.5);doc.text('Setor médico (que está inserido/avaliado)',105,y,{align:'center'});y+=5.5;
+  {const cols=4,cw4=W/cols;font('normal',9.5);for(let i=0;i<SETORES.length;i++){const c=Math.floor(i/3),rr=i%3;const x=M+4+c*cw4;const yy=y+rr*5;const yb=y;y=yy;box(x,SETORES[i][1],(p.setores||[]).includes(SETORES[i][0]));y=yb}y+=15+2}
+  // objetivos por área
+  ensure2(14);font('normal',10);ink();seta(M+4,y);font('bold',10);doc.text('Objetivos',M+9,y);const wO=doc.getTextWidth('Objetivos');font('normal',10);doc.text('(resultado que se pretende alcançar, desenvolver ou melhorar)',M+9+wO+1.8,y);y+=LH+.8;
+  const cmp=(k,c)=>p.equipe[k]?((c==='objetivos'?objA(p.areas[k]):(p.areas[k]?.[c]||''))||(c==='objetivos'&&altaDe(p,k)?'Alta em '+fmtD(altaDe(p,k).em):'')):'Não se aplica';
+  naFicha(p,AREAS.map(a=>a.k)).forEach(k=>{ensure2(LH*4);const vo=cmp(k,'objetivos');field(AREA[k].form,vo,M,W,vo.trim()?1:2,true);y+=LH+.2;field('Orientação familiar:',cmp(k,'orientacao'),M,W);y+=LH+.2;
+    if(k==='fisio'){ensure2(LH*2);font('normal',10);ink();let t='*Encaminhamento para Therasuit';doc.text(t,M,y);let bx2=M+doc.getTextWidth(t)+3;bx2=box(bx2,'Sim',fisioSN(p,'therasuit')==='sim');box(bx2,'Não',fisioSN(p,'therasuit')==='nao');y+=LH;
+      t='*Encaminhamento para Fisioterapia Aquática';doc.text(t,M,y);bx2=M+doc.getTextWidth(t)+3;bx2=box(bx2,'Sim',fisioSN(p,'aquatica')==='sim');box(bx2,'Não',fisioSN(p,'aquatica')==='nao');y+=LH+.2}
+    y+=1});
+  // marcos
+  {const mk=naFicha(p,MARCOS_ORDER);const cw2=W/2;const rows=Math.ceil(mk.length/2);
+   const lst=k=>{if(!p.equipe[k])return ['Não se aplica'];const m=String(p.areas[k]?.marcos||'').split('\n').map(s=>s.trim()).filter(Boolean);return m.length?m:['','','']};
+   ensure2(24);font('bold',10);ink();doc.text('Marcos de desenvolvimento/funcionalidade',M,y);const wM=doc.getTextWidth('Marcos de desenvolvimento/funcionalidade');font('normal',10);doc.text('(etapa observável e alcançável de evolução),',M+wM+1.8,y);y+=4.6;doc.text('habilidade / meta funcional:',M,y);y+=2;
+   for(let i=0;i<rows;i++){const ks=[mk[2*i],mk[2*i+1]];const ls=ks.map(k=>k?lst(k).flatMap(x=>doc.splitTextToSize(x||' ',cw2-12)):[]);const hh=Math.max(24,8+Math.max(...ls.map(l=>l.length))*4.6);ensure2(hh+2);
+    ks.forEach((k,j)=>{if(!k)return;const x=M+j*cw2;doc.rect(x,y,cw2,hh);font('normal',10);ink();doc.text(AREA[k].nome==='Terapia Ocupacional'?'T. Ocupacional':AREA[k].nome,x+2.5,y+5);
+      let yy=y+10.5;lst(k).forEach(item=>{const parts=doc.splitTextToSize(item||' ',cw2-12);doc.setFillColor(20,20,20);doc.circle(x+7,yy-1.2,.7,'F');font('normal',9.5);blue();parts.forEach((pt,pi)=>{doc.text(pt,x+10,yy);yy+=4.6});ink()})});
+    y+=hh}
+   y+=6;font('normal',10);ink();doc.text('Previsão para atingir marcos:',M,y);let bx3=M+doc.getTextWidth('Previsão para atingir marcos:')+3;bx3=box(bx3,'3 meses',p.previsao==='3');bx3=box(bx3+6,'6 meses',p.previsao==='6');box(bx3+6,'12 meses',p.previsao==='12');y+=LH+3}
+  // pactuação
+  {ensure2(48);font('normal',10);ink();seta(M+4,y);font('bold',10);doc.text('Pactuação com corresponsabilização da família:',M+9,y);y+=LH+.6;field('',p.pactuacao,M+9,W-9,3);y+=LH+2.5;
+   font('bold',9.6);const dl=doc.splitTextToSize('Obs: '+DECL,W-9);dl.forEach(ln=>{ensure2(5);doc.text(ln,M+9,y,{maxWidth:W-9,align:'justify'});y+=4.6});y+=4}
+  // data, assinaturas
+  ensure2(64);font('normal',10);ink();doc.text('Data da explicação:',M,y);const dx=M+doc.getTextWidth('Data da explicação:')+2;doc.line(dx,y+1.2,dx+32,y+1.2);if(p.dataExplicacao){blue();doc.text(fmtD(p.dataExplicacao),dx+1,y);ink()}
+  y+=9;font('bold',10.5);doc.text('Assinatura e carimbo',M,y);y+=3;
+  {const sig=SIG_ORDER.filter(k=>k!=='ss'||p.equipe.ss);const cw=W/sig.length,th=27;
+   for(let i=0;i<sig.length;i++){const k=sig[i];const x=M+i*cw;doc.rect(x,y,cw,th);font('normal',9.5);ink();doc.text(doc.splitTextToSize(AREA[k].sig,cw-3),x+1.5,y+4.5);const pr=prof(p.equipe[k]);const sg=!GOV()&&p.equipe[k]&&p.areas[k]?.assinatura;
+    if(sg){try{doc.addImage(await sigImg(sg),'PNG',x+1.5,y+6.5,Math.min(30,cw-3),Math.min(30,cw-3)/3)}catch(e){}font('normal',6);blue();doc.text('Ass. eletrônica '+fmtD(sg.em),x+1.5,y+17.5);doc.text('Cód. '+sg.codigo,x+1.5,y+20)}
+    const ga=p.equipe[k]&&gAss[p.equipe[k]];if(ga){font('bold',6.4);doc.setTextColor(34,105,63);doc.text('Assinado digitalmente',x+1.5,y+11);font('normal',6.2);doc.text('via gov.br em '+fmtD(ga.em),x+1.5,y+14)}
+    if(pr){font('normal',7);blue();doc.text(doc.splitTextToSize(pr.nome,cw-3)[0],x+1.5,y+th-5.2);doc.text(doc.splitTextToSize(pr.registro||'',cw-3)[0],x+1.5,y+th-2)}ink()}
+   y+=th+20}
+  {const sw=74,sx1=M,sx2=M+W-sw;doc.line(sx1,y-4,sx1+sw,y-4);doc.line(sx2,y-4,sx2+sw,y-4);font('bold',9.5);ink();doc.text('Assinatura e carimbo do responsável pelo PTS',sx1+sw/2,y+.5,{align:'center'});doc.text('Paciente/ Responsável',sx2+sw/2,y+.5,{align:'center'});
+   if(gAss[respDoc(p)]){font('normal',6.2);doc.setTextColor(34,105,63);doc.text('Assinado digitalmente via gov.br em '+fmtD(gAss[respDoc(p)].em),sx1+sw/2,y+4,{align:'center'});ink()}
+   if(!GOV()&&p.assResp){try{doc.addImage(await sigImg(p.assResp),'PNG',sx1+sw/2-15,y-14.5,30,10)}catch(e){}font('normal',5.8);blue();doc.text('Ass. eletrônica '+fmtD(p.assResp.em)+' · Cód. '+p.assResp.codigo,sx1+sw/2,y+4,{align:'center'});ink()}}
   // rodapé discreto
   const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);font('normal',7);doc.setTextColor(140);doc.text('Gerado pelo PTS Compartilhado em '+fmtD(todayStr())+(GOV()?(opt.versao?' · Versão para assinatura '+opt.versao:'')+'. Assinaturas digitais gov.br conferíveis em validar.iti.gov.br.':'. Assinaturas eletrônicas da equipe conferíveis pelo código na aba "Verificar assinatura".')+(n>1?' · página '+i+' de '+n:''),M,292)}
   const blob=doc.output('blob');if(opt&&opt.retornar)return blob;
