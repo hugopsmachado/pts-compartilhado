@@ -254,6 +254,18 @@ textarea[readonly]:focus{box-shadow:none;border-color:var(--line)}
 .msg.mine{background:var(--surface-2)}
 .msg .meta{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);margin-bottom:2px;flex-wrap:wrap}
 .msg .meta b{color:var(--ink);font-weight:600}
+img.avatar{object-fit:cover;padding:0}
+.avatar.lt{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.avatar.sm{width:24px;height:24px;font-size:10px}
+.avatar.lg{width:88px;height:88px;font-size:28px;background:var(--accent-soft);color:var(--accent);border:0}
+.sb-perfil{display:flex;gap:10px;align-items:center;background:none;border:0;padding:4px;margin:-4px;border-radius:6px;cursor:pointer;color:inherit;text-align:left;width:calc(100% + 8px);font:inherit}
+.sb-perfil:hover{background:var(--sb-2)}
+.sb-perfil .edit{margin-left:auto;font-size:11px;color:#9fb3c8;flex:none}
+.perfil-dlg{position:fixed;inset:0;background:rgba(15,23,35,.45);display:grid;place-items:center;z-index:50;padding:16px}
+.perfil-card{background:var(--surface);color:var(--ink);border-radius:10px;padding:24px;max-width:440px;width:100%;display:flex;flex-direction:column;gap:16px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.perfil-card label.btn{cursor:pointer}
+.msg .meta .avatar{width:24px;height:24px;font-size:10px}
+
 .msg p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .composer{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-top:1px solid var(--line);background:var(--surface-2)}
 .composer textarea{min-height:56px}
@@ -839,7 +851,7 @@ function vPTS(p){
   const podeFalar=naEquipe(p,u.id);
   if(ptsTab.id!==p.id)ptsTab={id:p.id,tab:'objetivos'};
   const tab=ptsTab.tab, nl=naoLidas(p);
-  const msgs=p.mensagens.map(m=>{const au=prof(m.autorId);return `<div class="msg ${m.autorId===u.id?'mine':''}"><div class="meta"><b>${esc(au?.nome||'Profissional removido')}</b>${au?`<span class="chip a-${au.area}">${AREA[au.area].nome}</span>`:''}<span>${fmtD(m.em)} ${fmtDT(m.em).split(' às ')[1]}</span></div><p>${esc(m.texto)}</p></div>`}).join('');
+  const msgs=p.mensagens.map(m=>{const au=prof(m.autorId);return `<div class="msg ${m.autorId===u.id?'mine':''}"><div class="meta">${avatarHTML(au,'lt')}<b>${esc(au?.nome||'Profissional removido')}</b>${au?`<span class="chip a-${au.area}">${AREA[au.area].nome}</span>`:''}<span>${fmtD(m.em)} ${fmtDT(m.em).split(' às ')[1]}</span></div><p>${esc(m.texto)}</p></div>`}).join('');
   if(tab==='discussao')setTimeout(()=>{marcarLido(p);const b=$('#msgs');if(b)b.scrollTop=b.scrollHeight},0);
   const sn=v=>v==='sim'?'Sim':v==='nao'?'Não':'—';
   let pane='';
@@ -886,6 +898,22 @@ function vPTS(p){
   ${pane}`;
 }
 
+function avatarHTML(pr,cls){const n=(pr&&pr.nome)||'?';const ini=esc(n.split(' ').filter(Boolean).map(x=>x[0]).slice(0,2).join('').toUpperCase());return pr&&pr.foto&&/^data:image\//.test(pr.foto)?`<img class="avatar ${cls||''}" src="${esc(pr.foto)}" alt="">`:`<span class="avatar ${cls||''}" aria-hidden="true">${ini}</span>`}
+function lerFoto(file){return new Promise((res,rej)=>{if(!file||!/^image\//.test(file.type))return rej(new Error('Escolha um arquivo de imagem (JPG ou PNG).'));const url=URL.createObjectURL(file);const im=new Image();
+  im.onload=()=>{const s=Math.min(im.width,im.height);const c=document.createElement('canvas');c.width=c.height=192;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,192,192);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,192,192);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',.85))};
+  im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('Não foi possível abrir essa imagem.'))};im.src=url})}
+function abrirPerfil(){const u=me();if(!u)return;document.getElementById('dlg-perfil')?.remove();const d=document.createElement('div');d.id='dlg-perfil';d.className='perfil-dlg';
+  d.innerHTML=`<div class="perfil-card" role="dialog" aria-modal="true" aria-labelledby="pf-t"><h2 id="pf-t">Meu perfil</h2>
+   <div class="row" style="gap:16px;align-items:center">${avatarHTML(u,'lg')}<div style="min-width:0"><b style="font-size:15px">${esc(u.nome)}</b><div class="small muted">${esc(AREA[u.area]?.nome||'')}${u.registro?' · '+esc(u.registro):''}</div></div></div>
+   <p class="small muted" style="margin:0">A foto aparece para a equipe no menu, nas conversas dos PTS e na lista de profissionais. A imagem é centralizada e recortada automaticamente.</p>
+   <div class="row"><label class="btn primary" for="pf-file">${u.foto?'Trocar foto':'Escolher foto'}</label><input type="file" id="pf-file" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0">${u.foto?'<button class="btn" data-act="foto-remover">Remover foto</button>':''}<button class="btn ghost" data-act="perfil-fechar">Fechar</button></div>
+   <p class="small" id="pf-err" style="color:var(--late);font-weight:600;margin:0" hidden></p></div>`;
+  document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d)d.remove()});setTimeout(()=>d.querySelector('label.btn')?.focus(),0)}
+async function salvarFoto(f){const u=me();try{if(typeof srvSalvarFoto==='function')await srvSalvarFoto(f);u.foto=f||null;save(true);render();abrirPerfil();toast(f?'Foto atualizada.':'Foto removida.')}
+  catch(x){const er=$('#pf-err');if(er){er.textContent=(typeof msgErro==='function'?msgErro(x):x.message)||'Não foi possível salvar a foto.';er.hidden=false}}}
+document.addEventListener('change',async e=>{if(e.target.id!=='pf-file')return;const f=e.target.files&&e.target.files[0];if(!f)return;
+  try{await salvarFoto(await lerFoto(f))}catch(x){const er=$('#pf-err');if(er){er.textContent=x.message;er.hidden=false}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('dlg-perfil')?.remove()});
 function casoPanel(p){
   const u=me();const trav=!!p.assinadoEm||govIniciado(p);const pode=(naEquipe(p,u.id)||u.papel==='coord')&&!trav;
   const ta=(c,t,hint,ph)=>`<label class="f" for="cs-${c}">${t}${hint?`<span class="hint">${hint}</span>`:''}<textarea id="cs-${c}" data-caso="${c}" ${pode?'':'readonly'} placeholder="${pode?ph:'Não preenchido'}">${esc(p[c]||'')}</textarea></label>`;
@@ -1028,7 +1056,7 @@ function vEquipe(){
     <div class="c6 row"><button class="btn primary" type="submit">Cadastrar</button><span id="np-err" class="small" style="color:var(--late);font-weight:700" hidden></span></div>
    </form>
   </section>
-  <div class="grid-cards">${AREAS.map(a=>{const ps=S.profs.filter(p=>p.area===a.k);return `<section class="card stack a-${a.k}" style="border-top:4px solid var(--c)"><h3 style="color:var(--c)">${a.nome}</h3>${ps.length?ps.map(p=>`<div class="spread" style="border-top:1px solid var(--line);padding-top:8px"><div style="min-width:0"><b>${esc(p.nome)}</b><div class="small muted">${esc(p.registro)||'Sem registro'}</div></div><button class="btn ghost small" data-act="rm-prof" data-id="${p.id}" aria-label="Remover ${esc(p.nome)}">Remover</button></div>`).join(''):'<p class="small muted" style="margin:0">Nenhum profissional cadastrado.</p>'}</section>`}).join('')}</div>
+  <div class="grid-cards">${AREAS.map(a=>{const ps=S.profs.filter(p=>p.area===a.k);return `<section class="card stack a-${a.k}" style="border-top:4px solid var(--c)"><h3 style="color:var(--c)">${a.nome}</h3>${ps.length?ps.map(p=>`<div class="spread" style="border-top:1px solid var(--line);padding-top:8px"><div class="row" style="min-width:0;gap:10px;flex-wrap:nowrap">${avatarHTML(p,'lt')}<div style="min-width:0"><b>${esc(p.nome)}</b><div class="small muted">${esc(p.registro)||'Sem registro'}</div></div></div><button class="btn ghost small" data-act="rm-prof" data-id="${p.id}" aria-label="Remover ${esc(p.nome)}">Remover</button></div>`).join(''):'<p class="small muted" style="margin:0">Nenhum profissional cadastrado.</p>'}</section>`}).join('')}</div>
   ${vRede()}
   <section class="card stack"><div><h2>Assinatura dos profissionais</h2><p class="small muted" style="margin:4px 0 0">Vale para todos os PTS.</p></div>
    <div class="stack" style="gap:8px">
@@ -1056,7 +1084,7 @@ function render(){
   const IC={painel:'<path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',lista:'<rect x="5" y="4" width="14" height="17" rx="1.5"/><path d="M9 3h6v3H9zM8.5 11h7M8.5 15h5"/>',pedidos:'<path d="M3 13h5l1.5 2.5h5L16 13h5"/><path d="M5 5h14l2 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z"/>',equipe:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><path d="M15.5 5.2a3 3 0 0 1 0 5.6M17.5 14.6c1.6.6 2.6 2 3 4.4"/>',verificar:'<path d="M12 3 5 6v5c0 4.4 3 8.2 7 9.5 4-1.3 7-5.1 7-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/>'};
   const L=(k,t,extra)=>`<a href="#${k}" class="${sec===k?'on':''}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>${t}${extra||''}</a>`;
   $('#tabs').innerHTML=`<div class="grp">Atendimento</div>${L('painel','Início')}${L('lista','Projetos terapêuticos')}${L('pedidos','Pedidos de abertura',npd?`<span class="navcount" aria-label="${npd} para você">${npd}</span>`:'')}<div class="grp">Cadastros</div>${L('equipe','Equipe e configurações')}<div class="grp">Ferramentas</div>${L('verificar','Verificar assinatura')}`;
-  const u=me();$('#sb-who').innerHTML=`<span class="avatar">${esc(u.nome.split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase())}</span><span style="min-width:0"><b>${esc(u.nome)}</b><span>${esc(AREA[u.area].nome)}</span></span>`;
+  const u=me();$('#sb-who').innerHTML=`<button class="sb-perfil" data-act="perfil" title="Meu perfil: trocar a foto">${avatarHTML(u)}<span style="min-width:0"><b>${esc(u.nome)}</b><span>${esc(AREA[u.area].nome)}</span></span><span class="edit">Perfil</span></button>`;
   const mm=r.match(/^(pts|ficha|editar)-(.+)$/);const pp=mm?ptsById(mm[2]):null;
   const C=(h,t)=>h?`<a href="#${h}">${esc(t)}</a>`:`<b>${esc(t)}</b>`;const SEP='<span class="sep">/</span>';
   let cr=[];
@@ -1092,6 +1120,9 @@ document.addEventListener('click',async e=>{
   const act=b.dataset.act,rm=route().match(/^(pts|ficha|editar)-(.+)$/),p=b.dataset.id?ptsById(b.dataset.id):(signing&&act.includes('assinar')?ptsById(signing.pts):(rm?ptsById(rm[2]):null));
   if(act==='abrir-assinar'){const k=b.dataset.area;if(k!=='resp'){const ar=p.areas[k];if(!objA(ar).trim()){toast('Preencha os objetivos antes de assinar.');return}}signing={pts:p.id,k,modo:'desenho'};render();return}
   if(act==='cancelar-assinar'){signing=null;render();return}
+  if(act==='perfil'){abrirPerfil();return}
+  if(act==='perfil-fechar'){document.getElementById('dlg-perfil')?.remove();return}
+  if(act==='foto-remover'){await salvarFoto(null);return}
   if(act==='alta-abrir'){altaForm={pts:p.id,k:b.dataset.area};render();setTimeout(()=>document.getElementById('form-alta')?.scrollIntoView({block:'nearest'}),0);return}
   if(act==='alta-cancelar'){altaForm=null;render();return}
   if(act==='alta-desfazer'){const k=b.dataset.area;if(!b.dataset.ok){b.dataset.ok='1';b.textContent='Clique de novo para desfazer';return}
@@ -1636,7 +1667,7 @@ async function rpc(fn,args){
   if(!r.ok){const msg=(j&&(j.message||j.hint))||('erro '+r.status);if(/sessao_invalida/.test(msg)){srvSessaoExpirada();throw new Error('sessão expirada')}throw new Error(msg)}
   return j;
 }
-const ERROS={senha_curta:'A senha precisa ter pelo menos 8 caracteres.',senha_atual_incorreta:'A senha atual está incorreta.',sem_permissao:'Só a coordenação pode fazer isso.',arquivo_grande:'O arquivo é grande demais (máximo de 10 MB).',proprio_coord:'Você não pode tirar o próprio perfil de coordenação nem se desativar.',codigo_invalido:'Código incorreto ou expirado. Confira no aplicativo e tente de novo.',sem_configuracao:'Comece a configuração de novo.',nome_vazio:'Informe o nome.',email_invalido:'Informe um e-mail válido.'};
+const ERROS={senha_curta:'A senha precisa ter pelo menos 8 caracteres.',senha_atual_incorreta:'A senha atual está incorreta.',sem_permissao:'Só a coordenação pode fazer isso.',arquivo_grande:'O arquivo é grande demais (máximo de 10 MB).',proprio_coord:'Você não pode tirar o próprio perfil de coordenação nem se desativar.',codigo_invalido:'Código incorreto ou expirado. Confira no aplicativo e tente de novo.',foto_invalida:'Essa imagem não pôde ser salva. Tente outra foto, em JPG ou PNG.',sem_configuracao:'Comece a configuração de novo.',nome_vazio:'Informe o nome.',email_invalido:'Informe um e-mail válido.'};
 const msgErro=e=>{const m=String(e&&e.message||e);for(const k in ERROS)if(m.includes(k))return ERROS[k];if(/duplicate key|pts_usuarios_email_key/.test(m))return 'Já existe um profissional com este e-mail.';return m};
 function srvMontar(c){
   const eu=c.eu,cfg=c.config||{};
@@ -1811,6 +1842,7 @@ function srvPosRender(r){
     if(!coord)document.querySelectorAll('[name=cfg-metodo],[data-cfg]').forEach(x=>x.disabled=true);
   }
 }
+async function srvSalvarFoto(f){await rpc('pts_foto',{p_token:srvToken,p_foto:f||null})}
 function srvQR(){return window.qrcode?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';s.onload=res;s.onerror=()=>rej(new Error('não foi possível carregar o gerador de QR code'));document.head.appendChild(s)})}
 function srvDlg2fa(){const u=me();document.getElementById('dlg-2fa')?.remove();const d=document.createElement('div');d.id='dlg-2fa';d.className='dlg';
   d.innerHTML=`<div class="login-card" role="dialog" aria-labelledby="d2-t" style="max-width:440px"><h2 id="d2-t">Verificação em duas etapas</h2>
