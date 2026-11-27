@@ -1106,8 +1106,8 @@ function vEquipe(){
   ${vRede()}
   <section class="card stack"><div><h2>Assinatura dos profissionais</h2><p class="small muted" style="margin:4px 0 0">Vale para todos os PTS.</p></div>
    <div class="stack" style="gap:8px">
-    <label class="row" for="cfg-gov" style="align-items:flex-start;gap:8px"><input type="radio" name="cfg-metodo" id="cfg-gov" value="govbr" ${GOV()?'checked':''}><span><b>gov.br (assinatura avançada)</b><br><span class="small muted">Cada profissional assina o PDF no assinador do gov.br e envia o arquivo de volta ao site. Tem validade legal para documentos de profissionais de saúde (Lei 14.063/2020, art. 14).</span></span></label>
-    <label class="row" for="cfg-site" style="align-items:flex-start;gap:8px"><input type="radio" name="cfg-metodo" id="cfg-site" value="site" ${!GOV()?'checked':''}><span><b>No próprio site (assinatura simples)</b><br><span class="small muted">Desenho da assinatura + PIN, com código de verificação. Mais rápido, mas é uma assinatura eletrônica simples.</span></span></label>
+    <label class="row" for="cfg-gov" style="align-items:flex-start;gap:8px;flex-wrap:nowrap"><input type="radio" name="cfg-metodo" id="cfg-gov" value="govbr" ${GOV()?'checked':''}><span><b>gov.br (assinatura avançada)</b><br><span class="small muted">Cada profissional assina o PDF no assinador do gov.br e envia o arquivo de volta ao site. Tem validade legal para documentos de profissionais de saúde (Lei 14.063/2020, art. 14).</span></span></label>
+    <label class="row" for="cfg-site" style="align-items:flex-start;gap:8px;flex-wrap:nowrap"><input type="radio" name="cfg-metodo" id="cfg-site" value="site" ${!GOV()?'checked':''}><span><b>No próprio site (assinatura simples)</b><br><span class="small muted">Desenho da assinatura + PIN, com código de verificação. Mais rápido, mas é uma assinatura eletrônica simples.</span></span></label>
    </div>
   </section>
   <section class="card stack"><h2>Cabeçalho da ficha</h2>
