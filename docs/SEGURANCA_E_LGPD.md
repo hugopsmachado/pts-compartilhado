@@ -37,6 +37,14 @@ Dados de saúde são **dados pessoais sensíveis** (Lei 13.709/2018, art. 5º, I
 
 As regras valem no servidor (funções do banco), não só na tela: mesmo que alguém altere a página, a supervisão não consegue gravar em um PTS e a TI não recebe dados de pacientes.
 
+Além de quem vê, o servidor confere o que cada um pode mudar:
+
+- cada profissional só registra a **própria** assinatura gov.br e só edita a **própria** área;
+- dados de abertura, equipe, responsável, prazo e registro da assinatura da família: só o responsável pelo PTS e a coordenação;
+- alta: só da própria área (ou responsável/coordenação);
+- data e autor do histórico e das mensagens são definidos pelo servidor, não pelo navegador;
+- tentativas recusadas ficam registradas em `pts_auditoria`.
+
 ## O que a APAE precisa definir antes de usar com dados reais
 
 1. **Onde os dados ficam:** nuvem (com contrato e cláusulas de proteção de dados) ou servidor próprio.
@@ -48,6 +56,6 @@ As regras valem no servidor (funções do banco), não só na tela: mesmo que al
 
 ## Limitações conhecidas da versão piloto
 
-- Dois profissionais editando **o mesmo campo** do diagnóstico ampliado ou do plano de ações ao mesmo tempo: vale a última gravação. Os objetivos de cada área não têm esse problema, porque cada área é editada só pelo seu profissional.
+- Dois profissionais editando **exatamente o mesmo campo** ao mesmo tempo: vale a última gravação. Campos diferentes do mesmo PTS (e itens diferentes do plano, do genograma ou do ecomapa) são gravados separadamente e não se perdem.
 - Atualização entre computadores a cada 8 segundos, aproximadamente (não é instantânea).
 - O sistema não guarda cópia do prontuário completo, só o PTS. A ficha assinada continua indo para o prontuário físico.

@@ -1,0 +1,1577 @@
+{
+ "profs": [
+  {
+   "id": "p1",
+   "nome": "Hugo Machado",
+   "area": "fisio",
+   "registro": "CREFITO 000000-F"
+  },
+  {
+   "id": "p6",
+   "nome": "Paulo Arce",
+   "area": "fisio",
+   "registro": "CREFITO 000001-F"
+  },
+  {
+   "id": "p2",
+   "nome": "Larissa Ortiz",
+   "area": "fono",
+   "registro": "CRFa 0-00000"
+  },
+  {
+   "id": "p3",
+   "nome": "Renata Kato",
+   "area": "nutri",
+   "registro": "CRN 00000"
+  },
+  {
+   "id": "p4",
+   "nome": "Diego Ferraz",
+   "area": "psico",
+   "registro": "CRP 00/00000"
+  },
+  {
+   "id": "p5",
+   "nome": "Camila Benites",
+   "area": "to",
+   "registro": "CREFITO 000002-TO"
+  },
+  {
+   "id": "p7",
+   "nome": "Fernanda Arruda",
+   "area": "ss",
+   "registro": "CRESS 00000"
+  },
+  {
+   "id": "p8",
+   "nome": "Marta Lins",
+   "area": "fisio",
+   "registro": "CREFITO 000010-F",
+   "papel": "sup"
+  },
+  {
+   "id": "p10",
+   "nome": "Sônia Ribeiro",
+   "area": "psico",
+   "registro": "CRP 00/00001",
+   "papel": "coord"
+  },
+  {
+   "id": "p9",
+   "nome": "Rafael Costa",
+   "area": "ti",
+   "registro": "",
+   "papel": "ti"
+  }
+ ],
+ "pts": [
+  {
+   "id": "ex4",
+   "prontuario": "00999",
+   "nome": "(Exemplo) Carlos Henrique Duarte",
+   "nasc": "1961-05-09",
+   "ensino": "nao",
+   "escolaQual": "",
+   "hipotese": "Sequela de AVC isquêmico com hemiparesia à esquerda",
+   "reab": [
+    "fisica"
+   ],
+   "admissao": "2025-10-20",
+   "setores": [
+    "fisiatria"
+   ],
+   "respId": "p5",
+   "objPaciente": "Quer voltar a andar até a padaria sozinho e conseguir tomar banho sem ajuda da esposa.",
+   "histBreve": "AVC isquêmico há 4 meses, com hemiparesia à esquerda. Mora com a esposa, que é a principal cuidadora. Antes trabalhava como motorista.",
+   "fatRisco": "Sobrecarga da esposa. Diabetes. Aguarda auxílio por incapacidade.",
+   "fatPrev": "Motivado para o tratamento. Marcha com bengala. Filhos ajudam aos fins de semana.",
+   "previsao": "6",
+   "pactuacao": "Paciente: fazer os exercícios domiciliares todos os dias. Esposa: acompanhar às terapias e estimular que ele faça sozinho o que já consegue.",
+   "prazo": "2026-12-01",
+   "criadoEm": "2026-11-20T01:26:20.281Z",
+   "assinadoEm": null,
+   "dataExplicacao": "",
+   "equipe": {
+    "fisio": "p1",
+    "fono": "p2",
+    "nutri": null,
+    "psico": "p4",
+    "to": "p5"
+   },
+   "areas": {
+    "fisio": {
+     "objetivos": "Melhorar o equilíbrio e a simetria da marcha com bengala; treino de transferências e de sentar e levantar.",
+     "orientacao": "Caminhada diária de 15 minutos acompanhado; exercícios de sentar e levantar.",
+     "marcos": "Andar 300 m com bengala até a padaria\nLevantar da cadeira sem apoio das mãos",
+     "concluidoEm": "2026-11-27T01:26:20.281Z",
+     "atualizadoEm": "2026-11-27T01:26:20.281Z",
+     "therasuit": "nao",
+     "aquatica": "sim",
+     "assinatura": {
+      "profId": "p1",
+      "nome": "Hugo Machado",
+      "registro": "CREFITO 000000-F",
+      "em": "2026-11-27T01:26:20.281Z",
+      "img": null,
+      "modo": "texto",
+      "hash": "d2f6907ac48ab1872f6c6bc7dfa3daa19f3dd48f3a6458242cfd3297de4f800a",
+      "codigo": "D2F6-907A"
+     }
+    },
+    "fono": {
+     "objetivos": "Avaliar e acompanhar a deglutição; orientar a família quanto à consistência dos alimentos.",
+     "orientacao": "Oferecer os alimentos na consistência orientada, com ele sentado nas refeições.",
+     "marcos": "Alimentação por via oral sem engasgos",
+     "concluidoEm": "2026-11-27T01:26:20.281Z",
+     "atualizadoEm": "2026-11-27T01:26:20.281Z",
+     "assinatura": {
+      "profId": "p2",
+      "nome": "Larissa Ortiz",
+      "registro": "CRFa 0-00000",
+      "em": "2026-11-27T01:26:20.281Z",
+      "img": null,
+      "modo": "texto",
+      "hash": "eb7cd3403e6f4f94b383d0b6a365ab3f23fa40464edc210f9435545099a6b589",
+      "codigo": "EB7C-D340"
+     }
+    },
+    "nutri": {
+     "objetivos": "",
+     "orientacao": "",
+     "marcos": "",
+     "concluidoEm": null,
+     "atualizadoEm": null
+    },
+    "psico": {
+     "objetivos": "Acolher o paciente e a esposa diante das mudanças na rotina e na autonomia.",
+     "orientacao": "Dividir as tarefas de cuidado com os filhos.",
+     "marcos": "Reduzir a sobrecarga relatada pela esposa",
+     "concluidoEm": "2026-11-27T01:26:20.281Z",
+     "atualizadoEm": "2026-11-27T01:26:20.281Z",
+     "assinatura": {
+      "profId": "p4",
+      "nome": "Diego Ferraz",
+      "registro": "CRP 00/00000",
+      "em": "2026-11-27T01:26:20.281Z",
+      "img": null,
+      "modo": "texto",
+      "hash": "f5caa66338cefd08281ab10a22fc655dada43647b5cf7fcdb0167bf0617eeaf8",
+      "codigo": "F5CA-A663"
+     }
+    },
+    "to": {
+     "objetivos": "Treino de AVDs (banho e vestuário) e avaliação de adaptações no banheiro.",
+     "orientacao": "Instalar barra de apoio e usar cadeira de banho.",
+     "marcos": "Tomar banho sozinho com barra e cadeira de banho",
+     "concluidoEm": "2026-11-27T01:26:20.281Z",
+     "atualizadoEm": "2026-11-27T01:26:20.281Z",
+     "assinatura": {
+      "profId": "p5",
+      "nome": "Camila Benites",
+      "registro": "CREFITO 000002-TO",
+      "em": "2026-11-27T01:26:20.281Z",
+      "img": null,
+      "modo": "texto",
+      "hash": "4d70e6e400629b856330e2e8cce6912f56e1516e5b3bd129df9a1a739c42d16f",
+      "codigo": "4D70-E6E4"
+     }
+    }
+   },
+   "mensagens": [
+    {
+     "id": "295ycsa",
+     "autorId": "p5",
+     "texto": "Hugo, só falta a sua assinatura no gov.br para eu imprimir e chamar a família.",
+     "em": "2026-11-28T01:26:20.281Z"
+    }
+   ],
+   "historico": [
+    {
+     "em": "2026-11-20T01:26:20.281Z",
+     "texto": "PTS aberto por Camila Benites"
+    },
+    {
+     "em": "2026-11-27T01:26:20.281Z",
+     "texto": "Todas as áreas concluíram os objetivos"
+    },
+    {
+     "em": "2026-11-28T01:26:20.281Z",
+     "texto": "Assinaturas gov.br de Larissa Ortiz, Diego Ferraz e Camila Benites simuladas (demonstração)"
+    }
+   ],
+   "gov": {
+    "base": null,
+    "ass": {
+     "p2": {
+      "em": "2026-11-28T01:26:20.281Z",
+      "simulado": true
+     },
+     "p4": {
+      "em": "2026-11-28T01:26:20.281Z",
+      "simulado": true
+     },
+     "p5": {
+      "em": "2026-11-28T01:26:20.281Z",
+      "simulado": true
+     }
+    }
+   }
+  },
+  {
+   "id": "ex1",
+   "prontuario": "00123",
+   "nome": "(Exemplo) João Pedro Almeida",
+   "nasc": "2017-03-14",
+   "ensino": "sim",
+   "escolaQual": "",
+   "hipotese": "Paralisia cerebral espástica bilateral (diplegia) – GMFCS II",
+   "reab": [
+    "fisica"
+   ],
+   "admissao": "2024-02-12",
+   "setores": [
+    "neuroped",
+    "orto",
+    "fisiatria"
+   ],
+   "respId": "p1",
+   "objPaciente": "Família deseja que ele consiga andar na escola sem cair e subir no ônibus sozinho. Quer ser mais bem compreendido pelos colegas quando fala.",
+   "histBreve": "Nasceu prematuro (32 semanas) e teve o diagnóstico de PC aos 18 meses. Marcha independente, com quedas frequentes no recreio. Mora com a mãe e a avó materna. Necessidades: mobilidade na escola, transporte e comunicação.",
+   "fatRisco": "Renda familiar baixa, aguardando BPC. Mãe trabalha em período integral e a avó tem limitação de saúde. Mora a 12 km do CER.",
+   "fatPrev": "Frequenta escola regular com boa aceitação dos colegas. Família assídua e participativa. Independente nas AVDs básicas, com supervisão no banho.",
+   "previsao": "6",
+   "pactuacao": "Mãe: fazer o programa domiciliar de alongamento 5 vezes por semana e trazer o calendário preenchido. Avó: levar ao transporte escolar com a órtese colocada. Família: avisar a equipe com antecedência em caso de falta.",
+   "prazo": "2026-12-03",
+   "criadoEm": "2026-11-22T01:26:20.281Z",
+   "assinadoEm": null,
+   "dataExplicacao": "",
+   "equipe": {
+    "fisio": "p1",
+    "fono": "p2",
+    "nutri": null,
+    "psico": "p4",
+    "to": "p5",
+    "ss": "p7"
+   },
+   "areas": {
+    "fisio": {
+     "objetivos": "Melhorar o equilíbrio dinâmico e a resistência na marcha, reduzindo as quedas no ambiente escolar; ganhar amplitude de dorsiflexão.",
+     "orientacao": "Programa domiciliar de alongamento de tríceps sural 5 vezes por semana e uso diário da órtese.",
+     "marcos": "Subir e descer o degrau do ônibus com apoio do corrimão\nAndar 50 m em terreno irregular sem quedas\nPermanecer 10 segundos em apoio unipodal",
+     "concluidoEm": "2026-11-26T01:26:20.281Z",
+     "atualizadoEm": "2026-11-26T01:26:20.281Z",
+     "therasuit": "sim",
+     "aquatica": "nao",
+     "assinatura": {
+      "profId": "p1",
+      "nome": "Hugo Machado",
+      "registro": "CREFITO 000000-F",
+      "em": "2026-11-26T01:26:20.281Z",
+      "img": null,
+      "modo": "texto",
+      "hash": "9876306f81d4e0a099ad5dba94746698f85841dfc2bfd8277bffbc8c754c47c6",
+      "codigo": "9876-306F"
+     }
+    },
+    "fono": {
+     "objetivos": "Melhorar a inteligibilidade da fala em conversa com familiares e colegas; ampliar o controle respiratório para a fala.",
+     "orientacao": "Ler em voz alta 10 minutos por dia com a mãe e evitar completar as frases por ele.",
+     "marcos": "Ser compreendido pela professora na maior parte das conversas\nFormar frases de 5 palavras com fala inteligível",
+     "concluidoEm": "2026-11-26T01:26:20.281Z",
+     "atualizadoEm": "2026-11-26T01:26:20.281Z",
+     "assinatura": {
+      "profId": "p2",
+      "nome": "Larissa Ortiz",
+      "registro": "CRFa 0-00000",
+      "em": "2026-11-26T01:26:20.281Z",
+      "img": null,
+      "modo": "texto",
+      "hash": "e7fe561bcd94a429d1bae965409865b8b7f26d5fbc285643b5ea79c9992af59e",
+      "codigo": "E7FE-561B"
+     }
+    },
+    "nutri": {
+     "objetivos": "",
+     "orientacao": "",
+     "marcos": "",
+     "concluidoEm": null,
+     "atualizadoEm": null
+    },
+    "psico": {
+     "objetivos": "Acolher a criança e a família em relação às frustrações nas atividades escolares e fortalecer a autoestima.",
+     "orientacao": "",
+     "marcos": "",
+     "concluidoEm": null,
+     "atualizadoEm": "2026-11-26T01:26:20.281Z"
+    },
+    "to": {
+     "objetivos": "",
+     "orientacao": "",
+     "marcos": "",
+     "concluidoEm": null,
+     "atualizadoEm": null
+    },
+    "ss": {
+     "objetivos": "Orientar a família sobre o BPC e o passe livre no transporte coletivo; articular com o CRAS de referência o acompanhamento da família.",
+     "orientacao": "Levar ao CRAS os documentos listados para o cadastro no CadÚnico.",
+     "marcos": "",
+     "concluidoEm": null,
+     "atualizadoEm": "2026-11-26T01:26:20.281Z"
+    }
+   },
+   "mensagens": [
+    {
+     "id": "qy1dcbr",
+     "autorId": "p1",
+     "texto": "Pessoal, abri o PTS do João Pedro. A família trouxe como principal queixa as quedas no recreio e a dificuldade de subir no ônibus escolar. Indiquei Therasuit.",
+     "em": "2026-11-22T01:26:20.281Z"
+    },
+    {
+     "id": "lajixev",
+     "autorId": "p2",
+     "texto": "Preenchi a parte da fono. A mãe comentou que ele tem evitado falar na sala por vergonha. Diego, vale olhar isso também?",
+     "em": "2026-11-25T01:26:20.281Z"
+    },
+    {
+     "id": "sgi1nvm",
+     "autorId": "p4",
+     "texto": "Vou incluir. Já escrevi os objetivos; a orientação familiar e os marcos eu fecho depois da próxima sessão com a família.",
+     "em": "2026-11-26T01:26:20.281Z"
+    }
+   ],
+   "historico": [
+    {
+     "em": "2026-11-22T01:26:20.281Z",
+     "texto": "PTS aberto por Hugo Machado"
+    },
+    {
+     "em": "2026-11-26T01:26:20.281Z",
+     "texto": "Fisioterapia concluiu os objetivos"
+    },
+    {
+     "em": "2026-11-26T01:26:20.281Z",
+     "texto": "Fonoaudiologia concluiu os objetivos"
+    }
+   ]
+  },
+  {
+   "id": "ex2",
+   "prontuario": "00456",
+   "nome": "(Exemplo) Maria das Graças Souza",
+   "nasc": "1968-07-02",
+   "ensino": "nao",
+   "escolaQual": "",
+   "hipotese": "Sequela de AVC isquêmico com hemiparesia à direita e afasia de expressão",
+   "reab": [
+    "fisica"
+   ],
+   "admissao": "2025-09-03",
+   "setores": [
+    "fisiatria"
+   ],
+   "respId": "p2",
+   "objPaciente": "Quer voltar a cozinhar para a família e conseguir ir sozinha à igreja do bairro. Gostaria de falar ao telefone com a filha.",
+   "histBreve": "AVC isquêmico há 8 meses, com hemiparesia à direita e afasia de expressão. Mora com o marido e uma filha. Antes do AVC era independente e cuidava da casa.",
+   "fatRisco": "Hipertensão com uso irregular da medicação. Marido idoso. Casa com escada na entrada.",
+   "fatPrev": "Filha presente e participativa. Boa adesão às terapias. Marcha com bengala. Frequenta a igreja do bairro.",
+   "previsao": "12",
+   "pactuacao": "Paciente: tomar a medicação conforme a prescrição e fazer os exercícios domiciliares. Filha: acompanhar às terapias e ajudar no treino de comunicação em casa.",
+   "prazo": "2026-11-27",
+   "criadoEm": "2026-11-16T01:26:20.281Z",
+   "assinadoEm": null,
+   "dataExplicacao": "",
+   "equipe": {
+    "fisio": "p6",
+    "fono": "p2",
+    "nutri": "p3",
+    "psico": "p4",
+    "to": "p5"
+   },
+   "areas": {
+    "fisio": {
+     "objetivos": "Melhorar a velocidade e a simetria da marcha com bengala; treino de transferências e de equilíbrio para reduzir o risco de quedas em casa.",
+     "orientacao": "Retirar tapetes soltos e instalar barra de apoio no banheiro; caminhada diária acompanhada.",
+     "marcos": "Sentar e levantar sem apoio das mãos\nAndar 500 m com bengala até a igreja",
+     "concluidoEm": "2026-11-26T01:26:20.281Z",
+     "atualizadoEm": "2026-11-26T01:26:20.281Z",
+     "therasuit": "nao",
+     "aquatica": "sim",
+     "assinatura": {
+      "profId": "p6",
+      "nome": "Paulo Arce",
+      "registro": "CREFITO 000001-F",
+      "em": "2026-11-26T01:26:20.281Z",
+      "img": null,
+      "modo": "texto",
+      "hash": "74ca18b822cb74de0c44af1f3015fe60ffaa5453b6e14ae3d16761bcfedd581b",
+      "codigo": "74CA-18B8"
+     }
+    },
+    "fono": {
+     "objetivos": "Ampliar a comunicação funcional com pistas e prancha de apoio; nomeação de itens do dia a dia.",
+     "orientacao": "Dar tempo para ela responder e usar a prancha de comunicação nas conversas da família.",
+     "marcos": "Nomear 20 objetos do cotidiano\nManter conversa curta ao telefone com a filha",
+     "concluidoEm": "2026-11-26T01:26:20.281Z",
+     "atualizadoEm": "2026-11-26T01:26:20.281Z",
+     "assinatura": {
+      "profId": "p2",
+      "nome": "Larissa Ortiz",
+      "registro": "CRFa 0-00000",
+      "em": "2026-11-26T01:26:20.281Z",
+      "img": null,
+      "modo": "texto",
+      "hash": "0bc6c927ad9dfff104f5d683e2843c424da80f3e9977eeef9e6ee00f54b1bdd4",
+      "codigo": "0BC6-C927"
+     }
+    },
+    "nutri": {
+     "objetivos": "Ajustar a consistência e o fracionamento das refeições; reduzir o sódio da dieta.",
+     "orientacao": "Usar temperos naturais e evitar embutidos e enlatados.",
+     "marcos": "Manter o peso atual em 3 meses",
+     "concluidoEm": "2026-11-26T01:26:20.281Z",
+     "atualizadoEm": "2026-11-26T01:26:20.281Z",
+     "assinatura": {
+      "profId": "p3",
+      "nome": "Renata Kato",
+      "registro": "CRN 00000",
+      "em": "2026-11-26T01:26:20.281Z",
+      "img": null,
+      "modo": "texto",
+      "hash": "3097306fb2d01e4aa845f4c846917abbacde8378d23f739a04f275782f3f7e0f",
+      "codigo": "3097-306F"
+     }
+    },
+    "psico": {
+     "objetivos": "Acolher o luto pelas perdas funcionais e favorecer a adesão ao tratamento.",
+     "orientacao": "Incentivar a participação dela nas decisões da casa.",
+     "marcos": "Retomar a ida semanal à igreja",
+     "concluidoEm": "2026-11-26T01:26:20.281Z",
+     "atualizadoEm": "2026-11-26T01:26:20.281Z",
+     "assinatura": {
+      "profId": "p4",
+      "nome": "Diego Ferraz",
+      "registro": "CRP 00/00000",
+      "em": "2026-11-26T01:26:20.281Z",
+      "img": null,
+      "modo": "texto",
+      "hash": "87b76819d872ce41fb8217e0cd3ae16bc1dc63eee6e104754a0667a86f4dddad",
+      "codigo": "87B7-6819"
+     }
+    },
+    "to": {
+     "objetivos": "Treino de AVDs com adaptação para o uso do membro superior direito; avaliar adaptações na cozinha.",
+     "orientacao": "Deixar os utensílios mais usados em altura acessível.",
+     "marcos": "Preparar uma refeição simples com supervisão\nVestir a blusa sem ajuda",
+     "concluidoEm": "2026-11-26T01:26:20.281Z",
+     "atualizadoEm": "2026-11-26T01:26:20.281Z",
+     "assinatura": {
+      "profId": "p5",
+      "nome": "Camila Benites",
+      "registro": "CREFITO 000002-TO",
+      "em": "2026-11-26T01:26:20.281Z",
+      "img": null,
+      "modo": "texto",
+      "hash": "64fe764e22f678706dc987452c5e979472b62f88cc7e27438489da7f59e6a6c9",
+      "codigo": "64FE-764E"
+     }
+    }
+   },
+   "mensagens": [
+    {
+     "id": "hgs1r7z",
+     "autorId": "p2",
+     "texto": "Todos preencheram, obrigada! Vou marcar com a família para explicar o PTS e colher a assinatura.",
+     "em": "2026-11-27T01:26:20.281Z"
+    }
+   ],
+   "historico": [
+    {
+     "em": "2026-11-16T01:26:20.281Z",
+     "texto": "PTS aberto por Larissa Ortiz"
+    },
+    {
+     "em": "2026-11-26T01:26:20.281Z",
+     "texto": "Todas as áreas concluíram os objetivos"
+    }
+   ],
+   "gov": {
+    "base": null,
+    "ass": {}
+   }
+  },
+  {
+   "id": "ex3",
+   "prontuario": "00789",
+   "nome": "(Exemplo) Ana Luiza Ramos",
+   "nasc": "2019-11-20",
+   "ensino": "sim",
+   "escolaQual": "",
+   "hipotese": "Transtorno do espectro autista com atraso do desenvolvimento motor",
+   "reab": [
+    "intelectual"
+   ],
+   "admissao": "2024-08-15",
+   "setores": [
+    "neuroped",
+    "psiqped"
+   ],
+   "respId": "p5",
+   "objPaciente": "Família quer que ela se alimente com mais variedade e consiga se vestir sozinha.",
+   "histBreve": "Diagnóstico de TEA aos 3 anos, com atraso motor. Seletividade alimentar importante. Mora com os pais e um irmão mais velho.",
+   "fatRisco": "Crises em ambientes ruidosos. Rede de apoio restrita aos pais.",
+   "fatPrev": "Frequenta escola regular com professora de apoio. Pais muito engajados no tratamento.",
+   "previsao": "6",
+   "pactuacao": "Pais: seguir a rotina visual em casa e oferecer um alimento novo por semana.",
+   "prazo": "2025-10-15",
+   "criadoEm": "2025-10-01T12:00:00.000Z",
+   "assinadoEm": "2025-10-20T12:00:00.000Z",
+   "dataExplicacao": "2025-10-20",
+   "equipe": {
+    "fisio": "p1",
+    "fono": null,
+    "nutri": "p3",
+    "psico": "p4",
+    "to": "p5"
+   },
+   "areas": {
+    "fisio": {
+     "objetivos": "Melhorar a coordenação motora grossa e o equilíbrio.",
+     "orientacao": "Brincadeiras de pular e circuito no parque 3 vezes por semana.",
+     "marcos": "Pular com os dois pés juntos\nSubir escada alternando os pés",
+     "concluidoEm": "2026-11-26T01:26:20.281Z",
+     "atualizadoEm": "2026-11-26T01:26:20.281Z",
+     "therasuit": "nao",
+     "aquatica": "nao",
+     "assinatura": {
+      "profId": "p1",
+      "nome": "Hugo Machado",
+      "registro": "CREFITO 000000-F",
+      "em": "2026-11-26T01:26:20.281Z",
+      "img": null,
+      "modo": "texto",
+      "hash": "bfba14bb7fa4b2fb4987c4cae3d86885026e3c7230fdde8c50e6d167243cffd8",
+      "codigo": "BFBA-14BB"
+     }
+    },
+    "fono": {
+     "objetivos": "",
+     "orientacao": "",
+     "marcos": "",
+     "concluidoEm": null,
+     "atualizadoEm": null
+    },
+    "nutri": {
+     "objetivos": "Ampliar o repertório alimentar com exposição gradual.",
+     "orientacao": "Oferecer o alimento novo junto com um preferido, sem forçar.",
+     "marcos": "Aceitar uma fruta nova\nIncluir um legume no almoço",
+     "concluidoEm": "2026-11-26T01:26:20.281Z",
+     "atualizadoEm": "2026-11-26T01:26:20.281Z",
+     "assinatura": {
+      "profId": "p3",
+      "nome": "Renata Kato",
+      "registro": "CRN 00000",
+      "em": "2026-11-26T01:26:20.281Z",
+      "img": null,
+      "modo": "texto",
+      "hash": "37a919637edfa5676d52c4084347faef64fc23ca3a94c3968f64e615147fc43a",
+      "codigo": "37A9-1963"
+     }
+    },
+    "psico": {
+     "objetivos": "Orientar a família quanto ao manejo de crises.",
+     "orientacao": "Antecipar mudanças da rotina com o quadro visual.",
+     "marcos": "Reduzir as crises na escola",
+     "concluidoEm": "2026-11-26T01:26:20.281Z",
+     "atualizadoEm": "2026-11-26T01:26:20.281Z",
+     "assinatura": {
+      "profId": "p4",
+      "nome": "Diego Ferraz",
+      "registro": "CRP 00/00000",
+      "em": "2026-11-26T01:26:20.281Z",
+      "img": null,
+      "modo": "texto",
+      "hash": "f4250979c256fdfd4e5c953591c9ec0a7c72c3bf11bd353c2c3d4f79844f6ef3",
+      "codigo": "F425-0979"
+     }
+    },
+    "to": {
+     "objetivos": "Treino de vestir peças simples com apoio visual.",
+     "orientacao": "Deixar a roupa separada na ordem de vestir.",
+     "marcos": "Vestir camiseta e short sem ajuda",
+     "concluidoEm": "2026-11-26T01:26:20.281Z",
+     "atualizadoEm": "2026-11-26T01:26:20.281Z",
+     "assinatura": {
+      "profId": "p5",
+      "nome": "Camila Benites",
+      "registro": "CREFITO 000002-TO",
+      "em": "2026-11-26T01:26:20.281Z",
+      "img": null,
+      "modo": "texto",
+      "hash": "8bf43c878b291a250b212a29e3cfcbd0c06cd8cbb73c31c32eb2cb68cd78eefc",
+      "codigo": "8BF4-3C87"
+     }
+    }
+   },
+   "mensagens": [],
+   "historico": [
+    {
+     "em": "2025-10-01T12:00:00.000Z",
+     "texto": "PTS aberto por Camila Benites"
+    },
+    {
+     "em": "2025-10-20T12:00:00.000Z",
+     "texto": "Assinatura do responsável registrada"
+    }
+   ],
+   "assResp": {
+    "profId": "p5",
+    "nome": "Camila Benites",
+    "registro": "CREFITO 000002-TO",
+    "em": "2025-10-20T12:00:00.000Z",
+    "img": null,
+    "modo": "texto",
+    "hash": "8b95ef199c3df05aea6565de575a48090a87d5ef46fa47bc9b10ed96677d36ba",
+    "codigo": "8B95-EF19"
+   }
+  }
+ ],
+ "currentUser": "p1",
+ "lidos": {},
+ "flags": {
+  "ex4": true,
+  "ss1": true,
+  "ped1": true,
+  "rede1": true,
+  "diag1": true,
+  "m2": true,
+  "perfis1": true
+ },
+ "inst1": "Associação de Pais e Amigos dos Excepcionais – APAE",
+ "inst2": "Centro Especializado de Reabilitação – CER",
+ "metodoAss": "govbr",
+ "pedidos": [
+  {
+   "id": "ped1",
+   "nome": "(Exemplo) Antônia Ferreira Lima",
+   "prontuario": "00310",
+   "solicitanteId": "p3",
+   "destinoId": "p1",
+   "motivo": "Atendo a dona Antônia na Nutrição há 3 semanas e ela ainda não tem PTS. Ela também faz Fisioterapia com você.",
+   "criadoEm": "2026-11-19T01:26:20.278Z",
+   "cobrancas": [
+    "2026-11-26T01:26:20.278Z"
+   ],
+   "status": "aguardando",
+   "historico": [
+    {
+     "em": "2026-11-19T01:26:20.278Z",
+     "texto": "Pedido feito por Renata Kato"
+    },
+    {
+     "em": "2026-11-26T01:26:20.278Z",
+     "texto": "Renata Kato cobrou a abertura"
+    }
+   ]
+  }
+ ],
+ "rede": [
+  {
+   "id": "u00",
+   "tipo": "UBS",
+   "nome": "UBS Coronel Antonino",
+   "endereco": "Rua Dr. Heitor Meireles, 1355",
+   "bairro": "Coronel Antonino",
+   "telefone": "(67) 2020-1947 / 2020-1948",
+   "regiao": "Segredo"
+  },
+  {
+   "id": "u01",
+   "tipo": "UBS",
+   "nome": "UBS Dr. Sebastião Eloy Pereira – Jardim Aero Rancho",
+   "endereco": "Rua Raquel de Queiroz, s/n",
+   "bairro": "Jardim Aero Rancho",
+   "telefone": "(67) 2020-1909 / 2020-1910",
+   "regiao": "Anhanduizinho"
+  },
+  {
+   "id": "u02",
+   "tipo": "UBS",
+   "nome": "UBS Dr. Alberto Neder – Caiçara",
+   "endereco": "Rua Vital Brasil, 01",
+   "bairro": "Caiçara",
+   "telefone": "(67) 2020-1936 / 2020-1935",
+   "regiao": "Lagoa"
+  },
+  {
+   "id": "u03",
+   "tipo": "UBS",
+   "nome": "UBS Dr. Astrogildo Carmona – Vila Carlota",
+   "endereco": "Rua São Cosme e Damião, 322",
+   "bairro": "Jardim Paulista",
+   "telefone": "(67) 2020-1937 / 2020-1938",
+   "regiao": "Bandeira"
+  },
+  {
+   "id": "u04",
+   "tipo": "UBS",
+   "nome": "UBS Dr. Celso Lacerda de Azevedo – Pioneira",
+   "endereco": "Rua Ana Luiza de Souza, 685",
+   "bairro": "Pioneira",
+   "telefone": "(67) 2020-1966 / 2020-1964",
+   "regiao": "Anhanduizinho"
+  },
+  {
+   "id": "u05",
+   "tipo": "UBS",
+   "nome": "UBS Dr. Germano Barros de Souza – Universitário",
+   "endereco": "Rua Marquês de Olinda, 295",
+   "bairro": "Universitário",
+   "telefone": "(67) 2020-1974",
+   "regiao": "Bandeira"
+  },
+  {
+   "id": "u06",
+   "tipo": "UBS",
+   "nome": "UBS Dr. Ivan Hidelbrand da Costa – Buriti",
+   "endereco": "Rua José Soares de Araújo, 80",
+   "bairro": "Buriti",
+   "telefone": "(67) 2020-1933",
+   "regiao": "Lagoa"
+  },
+  {
+   "id": "u07",
+   "tipo": "UBS",
+   "nome": "UBS Dr. Jair Garcia de Freitas – 26 de Agosto",
+   "endereco": "Rua Rui Barbosa, 4670",
+   "bairro": "São Francisco",
+   "telefone": "(67) 2020-1931 / 2020-1932",
+   "regiao": "Centro"
+  },
+  {
+   "id": "u08",
+   "tipo": "UBS",
+   "nome": "UBS Dr. Nicolau Fragelli – Lar do Trabalhador",
+   "endereco": "Avenida Crisântemos, 20",
+   "bairro": "Lar do Trabalhador",
+   "telefone": "(67) 2020-1960",
+   "regiao": "Imbirussu"
+  },
+  {
+   "id": "u09",
+   "tipo": "UBS",
+   "nome": "UBS Dr. Vespasiano Barbosa Martins – Popular",
+   "endereco": "Rua Dalila Siqueira, 736",
+   "bairro": "Vila Popular",
+   "telefone": "(67) 2020-1967 / 2020-1968",
+   "regiao": "Imbirussu"
+  },
+  {
+   "id": "u10",
+   "tipo": "UBS",
+   "nome": "UBS Dr. Willian Maksoud – Estrela do Sul",
+   "endereco": "Rua Hamlet, 313",
+   "bairro": "Estrela do Sul",
+   "telefone": "(67) 2020-1996 / 2020-1995",
+   "regiao": "Segredo"
+  },
+  {
+   "id": "u11",
+   "tipo": "UBS",
+   "nome": "UBS Dra. Eleonora Moura Quevedo Gomes – Silvia Regina",
+   "endereco": "Rua Tordesilhas, 688",
+   "bairro": "Silvia Regina",
+   "telefone": "(67) 2020-1969 / 2020-1970",
+   "regiao": "Imbirussu"
+  },
+  {
+   "id": "u12",
+   "tipo": "UBS",
+   "nome": "USF Aquino Dias Bezerra – Vida Nova",
+   "endereco": "Rua Nizia Floresta, 220",
+   "bairro": "Vida Nova III",
+   "telefone": "(67) 2020-2115 / 2020-2116",
+   "regiao": "Segredo"
+  },
+  {
+   "id": "u13",
+   "tipo": "UBS",
+   "nome": "UBS Eng. Arthur Okama – Dona Neta",
+   "endereco": "Rua Cora, 100",
+   "bairro": "Guanandi",
+   "telefone": "(67) 2020-1954 / 2020-1955",
+   "regiao": "Anhanduizinho"
+  },
+  {
+   "id": "u14",
+   "tipo": "UBS",
+   "nome": "USF Dra. Soni Lydia Souza Wolf – Jardim Macaúbas",
+   "endereco": "Avenida dos Cafezais, 2697",
+   "bairro": "Jardim Macaúbas",
+   "telefone": "(67) 2020-2018 / 2020-2027",
+   "regiao": "Anhanduizinho"
+  },
+  {
+   "id": "u15",
+   "tipo": "UBS",
+   "nome": "USF Dr. Alfredo Neder – Coophavila II",
+   "endereco": "Rua dos Recifes, 981",
+   "bairro": "Coophavila II",
+   "telefone": "(67) 2020-1951",
+   "regiao": "Lagoa"
+  },
+  {
+   "id": "u16",
+   "tipo": "UBS",
+   "nome": "US Dr. Jorge David Nasser – Jockey Club",
+   "endereco": "Rua do Hipódromo, 13 (esq. Av. Paulista)",
+   "bairro": "Jockey Club",
+   "telefone": "(67) 2020-1959",
+   "regiao": "Anhanduizinho"
+  },
+  {
+   "id": "u17",
+   "tipo": "UBS",
+   "nome": "USF Dr. Albino Coimbra Filho – Santa Carmélia",
+   "endereco": "Rua Terlita Garcia, 1438",
+   "bairro": "Santa Carmélia",
+   "telefone": "(67) 2020-2043 / 2020-2044",
+   "regiao": "Imbirussu"
+  },
+  {
+   "id": "u18",
+   "tipo": "UBS",
+   "nome": "USF Ana Maria do Couto",
+   "endereco": "Rua Mitsu Daima, 483",
+   "bairro": "",
+   "telefone": "(67) 2020-1982 / 2020-1984",
+   "regiao": "Imbirussu"
+  },
+  {
+   "id": "u19",
+   "tipo": "UBS",
+   "nome": "USF Dom Antônio Barbosa",
+   "endereco": "Rua Domingos Belintani, s/n",
+   "bairro": "Dom Antônio Barbosa",
+   "telefone": "(67) 2020-1657",
+   "regiao": "Anhanduizinho"
+  },
+  {
+   "id": "u20",
+   "tipo": "UBS",
+   "nome": "USF Dr. Carlos A. Jurgielewcz – Cristo Redentor",
+   "endereco": "Rua Padre Musa Tuma, 812",
+   "bairro": "Cristo Redentor",
+   "telefone": "(67) 2020-1855",
+   "regiao": "Bandeira"
+  },
+  {
+   "id": "u21",
+   "tipo": "UBS",
+   "nome": "USF Dr. Edgar Pedro Raupp Sperb – Arnaldo Estevão de Figueiredo",
+   "endereco": "Travessa dos Gráficos, 24",
+   "bairro": "Arnaldo Estevão de Figueiredo",
+   "telefone": "(67) 2020-1645",
+   "regiao": "Bandeira"
+  },
+  {
+   "id": "u22",
+   "tipo": "UBS",
+   "nome": "USF Dr. Syrzil Wilson Maksoud – Sírio Libanês",
+   "endereco": "Rua Tamer Gelelaite, s/n",
+   "bairro": "Santo Amaro",
+   "telefone": "(67) 2020-2052 / 2020-2054",
+   "regiao": "Imbirussu"
+  },
+  {
+   "id": "u23",
+   "tipo": "UBS",
+   "nome": "USF Dr. Antônio Pereira – Tiradentes",
+   "endereco": "Rua José Nogueira Vieira, 337",
+   "bairro": "Tiradentes",
+   "telefone": "(67) 2020-1907 / 2020-1875",
+   "regiao": "Bandeira"
+  },
+  {
+   "id": "u24",
+   "tipo": "UBS",
+   "nome": "USF Dr. Benjamin Asato – Parque do Sol",
+   "endereco": "Avenida Evelina Selingard, 1008",
+   "bairro": "Parque do Sol",
+   "telefone": "(67) 2020-2034 / 2020-2035",
+   "regiao": "Anhanduizinho"
+  },
+  {
+   "id": "u25",
+   "tipo": "UBS",
+   "nome": "USF Dr. Bento Assis Machado – Anhanduí",
+   "endereco": "Rua Nuremberg, 61",
+   "bairro": "Distrito de Anhanduí",
+   "telefone": "(67) 2020-1985",
+   "regiao": "Anhanduizinho"
+  },
+  {
+   "id": "u26",
+   "tipo": "UBS",
+   "nome": "USF Dr. Cláudio Luiz Fontanillas Fragelli – Jardim Noroeste",
+   "endereco": "Rua Dois Irmãos, 701",
+   "bairro": "Jardim Noroeste",
+   "telefone": "(67) 2020-2007 / 2020-2008",
+   "regiao": "Prosa"
+  },
+  {
+   "id": "u27",
+   "tipo": "UBS",
+   "nome": "USF Dr. Emílio Garbeloti Neto – Tarumã",
+   "endereco": "Rua Fanorte, 544",
+   "bairro": "Residencial Tarumã",
+   "telefone": "(67) 2020-2055 / 2020-2056",
+   "regiao": "Lagoa"
+  },
+  {
+   "id": "u28",
+   "tipo": "UBS",
+   "nome": "USF Dr. Fernando de Arruda Torres – José Tavares do Couto",
+   "endereco": "Rua Zulmira Borba, 2090",
+   "bairro": "Nova Lima / José Tavares do Couto",
+   "telefone": "(67) 2020-2016",
+   "regiao": "Segredo"
+  },
+  {
+   "id": "u29",
+   "tipo": "UBS",
+   "nome": "USF Dr. Herbert Rebelo Calado – Aero Itália",
+   "endereco": "Rua Rio Galheiros, 280",
+   "bairro": "Jardim Aeroporto",
+   "telefone": "(67) 2020-1975 / 2020-1976",
+   "regiao": "Imbirussu"
+  },
+  {
+   "id": "u30",
+   "tipo": "UBS",
+   "nome": "USF Dr. Hirose Adania – Bonança",
+   "endereco": "Rua Jardim Santo Ignácio, 325",
+   "bairro": "Bonança",
+   "telefone": "(67) 2020-1988 / 2020-1989",
+   "regiao": "Lagoa"
+  },
+  {
+   "id": "u31",
+   "tipo": "UBS",
+   "nome": "USF Dr. João Miguel Basmage – Estrela Dalva",
+   "endereco": "Avenida Nosso Senhor do Bonfim, 2685",
+   "bairro": "Taquaral Bosque",
+   "telefone": "(67) 2020-1992 / 2020-1993",
+   "regiao": "Prosa"
+  },
+  {
+   "id": "u32",
+   "tipo": "UBS",
+   "nome": "USF Dr. Judson Tadeu Ribas – Moreninha III",
+   "endereco": "Rua Anacá, 645",
+   "bairro": "Moreninha III",
+   "telefone": "(67) 2020-2027",
+   "regiao": "Bandeira"
+  },
+  {
+   "id": "u33",
+   "tipo": "UBS",
+   "nome": "USF Dr. Manoel Secco Thomé – Indubrasil",
+   "endereco": "Rua Ji-Paraná, 140",
+   "bairro": "Núcleo Industrial (Indubrasil)",
+   "telefone": "(67) 2020-1956 / 2020-1957",
+   "regiao": "Imbirussu"
+  },
+  {
+   "id": "u34",
+   "tipo": "UBS",
+   "nome": "USF Dr. Nelson Assef Buainain – Jardim Antártica",
+   "endereco": "Rua Tenente Antônio João Ribeiro, 1190",
+   "bairro": "Jardim Antártica",
+   "telefone": "(67) 2020-2003",
+   "regiao": "Lagoa"
+  },
+  {
+   "id": "u35",
+   "tipo": "UBS",
+   "nome": "USF Dr. Nelson Tokuei Simabukuro – Aero Rancho IV",
+   "endereco": "Rua Leonor Garcia Rosa Pires, 285",
+   "bairro": "Aero Rancho IV",
+   "telefone": "(67) 2020-1978 / 2020-1977",
+   "regiao": "Anhanduizinho"
+  },
+  {
+   "id": "u36",
+   "tipo": "UBS",
+   "nome": "USF Dr. Olímpio Cavalheiro – COHAB",
+   "endereco": "Rua David Correia Leite, 310",
+   "bairro": "Universitário II",
+   "telefone": "(67) 2020-1990",
+   "regiao": "Anhanduizinho"
+  },
+  {
+   "id": "u37",
+   "tipo": "UBS",
+   "nome": "USF Dr. Roger A. Buainain – Rochedinho",
+   "endereco": "Rua Guia Lopes, 262",
+   "bairro": "Distrito de Rochedinho",
+   "telefone": "(67) 2020-2042",
+   "regiao": "Segredo"
+  },
+  {
+   "id": "u38",
+   "tipo": "UBS",
+   "nome": "USF Dra. Sumie Ikeda Rodrigues – Serradinho",
+   "endereco": "Rua Delmiro Golveia, 427",
+   "bairro": "Serradinho",
+   "telefone": "(67) 2020-2050 / 2020-2051",
+   "regiao": "Imbirussu"
+  },
+  {
+   "id": "u39",
+   "tipo": "UBS",
+   "nome": "USF Dr. Vicente Fragelli – Cidade Morena",
+   "endereco": "Rua Jaguariúna, 543",
+   "bairro": "Cidade Morena",
+   "telefone": "(67) 2020-1949 / 2020-1950",
+   "regiao": "Bandeira"
+  },
+  {
+   "id": "u40",
+   "tipo": "UBS",
+   "nome": "USF Dr. Wagner Jorge Bortotto Garcia – Mário Covas",
+   "endereco": "Rua Leandro da Silva Salina, 578",
+   "bairro": "Mário Covas",
+   "telefone": "(67) 2020-2023 / 2020-2024",
+   "regiao": "Anhanduizinho"
+  },
+  {
+   "id": "u41",
+   "tipo": "UBS",
+   "nome": "USF Dr. Walfrido Ferreira de Azambuja – Alves Pereira",
+   "endereco": "Rua Filomena Segundo Nascimento, 812",
+   "bairro": "Jardim Monumento",
+   "telefone": "(67) 2020-1981 / 2020-1980",
+   "regiao": "Anhanduizinho"
+  },
+  {
+   "id": "u42",
+   "tipo": "UBS",
+   "nome": "USF Dr. Ademar Guedes de Souza – Mata do Jacinto",
+   "endereco": "Rua Wilson Mangini Marques, 153",
+   "bairro": "Mata do Jacinto",
+   "telefone": "(67) 2020-2025 / 2020-2026",
+   "regiao": "Prosa"
+  },
+  {
+   "id": "u43",
+   "tipo": "UBS",
+   "nome": "USF Dr. Elias Nasser Neto – José Abrão",
+   "endereco": "Rua Antônio Lopes, 77",
+   "bairro": "José Abrão",
+   "telefone": "(67) 2020-2015",
+   "regiao": "Segredo"
+  },
+  {
+   "id": "u44",
+   "tipo": "UBS",
+   "nome": "USF Dr. Mauro Rogério de Barros Wanderley – Iracy Coelho",
+   "endereco": "Rua Santa Quitéria, 1238",
+   "bairro": "Iracy Coelho",
+   "telefone": "(67) 2020-2000 / 2020-1999",
+   "regiao": "Anhanduizinho"
+  },
+  {
+   "id": "u45",
+   "tipo": "UBS",
+   "nome": "USF Dr. Milton Kojo Chinen – Vila Nasser",
+   "endereco": "Rua Antônio de Moraes Ribeiro, 939",
+   "bairro": "Vila Nasser",
+   "telefone": "(67) 2020-2066 / 2020-2067",
+   "regiao": "Segredo"
+  },
+  {
+   "id": "u46",
+   "tipo": "UBS",
+   "nome": "USF Maria José de Pauli – Três Barras",
+   "endereco": "Rodovia MS-040, Km 10",
+   "bairro": "Três Barras",
+   "telefone": "(67) 2020-2057 / 2020-2058",
+   "regiao": "Bandeira"
+  },
+  {
+   "id": "u47",
+   "tipo": "UBS",
+   "nome": "USF Dra. Jeanne Elizabeth Wanderley Tobaru – Jardim Botafogo",
+   "endereco": "Rua Cascais, 128",
+   "bairro": "Jardim Botafogo",
+   "telefone": "(67) 2020-2009 / 2020-2010",
+   "regiao": "Anhanduizinho"
+  },
+  {
+   "id": "u48",
+   "tipo": "UBS",
+   "nome": "USF Dra. Marli Anna Tatton Berg G. Pereira – Jardim Marabá",
+   "endereco": "Rua Torquato Neto, 28",
+   "bairro": "Jardim Marabá",
+   "telefone": "(67) 2020-2021 / 2020-2022",
+   "regiao": "Prosa"
+  },
+  {
+   "id": "u49",
+   "tipo": "UBS",
+   "nome": "USF Dr. Edson Quintino Mendes – Itamaracá",
+   "endereco": "Avenida Guaicurus, 1647",
+   "bairro": "Jardim Itamaracá",
+   "telefone": "(67) 2020-2001 / 2020-2002",
+   "regiao": "Bandeira"
+  },
+  {
+   "id": "u50",
+   "tipo": "UBS",
+   "nome": "USF Jardim Batistão",
+   "endereco": "Rua Souto Maior, 1935",
+   "bairro": "Jardim Batistão",
+   "telefone": "(67) 2020-2004 / 2020-2005",
+   "regiao": "Lagoa"
+  },
+  {
+   "id": "u51",
+   "tipo": "UBS",
+   "nome": "USF Dr. Jurandyr de Castro Coimbra – Zé Pereira",
+   "endereco": "Avenida Eng. Amélio Carvalho Baís, 2885",
+   "bairro": "Zé Pereira",
+   "telefone": "(67) 2020-2068 / 2020-2069",
+   "regiao": "Imbirussu"
+  },
+  {
+   "id": "u52",
+   "tipo": "UBS",
+   "nome": "USF Manoel Cordeiro – Aguão",
+   "endereco": "BR-080, Km 35 (saída para Rochedo)",
+   "bairro": "Aguão (rural)",
+   "telefone": "(67) 2020-1979",
+   "regiao": "Imbirussu"
+  },
+  {
+   "id": "u53",
+   "tipo": "UBS",
+   "nome": "USF Maria Aparecida Pedrossian – MAPE",
+   "endereco": "Avenida Manoel Padial, 390",
+   "bairro": "Maria Aparecida Pedrossian",
+   "telefone": "(67) 2020-2019 / 2020-2020",
+   "regiao": "Bandeira"
+  },
+  {
+   "id": "u54",
+   "tipo": "UBS",
+   "nome": "USF Dra. Maria de Lourdes dos Santos – Portal Caiobá",
+   "endereco": "Rua Ilha de Marajó, 440",
+   "bairro": "Portal Caiobá",
+   "telefone": "(67) 2020-2039 / 2020-2040",
+   "regiao": "Lagoa"
+  },
+  {
+   "id": "u55",
+   "tipo": "UBS",
+   "nome": "USF Mestre José Alberto Veronese – Jardim Seminário (UCDB)",
+   "endereco": "Avenida Tamandaré, 6000",
+   "bairro": "Jardim Seminário",
+   "telefone": "(67) 2020-2113 / 2020-2114",
+   "regiao": "Segredo"
+  },
+  {
+   "id": "u56",
+   "tipo": "UBS",
+   "nome": "USF Nova Bahia",
+   "endereco": "Avenida Nosso Senhor do Bonfim, 26",
+   "bairro": "Nova Bahia",
+   "telefone": "(67) 2020-1906 / 2020-1905",
+   "regiao": "Prosa"
+  },
+  {
+   "id": "u57",
+   "tipo": "UBS",
+   "nome": "USF Jardim Nova Esperança",
+   "endereco": "Rua Anhumas, 383",
+   "bairro": "Piratininga",
+   "telefone": "(67) 2020-2029 / 2020-2030",
+   "regiao": "Anhanduizinho"
+  },
+  {
+   "id": "u58",
+   "tipo": "UBS",
+   "nome": "USF Benedito Martins Gonçalves – Oliveira II",
+   "endereco": "Rua Antônio João Escobar, 390",
+   "bairro": "Oliveira II",
+   "telefone": "(67) 2020-2107 / 2020-2108",
+   "regiao": "Lagoa"
+  },
+  {
+   "id": "u59",
+   "tipo": "UBS",
+   "nome": "USF Pastor Eliseu Feitosa de Alencar – São Conrado",
+   "endereco": "Rua Pampulha, 859",
+   "bairro": "São Conrado",
+   "telefone": "(67) 2020-2046 / 2020-2047",
+   "regiao": "Lagoa"
+  },
+  {
+   "id": "u60",
+   "tipo": "UBS",
+   "nome": "USF Paulo Coelho Machado",
+   "endereco": "Rua Alcides Celso Marcharet, 125",
+   "bairro": "Jardim Paulo Coelho Machado",
+   "telefone": "(67) 2020-2037 / 2020-2038",
+   "regiao": "Anhanduizinho"
+  },
+  {
+   "id": "u61",
+   "tipo": "UBS",
+   "nome": "USF Pedro Félix de Souza – Jardim Paradiso",
+   "endereco": "Rua Hanna Abdulahad, 315",
+   "bairro": "Jardim Paradiso",
+   "telefone": "(67) 2020-2111 / 2020-2112",
+   "regiao": "Segredo"
+  },
+  {
+   "id": "u62",
+   "tipo": "UBS",
+   "nome": "UBSF São Benedito",
+   "endereco": "Rua do Seminário, Qd. 01 Lt. 19",
+   "bairro": "Portal do Gramado",
+   "telefone": "(67) 2020-2045",
+   "regiao": "Segredo"
+  },
+  {
+   "id": "u63",
+   "tipo": "UBS",
+   "nome": "USF São Francisco – Nova Lima",
+   "endereco": "Rua Ida Baís, 19",
+   "bairro": "Nova Lima",
+   "telefone": "(67) 2020-2049",
+   "regiao": "Segredo"
+  },
+  {
+   "id": "u64",
+   "tipo": "UBS",
+   "nome": "USF Dr. Sebastião Luiz Nogueira – Los Angeles",
+   "endereco": "Rua Francisco Chaves, 568",
+   "bairro": "Jardim Los Angeles",
+   "telefone": "(67) 2020-2012 / 2020-2011",
+   "regiao": "Anhanduizinho"
+  },
+  {
+   "id": "u65",
+   "tipo": "UBS",
+   "nome": "USF Dr. Pedro Nango Dobashi – Vila Carvalho",
+   "endereco": "Rua Joaquim Manoel Carvalho, 605",
+   "bairro": "Vila Carvalho",
+   "telefone": "(67) 2020-2059 / 2020-2060",
+   "regiao": "Centro"
+  },
+  {
+   "id": "u66",
+   "tipo": "UBS",
+   "nome": "USF Vila Corumbá",
+   "endereco": "Rua Vicente Pinzon, 459",
+   "bairro": "Vila Corumbá",
+   "telefone": "(67) 2020-2062 / 2020-2061",
+   "regiao": "Centro"
+  },
+  {
+   "id": "u67",
+   "tipo": "UBS",
+   "nome": "USF Maria Ivone de O. Nascimento Arakaki – Vila Fernanda",
+   "endereco": "Rua Nelson Martins Lima, 30",
+   "bairro": "Portal Caiobá II",
+   "telefone": "(67) 2020-2063 / 2020-2064",
+   "regiao": "Lagoa"
+  },
+  {
+   "id": "u68",
+   "tipo": "UBS",
+   "nome": "USF Dra. Regia Jussara F. de Barros – Aero Rancho Granja",
+   "endereco": "Rua do Príncipe, s/n (esq. Rua Alagoinha)",
+   "bairro": "Jardim Aero Rancho",
+   "telefone": "(67) 2020-2119",
+   "regiao": "Anhanduizinho"
+  },
+  {
+   "id": "u69",
+   "tipo": "UBS",
+   "nome": "UBSF Vila Cox",
+   "endereco": "Rua Santa Gertrudes, 760",
+   "bairro": "Vila Santa Luzia",
+   "telefone": "(67) 2020-2109 / 2020-2110",
+   "regiao": "Segredo"
+  },
+  {
+   "id": "u70",
+   "tipo": "UBS",
+   "nome": "UBSF Dra. Marcia de Sá Earp – Nova Lima",
+   "endereco": "Rua Padre Antônio Franco, 550",
+   "bairro": "Nova Lima",
+   "telefone": "",
+   "regiao": "Segredo"
+  },
+  {
+   "id": "u71",
+   "tipo": "UBS",
+   "nome": "UBSF Jardim Azaléia",
+   "endereco": "",
+   "bairro": "Vila Nossa Senhora das Graças",
+   "telefone": "(67) 2020-1987",
+   "regiao": "Segredo"
+  },
+  {
+   "id": "c00",
+   "tipo": "CRAS",
+   "nome": "CRAS Indubrasil",
+   "endereco": "Rua Galo Campina, 134",
+   "bairro": "Manoel Secco Tomé",
+   "telefone": "(67) 3314-7483",
+   "regiao": "Imbirussu"
+  },
+  {
+   "id": "c01",
+   "tipo": "CRAS",
+   "nome": "CRAS Lili Fernandes Cunha – Jardim Moema",
+   "endereco": "Rua Aracy Pereira de Matos, 17",
+   "bairro": "Recanto dos Rouxinóis",
+   "telefone": "(67) 3388-3918",
+   "regiao": ""
+  },
+  {
+   "id": "c02",
+   "tipo": "CRAS",
+   "nome": "CRAS Los Angeles",
+   "endereco": "Rua Artur Pires, 885",
+   "bairro": "Jardim Los Angeles",
+   "telefone": "(67) 3314-5030",
+   "regiao": "Anhanduizinho"
+  },
+  {
+   "id": "c03",
+   "tipo": "CRAS",
+   "nome": "CRAS Dr. Fauze Dualibi Amizo – Canguru",
+   "endereco": "Rua dos Topógrafos, 1175",
+   "bairro": "Canguru",
+   "telefone": "(67) 3314-5069",
+   "regiao": "Anhanduizinho"
+  },
+  {
+   "id": "c04",
+   "tipo": "CRAS",
+   "nome": "CRAS Vila Gaúcha",
+   "endereco": "Rua da Praia, 621",
+   "bairro": "Coophavila II",
+   "telefone": "(67) 3373-4371",
+   "regiao": "Lagoa"
+  },
+  {
+   "id": "c05",
+   "tipo": "CRAS",
+   "nome": "CRAS Profª Adevair Costa Lolli Gueti – Aero Rancho",
+   "endereco": "Rua Globo de Ouro, 862",
+   "bairro": "Aero Rancho",
+   "telefone": "(67) 3314-6410",
+   "regiao": "Anhanduizinho"
+  },
+  {
+   "id": "c06",
+   "tipo": "CRAS",
+   "nome": "CRAS João Renato Pereira Guedes – Estrela do Sul",
+   "endereco": "Rua Heráclito Diniz Figueiredo, s/n",
+   "bairro": "Estrela do Sul",
+   "telefone": "(67) 3314-3705",
+   "regiao": "Segredo"
+  },
+  {
+   "id": "c07",
+   "tipo": "CRAS",
+   "nome": "CRAS Mida Barbosa Marques – Guanandi",
+   "endereco": "Rua Itaguassu, 7",
+   "bairro": "Guanandi",
+   "telefone": "(67) 3314-6372",
+   "regiao": "Anhanduizinho"
+  },
+  {
+   "id": "c08",
+   "tipo": "CRAS",
+   "nome": "CRAS Severino Emperador Palazuelos – Zé Pereira",
+   "endereco": "Rua Itaporanga, 107",
+   "bairro": "Zé Pereira",
+   "telefone": "(67) 3314-7409",
+   "regiao": "Imbirussu"
+  },
+  {
+   "id": "c09",
+   "tipo": "CRAS",
+   "nome": "CRAS Henedina Hugo Rodrigues – Vida Nova",
+   "endereco": "Rua Jacy Maria de Azevedo Moro, 164",
+   "bairro": "Vida Nova I",
+   "telefone": "(67) 3314-8300",
+   "regiao": "Segredo"
+  },
+  {
+   "id": "c10",
+   "tipo": "CRAS",
+   "nome": "CRAS Vila Nasser",
+   "endereco": "Rua Januário Barbosa, 366",
+   "bairro": "Vila Nasser",
+   "telefone": "(67) 3314-7407",
+   "regiao": "Segredo"
+  },
+  {
+   "id": "c11",
+   "tipo": "CRAS",
+   "nome": "CRAS Teófilo Knapik – Tiradentes",
+   "endereco": "Rua João Cassimiro, 466",
+   "bairro": "Tiradentes",
+   "telefone": "(67) 3314-3383",
+   "regiao": "Bandeira"
+  },
+  {
+   "id": "c12",
+   "tipo": "CRAS",
+   "nome": "CRAS Nossa Senhora Aparecida",
+   "endereco": "Rua Kamiei Shimabuco, 8",
+   "bairro": "Mata do Jacinto",
+   "telefone": "(67) 3314-3208",
+   "regiao": "Prosa"
+  },
+  {
+   "id": "c13",
+   "tipo": "CRAS",
+   "nome": "CRAS São Conrado",
+   "endereco": "Rua Livino Godói, 777",
+   "bairro": "São Conrado",
+   "telefone": "(67) 3314-6357",
+   "regiao": "Lagoa"
+  },
+  {
+   "id": "c14",
+   "tipo": "CRAS",
+   "nome": "CRAS Rosa Adri – Dom Antônio Barbosa",
+   "endereco": "Rua Lúcia dos Santos, 460",
+   "bairro": "Dom Antônio Barbosa",
+   "telefone": "(67) 3314-6396",
+   "regiao": "Anhanduizinho"
+  },
+  {
+   "id": "c15",
+   "tipo": "CRAS",
+   "nome": "CRAS Valéria Lopes da Silva – Popular",
+   "endereco": "Rua Marçal de Souza, 25",
+   "bairro": "Vila Popular",
+   "telefone": "(67) 3314-7478",
+   "regiao": "Imbirussu"
+  },
+  {
+   "id": "c16",
+   "tipo": "CRAS",
+   "nome": "CRAS Ivo de Souza – Anhanduí",
+   "endereco": "Rua Mississipi, 1110",
+   "bairro": "Distrito de Anhanduí",
+   "telefone": "",
+   "regiao": "Anhanduizinho"
+  },
+  {
+   "id": "c17",
+   "tipo": "CRAS",
+   "nome": "CRAS Hércules Mandetta",
+   "endereco": "Rua Nazaré, s/n",
+   "bairro": "Jardim Noroeste",
+   "telefone": "(67) 3314-8307",
+   "regiao": "Prosa"
+  },
+  {
+   "id": "c18",
+   "tipo": "CRAS",
+   "nome": "CRAS Margarida Simões Correa Neder – Estrela Dalva",
+   "endereco": "Rua Palmeirais, s/n",
+   "bairro": "Estrela Dalva I",
+   "telefone": "(67) 3314-8302",
+   "regiao": "Prosa"
+  },
+  {
+   "id": "c19",
+   "tipo": "CRAS",
+   "nome": "CRAS Alair Barbosa de Rezende – Moreninha",
+   "endereco": "Rua Pariris, 330",
+   "bairro": "Moreninha II",
+   "telefone": "(67) 3314-9032",
+   "regiao": "Bandeira"
+  },
+  {
+   "id": "c20",
+   "tipo": "CRAS",
+   "nome": "CRAS Albino Coimbra Filho – Aeroporto",
+   "endereco": "Rua Rio Galheiro, 470",
+   "bairro": "Jardim Aeroporto",
+   "telefone": "(67) 3314-7474",
+   "regiao": "Imbirussu"
+  },
+  {
+   "id": "p00",
+   "tipo": "CAPS",
+   "nome": "CAPS III Vila Margarida (Marley Maciel Elias Massulo)",
+   "endereco": "Rua Itambé, 2939",
+   "bairro": "Vila Rica",
+   "telefone": "(67) 2020-1894 / 2020-1895",
+   "regiao": "Prosa",
+   "publico": "Adultos"
+  },
+  {
+   "id": "p01",
+   "tipo": "CAPS",
+   "nome": "CAPS III Afrodite – Planalto",
+   "endereco": "Rua Sete de Setembro, 1979 (esq. Rua Bahia)",
+   "bairro": "Planalto",
+   "telefone": "(67) 2020-1898",
+   "regiao": "",
+   "publico": "Adultos"
+  },
+  {
+   "id": "p02",
+   "tipo": "CAPS",
+   "nome": "CAPS III Aero Rancho",
+   "endereco": "Avenida Raquel de Queiroz, s/n",
+   "bairro": "Aero Rancho",
+   "telefone": "(67) 2020-1899",
+   "regiao": "Anhanduizinho",
+   "publico": "Adultos"
+  },
+  {
+   "id": "p03",
+   "tipo": "CAPS",
+   "nome": "CAPS III Vila Almeida",
+   "endereco": "Rua Marechal Hermes, 854",
+   "bairro": "Vila Almeida",
+   "telefone": "(67) 2020-1715",
+   "regiao": "",
+   "publico": "Adultos"
+  },
+  {
+   "id": "p04",
+   "tipo": "CAPS",
+   "nome": "CAPS AD IV 24h (álcool e outras drogas)",
+   "endereco": "Rua Teotônio Rosa Pires, 19",
+   "bairro": "Jardim São Bento",
+   "telefone": "(67) 2020-1903",
+   "regiao": "",
+   "publico": "Álcool e drogas"
+  },
+  {
+   "id": "p05",
+   "tipo": "CAPS",
+   "nome": "CAPSi – Infantojuvenil",
+   "endereco": "Avenida Manoel da Costa Lima, 3272",
+   "bairro": "Guanandi",
+   "telefone": "(67) 2020-2085 / 2020-2086",
+   "regiao": "",
+   "publico": "Crianças e adolescentes"
+  }
+ ],
+ "cobrancas": []
+}

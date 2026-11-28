@@ -1,0 +1,17 @@
+{
+  "name": "pts-compartilhado",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PTS Compartilhado – construção colaborativa do Projeto Terapêutico Singular (CER IV – APAE Campo Grande)",
+  "scripts": {
+    "build": "node build.js",
+    "test:sql": "node --test tests/sql.test.js",
+    "test:ui": "node build.js && node --test --test-concurrency=1 tests/ui.test.js",
+    "test": "npm run test:sql && npm run test:ui"
+  },
+  "devDependencies": {
+    "pg": "8.23.1",
+    "playwright": "1.63.0"
+  },
+  "engines": { "node": ">=18" }
+}

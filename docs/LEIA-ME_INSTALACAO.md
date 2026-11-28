@@ -6,13 +6,15 @@ Documento para a equipe de TI da APAE Campo Grande / CER IV.
 
 | Arquivo | Para que serve |
 |---|---|
-| `pts-compartilhado-servidor.html` | O sistema (telas). Um único arquivo HTML, sem dependências de instalação. |
+| `index.html` | O sistema (telas). Um único arquivo HTML, sem dependências de instalação. Gerado a partir de `src/` por `node build.js`. |
 | `sql/01_estrutura.sql` | Cria as tabelas, as regras de acesso e as funções do banco (PostgreSQL). |
 | `sql/02_dados_demonstracao.sql` | Opcional. Pacientes e profissionais **fictícios** para treinamento. |
 | `sql/03_rede_campo_grande.sql` | Cadastro inicial de UBS/USF, CRAS e CAPS de Campo Grande-MS. |
 | `sql/04_seguranca.sql` | Reforços de segurança: visibilidade só da equipe, saída por inatividade, registro de acessos e verificação em duas etapas. **Obrigatório.** |
 | `sql/05_foto_perfil.sql` | Foto de perfil dos profissionais. **Obrigatório.** |
 | `sql/06_perfis.sql` | Perfis de supervisão de área e de TI, e cobranças. **Obrigatório.** |
+| `sql/07_regras_e_sincronizacao.sql` | Regras de negócio no servidor, gravação por campo e carga incremental. **Obrigatório.** |
+| `docs/MANUTENCAO.md` | Como o código está organizado, como mudar e como testar. |
 | `SEGURANCA_E_LGPD.md` | Como os dados são protegidos. Para o jurídico/encarregado de dados. |
 
 ## Como o sistema funciona (arquitetura)
@@ -31,7 +33,7 @@ Navegador do profissional  ──HTTPS──►  API do Supabase (PostgREST)  �
 ## Opção A – Supabase em nuvem (usada no piloto)
 
 1. Criar uma conta no Supabase **com e-mail institucional** e um projeto na região **São Paulo (sa-east-1)**.
-2. No *SQL Editor*, rodar `sql/01_estrutura.sql`, depois `sql/03_rede_campo_grande.sql` depois `sql/04_seguranca.sql` depois `sql/05_foto_perfil.sql` e por fim `sql/06_perfis.sql`.
+2. No *SQL Editor*, rodar `sql/01_estrutura.sql`, depois `sql/03_rede_campo_grande.sql` depois `sql/04_seguranca.sql` depois `sql/05_foto_perfil.sql` depois `sql/06_perfis.sql` e por fim `sql/07_regras_e_sincronizacao.sql`.
 3. Criar o primeiro usuário da coordenação (trocar e-mail, nome e senha):
    ```sql
    insert into public.pts_usuarios(email, senha_hash, nome, area, registro, papel)
@@ -40,8 +42,8 @@ Navegador do profissional  ──HTTPS──►  API do Supabase (PostgREST)  �
    ```
    Os demais profissionais são cadastrados pela própria coordenação, dentro do sistema (Equipe e configurações).
 4. Em *Project Settings → API*, copiar a **URL do projeto** e a chave **anon/publishable**.
-5. No arquivo `pts-compartilhado-servidor.html`, procurar a linha que começa com `const SRV=` e trocar `url` e `key` pelos valores do passo 4.
-6. Publicar o HTML (ver "Onde colocar o HTML", abaixo).
+5. Em `build.js`, trocar `SUPABASE_URL` e `SUPABASE_CHAVE_PUBLICA` pelos valores do passo 4 e rodar `node build.js` (precisa do Node 18+). O arquivo `index.html` é gerado com o novo endereço.
+6. Publicar o `index.html` (ver "Onde colocar o HTML", abaixo).
 
 ## Opção B – Servidor próprio da APAE (Supabase self-hosted)
 
@@ -57,11 +59,11 @@ O Supabase é de código aberto e roda com Docker no servidor da instituição.
 3. Configurar **HTTPS** com um proxy reverso (Nginx, Caddy ou Traefik) e um domínio (ex.: `pts.apae-cg.org.br`).
 4. Serviços que o PTS Compartilhado **não usa** e podem ser desligados no `docker-compose.yml` para economizar memória: Realtime, Storage, imgproxy, Edge Functions e Analytics/Logs.
 5. Rodar os scripts SQL e criar o usuário da coordenação como nos passos 2 e 3 da Opção A (pelo Studio, em `http://<servidor>:8000`).
-6. Trocar `url` e `key` no HTML (passo 5 da Opção A).
+6. Trocar o endereço e a chave em `build.js` e gerar o `index.html` (passo 5 da Opção A).
 
 **Alternativa mínima:** como o sistema usa só PostgreSQL + PostgREST, a TI pode rodar apenas esses dois componentes (sem o restante do Supabase). Nesse caso, criar os papéis `anon` e `authenticated` antes de rodar `01_estrutura.sql` e apontar o PostgREST para o schema `public`. O banco precisa da extensão `pgcrypto` no schema `extensions` (senhas e códigos de duas etapas).
 
-O site carrega duas bibliotecas do cdnjs.cloudflare.com: jsPDF (gerar a ficha em PDF) e qrcode-generator (QR code das duas etapas). Se a rede do CER bloquear sites externos, baixe os dois arquivos e sirva junto com o HTML.
+As bibliotecas (jsPDF para a ficha em PDF e qrcode-generator para as duas etapas) já vêm embutidas no `index.html`. O site não depende de nenhum outro servidor além do banco.
 
 ## Onde colocar o HTML
 
@@ -70,7 +72,7 @@ Qualquer uma destas opções funciona:
 - **Pasta de rede do CER** – cada profissional abre o arquivo no navegador.
 - **Hospedagem estática** (GitHub Pages, Netlify, Cloudflare Pages).
 
-O arquivo carrega duas bibliotecas públicas (gerador de PDF jsPDF, do cdnjs.cloudflare.com, e uma fonte do Google Fonts). Se a rede bloquear esses endereços, a TI pode baixá-los e servi-los localmente.
+O arquivo só busca na internet as fontes do Google Fonts (aparência). Se a rede bloquear, o site usa as fontes do sistema e continua funcionando. A página tem uma política de segurança de conteúdo (CSP) que só permite conexões com o endereço do banco configurado em `build.js`.
 
 ## Rotinas da TI
 

@@ -11,9 +11,13 @@ Ferramenta para a construção colaborativa do **Projeto Terapêutico Singular (
 
 | Caminho | Descrição |
 |---|---|
-| `index.html` | Sistema ligado ao servidor (login, dados compartilhados entre a equipe). |
-| `demonstracao.html` | Versão de demonstração, sem servidor. |
+| `index.html` | Sistema ligado ao servidor (login, dados compartilhados entre a equipe). Gerado por `node build.js`. |
+| `demonstracao.html` | Versão de demonstração, sem servidor. Gerado por `node build.js`. |
+| `tutoriais.html` | Tutoriais em vídeo. |
+| `src/` | Código-fonte das telas (editar aqui, não nos arquivos gerados). |
 | `sql/` | Scripts do banco de dados (PostgreSQL/Supabase). |
+| `tests/` | Testes automáticos (rodam no GitHub Actions a cada envio). |
+| `docs/MANUTENCAO.md` | Guia de manutenção do código. |
 | `docs/LEIA-ME_INSTALACAO.md` | Manual de instalação para a TI. |
 | `docs/SEGURANCA_E_LGPD.md` | Segurança da informação e LGPD. |
 
