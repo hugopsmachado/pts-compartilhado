@@ -71,10 +71,11 @@ async function gerarPDF(p,opt){p=fichaVista(p);
   {ensure2(48);font('normal',10);ink();seta(M+4,y);font('bold',10);doc.text('Pactuação com corresponsabilização da família:',M+9,y);y+=LH+.6;field('',p.pactuacao,M+9,W-9,3);y+=LH+2.5;
    font('bold',9.6);const dl=doc.splitTextToSize('Obs: '+DECL,W-9);dl.forEach(ln=>{ensure2(5);doc.text(ln,M+9,y,{maxWidth:W-9,align:'justify'});y+=4.6});y+=4}
   // data, assinaturas
-  ensure2(64);font('normal',10);ink();doc.text('Data da explicação:',M,y);const dx=M+doc.getTextWidth('Data da explicação:')+2;doc.line(dx,y+1.2,dx+32,y+1.2);if(p.dataExplicacao){blue();doc.text(fmtD(p.dataExplicacao),dx+1,y);ink()}
+  ensure2(92);font('normal',10);ink();doc.text('Data da explicação:',M,y);const dx=M+doc.getTextWidth('Data da explicação:')+2;doc.line(dx,y+1.2,dx+32,y+1.2);if(p.dataExplicacao){blue();doc.text(fmtD(p.dataExplicacao),dx+1,y);ink()}
   y+=9;font('bold',10.5);doc.text('Assinatura e carimbo',M,y);y+=3;
-  {const sig=SIG_ORDER.filter(k=>k!=='ss'||p.equipe.ss);const cw=W/sig.length,th=27;
-   for(let i=0;i<sig.length;i++){const k=sig[i];const x=M+i*cw;doc.rect(x,y,cw,th);font('normal',9.5);ink();doc.text(doc.splitTextToSize(AREA[k].sig,cw-3),x+1.5,y+4.5);const pr=prof(p.equipe[k]);const sg=!GOV()&&p.equipe[k]&&p.areas[k]?.assinatura;
+  // 3 quadros por linha: cada um com ~59 mm, para caber o carimbo do gov.br (~53 mm) sem invadir o vizinho
+  {const sig=SIG_ORDER.filter(k=>k!=='ss'||p.equipe.ss);const COL=3,cw=W/COL,th=27,nl=Math.ceil(sig.length/COL);
+   for(let i=0;i<sig.length;i++){const k=sig[i];const x=M+(i%COL)*cw;if(i&&i%COL===0)y+=th;doc.rect(x,y,cw,th);font('normal',9.5);ink();doc.text(doc.splitTextToSize(AREA[k].sig,cw-3),x+1.5,y+4.5);const pr=prof(p.equipe[k]);const sg=!GOV()&&p.equipe[k]&&p.areas[k]?.assinatura;
     if(sg){try{doc.addImage(await sigImg(sg),'PNG',x+1.5,y+6.5,Math.min(30,cw-3),Math.min(30,cw-3)/3)}catch(e){}font('normal',6);blue();doc.text('Ass. eletrônica '+fmtD(sg.em),x+1.5,y+17.5);doc.text('Cód. '+sg.codigo,x+1.5,y+20)}
     const ga=p.equipe[k]&&gAss[p.equipe[k]];if(ga){font('bold',6.4);doc.setTextColor(34,105,63);doc.text('Assinado digitalmente',x+1.5,y+11);font('normal',6.2);doc.text('via gov.br em '+fmtD(ga.em),x+1.5,y+14)}
     if(pr){font('normal',7);blue();doc.text(doc.splitTextToSize(pr.nome,cw-3)[0],x+1.5,y+th-5.2);doc.text(doc.splitTextToSize(pr.registro||'',cw-3)[0],x+1.5,y+th-2)}ink()}
