@@ -100,6 +100,23 @@ describe('demonstração', () => {
     await fechar(pg);
   });
 
+  test('CEP preenche rua e bairro; loteamento é reconhecido com bairro oficial e região', async () => {
+    const pg = await abrir(URL_DEMO);
+    await pg.route('https://viacep.com.br/**', (r) => r.fulfill({ json: r.request().url().includes('79115000')
+      ? { logradouro: 'Rua Barra da Corda', bairro: 'Jardim Botafogo', localidade: 'Campo Grande', uf: 'MS' } : { erro: true } }));
+    await ir(pg, '#pts-ex1');
+    await pg.click('[data-tab=diag]'); await pg.waitForTimeout(300);
+    await pg.fill('#dx-cep', '00000000'); await pg.waitForTimeout(300);
+    assert.match(await pg.textContent('#dx-cep-st'), /não encontrado/);
+    await pg.fill('#dx-cep', '79115000'); await pg.waitForTimeout(600);
+    assert.equal(await pg.inputValue('#dx-log'), 'Rua Barra da Corda');
+    assert.equal(await pg.inputValue('#dx-bairro'), 'Jardim Botafogo');
+    assert.match(await pg.textContent('#dx-binfo'), /Pioneiros.*Anhanduizinho/);
+    assert.match(await pg.$eval('#dx-reg', (s) => s.options[0].textContent), /Anhanduizinho/);
+    assert.deepEqual(pg.erros, []);
+    await fechar(pg);
+  });
+
   test('abrir um PTS novo', async () => {
     const pg = await abrir(URL_DEMO);
     await ir(pg, '#novo');

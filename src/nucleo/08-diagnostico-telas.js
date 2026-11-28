@@ -2,7 +2,7 @@
 const DX_TEXTOS=[['historico','Queixa, situação e histórico resumido','O que trouxe o paciente ao CER, como a situação se desenvolveu, diagnósticos e internações relevantes.'],['contexto','Contexto familiar e social','Com quem mora, quem é o cuidador principal, moradia, rotina da família, acesso ao serviço (transporte, distância).'],['rotina','Escola, trabalho e rotina','Frequenta escola/creche? Trabalha? Benefícios (BPC etc.)? Atividades do dia a dia.'],['acoes','Ações e cuidados já realizados','Tratamentos, terapias e encaminhamentos que já aconteceram, aqui ou em outros serviços.'],['vulnerabilidades','Riscos e vulnerabilidades','Fatores que aumentam o risco: sobrecarga do cuidador, barreiras de acesso, isolamento, conflitos, condições de moradia…'],['potencialidades','Potencialidades','O que ajuda e fortalece: desejos do paciente, vínculos, rede de apoio, habilidades, interesses.']];
 function vDiag(p){
   const d=dxOf(p),e=d.end,ed=!p.assinadoEm;const ro=ed?'':'readonly';const dis=ed?'':'disabled';
-  const bairros=[...new Set(S.rede.map(x=>x.bairro).filter(Boolean))].sort();
+  const bairros=[...new Set([...bairrosIdx().nomes,...S.rede.map(x=>x.bairro).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,'pt'));
   const famRows=d.familia.map(f=>`<tr><td><input type="text" data-fam="${f.id}" data-k="nome" value="${esc(f.nome)}" aria-label="Nome" ${ro}></td>
     <td><select data-fam="${f.id}" data-k="par" aria-label="Parentesco" ${dis}>${PARENTESCOS.map(([k,t])=>`<option value="${k}" ${f.par===k?'selected':''}>${t}</option>`).join('')}</select></td>
     <td>${SEXO_FIXO[f.par]?`<span class="muted small">${SEXO_FIXO[f.par]==='M'?'Masc.':'Fem.'}</span>`:`<select data-fam="${f.id}" data-k="sexo" aria-label="Sexo" ${dis}><option value="">—</option><option value="M" ${f.sexo==='M'?'selected':''}>Masc.</option><option value="F" ${f.sexo==='F'?'selected':''}>Fem.</option></select>`}</td>
@@ -24,9 +24,9 @@ function vDiag(p){
     <label class="f c3" for="dx-log">Rua / avenida<input type="text" id="dx-log" data-dg="end.logradouro" value="${esc(e.logradouro||'')}" ${ro}></label>
     <label class="f" for="dx-num">Número<input type="text" id="dx-num" data-dg="end.numero" value="${esc(e.numero||'')}" ${ro}></label>
     <label class="f c2" for="dx-comp">Complemento<input type="text" id="dx-comp" data-dg="end.complemento" value="${esc(e.complemento||'')}" ${ro}></label>
-    <label class="f c2" for="dx-bairro">Bairro<input type="text" id="dx-bairro" list="dl-bairros" data-dg="end.bairro" value="${esc(e.bairro||'')}" autocomplete="off" ${ro}><datalist id="dl-bairros">${bairros.map(b=>`<option value="${esc(b)}">`).join('')}</datalist></label>
+    <label class="f c2" for="dx-bairro">Bairro<input type="text" id="dx-bairro" list="dl-bairros" data-dg="end.bairro" value="${esc(e.bairro||'')}" autocomplete="off" ${ro}><datalist id="dl-bairros">${bairros.map(b=>`<option value="${esc(b)}">`).join('')}</datalist><span class="hint" id="dx-binfo">${bairroHint(e.bairro)}</span></label>
     <label class="f c2" for="dx-reg">Região urbana<select id="dx-reg" data-dg="end.regiao" ${dis}><option value="">${regiaoDoBairro(e.bairro)?'Automática: '+esc(regiaoDoBairro(e.bairro)):'Não sei / automática'}</option>${REGIOES.map(r=>`<option ${e.regiao===r?'selected':''}>${r}</option>`).join('')}</select></label>
-    <label class="f" for="dx-cep">CEP<input type="text" id="dx-cep" data-dg="end.cep" value="${esc(e.cep||'')}" inputmode="numeric" ${ro}></label>
+    <label class="f" for="dx-cep">CEP<input type="text" id="dx-cep" data-dg="end.cep" value="${esc(e.cep||'')}" inputmode="numeric" maxlength="9" placeholder="00000-000" ${ro}><span class="hint" id="dx-cep-st">${ed?'Digite o CEP para preencher rua e bairro':''}</span></label>
     <label class="f" for="dx-tel">Telefone de contato<input type="text" id="dx-tel" data-dg="end.telefone" value="${esc(e.telefone||'')}" inputmode="tel" ${ro}></label>
     <label class="f c4" for="dx-ref">Ponto de referência<input type="text" id="dx-ref" data-dg="end.referencia" value="${esc(e.referencia||'')}" ${ro}></label>
   </div></div></section>

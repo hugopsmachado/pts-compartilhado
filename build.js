@@ -52,7 +52,7 @@ const CSP_SERVIDOR = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   'font-src https://fonts.gstatic.com',
   "img-src 'self' data: blob:",
-  `connect-src ${SUPABASE_URL}`,
+  `connect-src ${SUPABASE_URL} https://viacep.com.br https://brasilapi.com.br`,
   "object-src 'none'",
   'frame-src blob:',
   "base-uri 'none'",

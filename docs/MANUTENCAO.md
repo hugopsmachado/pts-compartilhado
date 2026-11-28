@@ -38,6 +38,7 @@ src/
     14-indicadores.js      painel de indicadores da coordenação e da supervisão
     15-troca-profissional.js  troca de profissional numa área (rodízio), inclusive com PTS assinado
     16-filtros.js          filtros das listas (PTS, supervisão, pedidos, equipe): cada lista declara data-flt-lista e as linhas data-fr; a regra de cada tela fica em FLT_REGRAS
+    17-bairros.js          74 bairros oficiais de Campo Grande, por região, e seus parcelamentos (fonte: Planurb); consulta de CEP (ViaCEP/BrasilAPI)
   demo.js / demo-inicio.js           versão de demonstração (dados no navegador)
   servidor.js / servidor-inicio.js   versão com login (Supabase)
 assets/    logos (usadas só na ficha impressa)

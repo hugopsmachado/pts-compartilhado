@@ -136,11 +136,12 @@ function enderecoTxt(e){return [e.logradouro&&(e.logradouro+(e.numero?', '+e.num
 function enderecoMaps(e){return [e.logradouro&&(e.logradouro+(e.numero?', '+e.numero:'')),e.bairro,'Campo Grande - MS',e.cep].filter(Boolean).join(', ')}
 const mapsBusca=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
 const mapsRota=(o,d)=>'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(o)+'&destination='+encodeURIComponent(d);
-function regiaoDoBairro(b){const n=normB(b);if(!n)return '';const u=S.rede.find(x=>x.regiao&&normB(x.bairro)===n)||S.rede.find(x=>x.regiao&&n.length>3&&(normB(x.bairro).includes(n)||n.includes(normB(x.bairro))&&normB(x.bairro).length>3));return u?u.regiao:''}
+function regiaoDoBairro(b){const n=normB(b);if(!n)return '';const ex=bairroInfo(b,true);if(ex)return ex.regiao;const ue=S.rede.find(x=>x.regiao&&normB(x.bairro)===n);if(ue)return ue.regiao;const pa=bairroInfo(b);if(pa)return pa.regiao;const u=S.rede.find(x=>x.regiao&&n.length>3&&(normB(x.bairro).includes(n)||n.includes(normB(x.bairro))&&normB(x.bairro).length>3));return u?u.regiao:''}
 function sugestoes(p,tipo){
   const d=dxOf(p),nb=normB(d.end.bairro),reg=d.end.regiao||regiaoDoBairro(d.end.bairro),ida=idadeAnos(p.nasc);
-  return S.rede.filter(x=>x.tipo===tipo).map(x=>{let sc=0;const xb=normB(x.bairro),xn=normB(x.nome);
-    if(nb&&xb===nb)sc+=10;else if(nb&&nb.length>3&&(xb.includes(nb)||(xb.length>3&&nb.includes(xb))))sc+=6;
+  const pb=bairroInfo(d.end.bairro);
+  return S.rede.filter(x=>x.tipo===tipo).map(x=>{let sc=0;const xb=normB(x.bairro),xn=normB(x.nome);const xo=x.bairro&&bairroInfo(x.bairro);
+    if(nb&&xb===nb)sc+=10;else if(pb&&xo&&pb.bairro===xo.bairro)sc+=8;else if(nb&&nb.length>3&&(xb.includes(nb)||(xb.length>3&&nb.includes(xb))))sc+=6;
     if(nb&&nb.length>3&&xn.includes(nb))sc+=5;
     if(reg&&x.regiao===reg)sc+=3;
     if(tipo==='CAPS'){if(ida!=null&&ida<18&&/CAPSi/.test(x.nome))sc+=20;if(ida!=null&&ida>=18&&/CAPSi/.test(x.nome))sc-=20}
@@ -155,6 +156,6 @@ function sugHTML(p,ed){
      ${all.slice(0,lim).map(({x,mesmoBairro,mesmaRegiao})=>`<div class="sug"><div style="min-width:0"><b>${esc(x.nome)}</b>${mesmoBairro?'<span class="tag t-ass" style="margin-left:6px">mesmo bairro</span>':mesmaRegiao?'<span class="tag" style="margin-left:6px">mesma região</span>':''}<span class="sub">${esc(x.endereco||'Endereço não informado')}${x.bairro?' – '+esc(x.bairro):''}${x.regiao?' · Região '+esc(x.regiao):''}</span><span class="sub">${x.telefone?'Tel. '+esc(x.telefone):'Telefone não informado'}${x.publico?' · '+esc(x.publico):''}</span></div>
       <div class="row" style="flex:none">${temEnd?`<a class="btn sm ghost" href="${mapsRota(orig,x.nome+', '+(x.endereco||'')+', '+(x.bairro||'')+', Campo Grande - MS')}" target="_blank" rel="noopener">Rota ↗</a>`:''}${ed?(vinc.has(x.id)?'<span class="tag t-ass">Vinculado</span>':`<button class="btn sm" data-dx="link" data-dir="${x.id}">Vincular</button>`):''}</div></div>`).join('')||'<div class="empty">Nenhuma unidade cadastrada.</div>'}
      ${all.length>lim?`<button class="btn sm ghost" data-dx="sugmais" data-tipo="${tipo}">Ver todas (${all.length})</button>`:''}</div>`};
-  return `${!temEnd?'<div class="callout info"><div>Preencha o bairro (e, se possível, a rua) para ver as unidades de referência mais próximas.</div></div>':`<p class="small muted" style="margin:0">Ordenado pelo bairro <b>${esc(e.bairro||'—')}</b>${reg?' e pela região <b>'+esc(reg)+'</b>':''}. Para a distância exata, use "Rota", que abre o trajeto a partir da casa do paciente no Google Maps.</p>`}
+  return `${!temEnd?'<div class="callout info"><div>Preencha o bairro (e, se possível, a rua) para ver as unidades de referência mais próximas.</div></div>':`<p class="small muted" style="margin:0">Ordenado pelo bairro <b>${esc(e.bairro||'—')}</b>${(()=>{const bi=bairroInfo(e.bairro);return bi&&normP(bi.bairro)!==normP(e.bairro)?' (bairro oficial <b>'+esc(bi.bairro)+'</b>)':''})()}${reg?' e pela região <b>'+esc(reg)+'</b>':''}. Para a distância exata, use "Rota", que abre o trajeto a partir da casa do paciente no Google Maps.</p>`}
    <div class="sugs">${col('UBS','UBS / USF')}${col('CRAS','CRAS')}${col('CAPS','CAPS')}</div>`;
 }

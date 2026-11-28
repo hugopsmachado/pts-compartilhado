@@ -59,3 +59,7 @@ Além de quem vê, o servidor confere o que cada um pode mudar:
 - Dois profissionais editando **exatamente o mesmo campo** ao mesmo tempo: vale a última gravação. Campos diferentes do mesmo PTS (e itens diferentes do plano, do genograma ou do ecomapa) são gravados separadamente e não se perdem.
 - Atualização entre computadores a cada 8 segundos, aproximadamente (não é instantânea).
 - O sistema não guarda cópia do prontuário completo, só o PTS. A ficha assinada continua indo para o prontuário físico.
+
+## Consulta de CEP
+
+Na aba Diagnóstico ampliado, ao digitar o CEP, o navegador consulta o serviço público ViaCEP (e, se ele falhar, o BrasilAPI) para preencher rua e bairro. **Só os 8 números do CEP são enviados**; nome, prontuário e qualquer outro dado do paciente não saem do site. A política de segurança da versão com login libera apenas esses dois endereços, além do Supabase.

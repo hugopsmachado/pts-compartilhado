@@ -23,7 +23,7 @@ function dxInput(e,fim){
   const t=e.target,p=ptsAtual();
   if(t.id==='dir-filtro'||t.id==='dir-ftipo'){filtrarDir();return}
   if(!p)return;const d=dxOf(p);
-  if(t.dataset.dg){setPath(d,t.dataset.dg,t.value);save();if(fim&&/end\.(bairro|regiao|logradouro|numero)/.test(t.dataset.dg))redesenhar(p,'s');if(fim&&/sexoPac|uniaoPais/.test(t.dataset.dg))redesenhar(p,'g');if(fim&&t.dataset.dg==='end.bairro'){const sel=$('#dx-reg');if(sel&&sel.options[0])sel.options[0].textContent=regiaoDoBairro(t.value)?'Automática: '+regiaoDoBairro(t.value):'Não sei / automática'}return}
+  if(t.dataset.dg){setPath(d,t.dataset.dg,t.value);save();if(fim&&/end\.(bairro|regiao|logradouro|numero)/.test(t.dataset.dg))redesenhar(p,'s');if(fim&&/sexoPac|uniaoPais/.test(t.dataset.dg))redesenhar(p,'g');if(t.dataset.dg==='end.bairro'){const bi=$('#dx-binfo');if(bi)bi.textContent=bairroHint(t.value)}if(fim&&t.dataset.dg==='end.bairro'){const sel=$('#dx-reg');if(sel&&sel.options[0])sel.options[0].textContent=regiaoDoBairro(t.value)?'Automática: '+regiaoDoBairro(t.value):'Não sei / automática'}return}
   if(t.dataset.fam){const f=d.familia.find(x=>x.id===t.dataset.fam);if(!f)return;f[t.dataset.k]=t.type==='checkbox'?t.checked:t.value;save();if(fim){if(t.dataset.k==='par'){render();return}redesenhar(p,'ge')}return}
   if(t.dataset.rd){const r=d.rede.find(x=>x.id===t.dataset.rd);if(!r)return;r[t.dataset.k]=t.value;save();if(fim)redesenhar(p,'e');return}
   if(t.dataset.pl){const a=p.plano.find(x=>x.id===t.dataset.pl);if(a){a[t.dataset.k]=t.value;save()}return}
