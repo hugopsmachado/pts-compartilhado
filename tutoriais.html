@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tutoriais – PTS Compartilhado</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#f6f7f6;--surface:#fff;--ink:#1b2422;--muted:#5b6663;--accent:#0f766e;--accent-2:#0b5d57;--line:#e3e7e5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11161d;--surface:#171e27;--ink:#e3e8ee;--muted:#97a3b1;--accent:#5cc2b5;--accent-2:#7fd3c8;--line:#2b3542}}
+:root[data-theme="dark"]{--bg:#11161d;--surface:#171e27;--ink:#e3e8ee;--muted:#97a3b1;--accent:#5cc2b5;--accent-2:#7fd3c8;--line:#2b3542}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,"Segoe UI",Arial,sans-serif}
+header{background:linear-gradient(135deg,#0b4f4a,#0f766e);color:#fff;padding:40px 16px 34px}
+.in{max-width:1080px;margin:0 auto}
+header .k{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:#f2b705;font-weight:600}
+header h1{margin:8px 0 6px;font-size:32px}
+header p{margin:0;color:#d6ece8;max-width:680px}
+header a{color:#fff}
+main{padding:28px 16px 48px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px}
+.card{background:var(--surface);border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(16,24,20,.08)}
+.card video{display:block;width:100%;aspect-ratio:16/9;background:#0b1a18}
+.card .t{padding:14px 16px 16px}
+.card .n{font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.08em;text-transform:uppercase}
+.card h2{margin:4px 0 4px;font-size:17px}
+.card p{margin:0;color:var(--muted);font-size:14px}
+footer{color:var(--muted);font-size:13px;text-align:center;padding:0 16px 32px}
+footer a{color:var(--accent)}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <div class="k">PTS Compartilhado</div>
+  <h1>Tutoriais em vídeo</h1>
+  <p>Sete vídeos curtos, de cerca de 1 minuto cada, mostrando como usar o site. Todos usam a <a href="demonstracao.html">demonstração</a>, com pacientes fictícios.</p>
+</div></header>
+<main><div class="in grid" id="lista"></div></main>
+<footer>Hugo Pereira dos Santos Machado · Programa de Residência Multiprofissional em Reabilitação Física · <a href="./">Abrir o site</a></footer>
+<script>
+const V=[
+ ['01-conhecendo-o-site','Conhecendo o site','A tela inicial, o menu e como abrir um PTS.'],
+ ['02-abrir-um-pts','Abrir um PTS','Pedir a abertura a outro profissional ou abrir direto.'],
+ ['03-preencher-a-sua-area','Preencher a sua área','Objetivos, orientação familiar, marcos e Caso e família.'],
+ ['04-diagnostico-plano-e-discussao','Diagnóstico ampliado, plano e discussão','Genograma, ecomapa, plano de ações e conversa da equipe.'],
+ ['05-ficha-assinaturas-e-alta','Ficha, assinaturas e alta','Assinatura pelo gov.br, assinatura da família e alta por área.'],
+ ['06-supervisao','Supervisão','Acompanhar a equipe e cobrar pendências.'],
+ ['07-coordenacao-e-ti','Coordenação e TI','Cadastrar profissionais e escolher o perfil de cada um.']];
+document.getElementById('lista').innerHTML=V.map(([f,t,d],i)=>`<article class="card"><video controls preload="none" poster="tutoriais/${f}.jpg" src="tutoriais/${f}.mp4"></video><div class="t"><div class="n">Tutorial ${i+1}</div><h2>${t}</h2><p>${d}</p></div></article>`).join('');
+</script>
+</body>
+</html>
