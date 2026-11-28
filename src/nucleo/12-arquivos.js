@@ -6,6 +6,14 @@ async function salvarArquivo(filename,blob){
   if(dl){try{await dl.save({filename,data:blob});toast('Arquivo salvo.')}catch(err){if(err&&err.code==='declined')return;toast('Não foi possível salvar o arquivo nesta visualização.')}return}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}catch(err){toast('Não foi possível baixar o arquivo.')}
 }
+/* abre a janela de impressão do navegador com o PDF; se o navegador não deixar (alguns celulares), abre o PDF numa aba ou baixa */
+function imprimirPDF(blob,nome){
+  const url=URL.createObjectURL(blob);document.getElementById('frm-imprimir')?.remove();
+  const f=document.createElement('iframe');f.id='frm-imprimir';f.title='Impressão';f.style.cssText='position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0';
+  let ok=false;
+  f.onload=()=>{setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print();ok=true}catch(e){}if(!ok){const w=window.open(url,'_blank');if(!w)salvarArquivo(nome,blob)}},300)};
+  f.src=url;document.body.appendChild(f);toast('Abrindo a impressão…');
+}
 function slug(s){return String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,40)}
 
 async function gerarPDF(p,opt){p=fichaVista(p);
@@ -74,7 +82,7 @@ async function gerarPDF(p,opt){p=fichaVista(p);
   // 3 quadros por linha (~59 mm cada) para caber o carimbo do gov.br (~59 x 16 mm) sem invadir o vizinho.
   // A altura dos quadros se ajusta ao espaço que sobra na página (28 a 34 mm, deixando ao menos 18 mm livres no meio);
   // se não couber, o bloco vai para a página seguinte.
-  {const sig=SIG_ORDER.filter(k=>k!=='ss'||p.equipe.ss);const COL=3,cw=W/COL,nl=Math.ceil(sig.length/COL),RESTO=6+27;
+  {const sig=SIG_ORDER;const COL=3,cw=W/COL,nl=Math.ceil(sig.length/COL),RESTO=6+27;
    let th=Math.min(34,Math.floor((BOT-y-RESTO)/nl));if(th<28){doc.addPage();cabec();th=34}
    font('bold',10.5);ink();doc.text('Assinatura e carimbo',M,y);
    font('normal',10);const tD='Data da explicação:',lw=34,dx=M+W-lw;doc.text(tD,dx-2-doc.getTextWidth(tD),y);doc.line(dx,y+1.2,dx+lw,y+1.2);if(p.dataExplicacao){blue();doc.text(fmtD(p.dataExplicacao),dx+1,y);ink()}

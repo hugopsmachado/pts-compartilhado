@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PTS Compartilhado</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src https://vnhqyvbwvuawzewzgjcs.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src https://vnhqyvbwvuawzewzgjcs.supabase.co; object-src 'none'; frame-src blob:; base-uri 'none'; form-action 'none'">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3233,7 +3233,7 @@ const DECL='Declaro ciência de que o descumprimento reiterado e injustificado d
 function novaArea(){return {objetivos:'',orientacao:'',marcos:'',concluidoEm:null,atualizadoEm:null}}
 function objA(ar){return ar?(ar.objetivos!=null?ar.objetivos:[ar.medio,ar.longo].filter(Boolean).join('\n')):''}
 function fisioSN(p,c){const f=p.areas&&p.areas.fisio;return (f&&f[c]!=null?f[c]:p[c])||''}
-function naFicha(p,ordem){return ordem.filter(k=>k!=='ss'||p.equipe.ss)}
+function naFicha(p,ordem){return ordem} // todas as áreas saem na ficha; quem não atende aparece como "Não se aplica"
 function escolaTxt(p){return p.ensino==='sim'?'Sim':p.ensino==='nao'?'Não':p.ensino==='esp'?'Escola especializada'+(p.escolaQual?': '+p.escolaQual:''):'—'}
 function listaTxt(lista,sel){return lista.filter(([k])=>(sel||[]).includes(k)).map(x=>x[1]).join(', ')}
 const AREA=Object.fromEntries(AREAS.map(a=>[a.k,a]));
@@ -3854,7 +3854,7 @@ function fichaHTML(p){
   const al=k=>altaDe(p,k)?'Alta em '+fmtD(altaDe(p,k).em):'';
   const cmp=(k,c)=>p.equipe[k]?((c==='objetivos'?objA(p.areas[k]):(p.areas[k]?.[c]||''))||(c==='objetivos'?al(k):'')):'Não se aplica';
   const marcos=k=>{if(!p.equipe[k])return '<li>Não se aplica</li>';const m=String(p.areas[k]?.marcos||'').split('\n').map(s=>s.trim()).filter(Boolean);return (m.length?m:['','','']).map(x=>`<li>${esc(x)||'&nbsp;'}</li>`).join('')};
-  const sig=SIG_ORDER.filter(k=>k!=='ss'||p.equipe.ss);
+  const sig=SIG_ORDER;
   const mk=naFicha(p,MARCOS_ORDER);
   return `<div class="sheet" aria-label="Pré-visualização da ficha"><div class="logos"><img class="la" src="${LOGO_APAE}" alt="APAE Campo Grande"><img class="lc" src="${LOGO_CER}" alt="CER"></div>
    <div class="inst">${esc(S.inst1)}</div><div class="inst">${esc(S.inst2)}</div>
@@ -3919,8 +3919,8 @@ function vFichaGov(p){
    ${completo?`<div class="callout signed"><div><b>Todos assinaram.</b> Os arquivos assinados ficam guardados no PTS e podem ser conferidos no <a href="${VALIDADOR}" target="_blank" rel="noopener">Validador do ITI ↗</a>.</div>${isResp?`<button class="btn primary" data-act="gov-final" data-id="${p.id}">Baixar ficha para impressão</button>`:''}</div>`:''}
   </section>
   <section class="card stack">
-   <div class="spread"><div style="min-width:0"><h2>2. Assinatura do paciente ou responsável</h2><p class="small muted" style="margin:4px 0 0">${p.assinadoEm?'Assinatura registrada em '+fmtD(p.assinadoEm)+'.':completo?(isResp?'Imprima a ficha (ela sai com a indicação de quem assinou pelo gov.br), explique o PTS e colha a assinatura. Depois registre aqui. Os objetivos ficam travados.':'O responsável pelo PTS colhe e registra a assinatura.'):'Disponível depois que toda a equipe assinar.'}</p></div>
-    ${isResp&&!p.assinadoEm?`<div class="row"><label class="f" for="f-dtexp">Data da explicação<input type="date" id="f-dtexp" value="${esc(p.dataExplicacao||todayStr())}"></label><button class="btn" data-act="assinar" data-id="${p.id}" style="align-self:flex-end" ${completo?'':'disabled'}>Registrar assinatura</button></div>`:''}
+   <div class="spread"><div style="min-width:0"><h2>2. Assinatura do paciente ou responsável</h2><p class="small muted" style="margin:4px 0 0">${p.assinadoEm?'Assinatura registrada em '+fmtD(p.assinadoEm)+'.':completo?(isResp?'Imprima a ficha (ela sai com a indicação de quem assinou pelo gov.br), explique o PTS e colha a assinatura. Depois registre aqui. Os objetivos ficam travados.':'Qualquer pessoa da equipe pode imprimir a ficha para a família assinar. Quem registra a assinatura no site é o responsável pelo PTS.'):'Disponível depois que toda a equipe assinar.'}</p></div>
+    <div class="row" style="align-items:flex-end">${completo?`<button class="btn ${isResp?'':'primary'}" data-act="imprimir-familia" data-id="${p.id}">Imprimir para assinatura da família</button>`:''}${isResp&&!p.assinadoEm?`<label class="f" for="f-dtexp">Data da explicação<input type="date" id="f-dtexp" value="${esc(p.dataExplicacao||todayStr())}"></label><button class="btn" data-act="assinar" data-id="${p.id}" ${completo?'':'disabled'}>Registrar assinatura</button>`:''}</div>
     ${isResp&&p.assinadoEm&&s.k!=='late'?`<button class="btn ghost small" data-act="desfazer-assinatura" data-id="${p.id}">Desfazer registro</button>`:''}
    </div>
   </section>
@@ -3938,7 +3938,7 @@ function vFichaSite(p){
    <div class="spread"><div style="min-width:0"><h2>1. Assinar como responsável</h2><p class="small muted" style="margin:4px 0 0">${p.assResp?'Assinado por '+esc(p.assResp.nome)+' em '+fmtDT(p.assResp.em)+' · Cód. <span class="code">'+p.assResp.codigo+'</span>':pend?'Disponível quando todas as áreas tiverem assinado.':isResp?'Sua assinatura sai no campo "Assinatura e Carimbo" da ficha.':'Aguardando a assinatura de '+esc(prof(p.respId)?.nome||'responsável')+'.'}</p></div>
     ${isResp&&!p.assResp&&!pend&&!emAss?`<button class="btn primary" data-act="abrir-assinar" data-area="resp" data-id="${p.id}">Assinar</button>`:''}${isResp&&p.assResp&&!p.assinadoEm?`<button class="btn ghost small" data-act="anular-resp" data-id="${p.id}">Anular minha assinatura</button>`:''}</div>
    ${emAss?`<div style="margin:0 -16px">${signPanel(p,'resp')}</div>`:''}
-   <div class="spread" style="border-top:1px solid var(--line);padding-top:12px"><div><h2>2. Gerar o PDF</h2><p class="small muted" style="margin:4px 0 0">As assinaturas eletrônicas da equipe saem nos quadros da ficha. Imprima para o paciente assinar.</p></div><button class="btn ${p.assResp?'primary':''}" data-act="pdf" data-id="${p.id}">Baixar PDF</button></div>
+   <div class="spread" style="border-top:1px solid var(--line);padding-top:12px"><div><h2>2. Gerar o PDF</h2><p class="small muted" style="margin:4px 0 0">As assinaturas eletrônicas da equipe saem nos quadros da ficha. Imprima para o paciente assinar.</p></div><div class="row"><button class="btn" data-act="pdf" data-id="${p.id}">Baixar PDF</button><button class="btn ${p.assResp?'primary':''}" data-act="imprimir-familia" data-id="${p.id}">Imprimir para assinatura da família</button></div></div>
    <div class="spread" style="border-top:1px solid var(--line);padding-top:12px"><div style="min-width:0"><h2>3. Registrar a assinatura do paciente</h2><p class="small muted" style="margin:4px 0 0">${p.assinadoEm?'Assinatura registrada em '+fmtD(p.assinadoEm)+'.':isResp?'Depois de explicar o PTS e colher a assinatura no papel, registre aqui. Os objetivos ficam travados.':'Só o responsável pelo PTS registra a assinatura.'}</p></div>
     ${isResp&&!p.assinadoEm?`<div class="row"><label class="f" for="f-dtexp">Data da explicação<input type="date" id="f-dtexp" value="${esc(p.dataExplicacao||todayStr())}"></label><button class="btn" data-act="assinar" data-id="${p.id}" style="align-self:flex-end" ${p.assResp?'':'disabled title="Assine como responsável primeiro"'}>Registrar assinatura</button></div>`:''}
     ${isResp&&p.assinadoEm&&s.k!=='late'?`<button class="btn ghost small" data-act="desfazer-assinatura" data-id="${p.id}">Desfazer registro</button>`:''}
@@ -4091,6 +4091,7 @@ document.addEventListener('click',async e=>{
   if(act==='ped-copiar'){const x=pedById(b.dataset.id);const t=textoCobranca(x);try{await navigator.clipboard.writeText(t);toast('Mensagem copiada. Cole no WhatsApp.')}catch(err){const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('aria-label','Mensagem para copiar');b.replaceWith(ta);ta.select();toast('Selecione e copie o texto.')}return}
   if(act==='ped-cancelar'){if(b.dataset.ok){S.pedidos=S.pedidos.filter(x=>x.id!==b.dataset.id);save(true);render();toast('Pedido cancelado.')}else{b.dataset.ok='1';b.textContent='Clique de novo para cancelar'}return}
   if(act==='gov-baixar'){const blob=await govBase(p);render();if(blob)await salvarArquivo(baseNome(p)+'_para_assinar_'+p.gov.base.versao+'.pdf',blob);return}
+  if(act==='imprimir-familia'){const blob=await gerarPDF(p,GOV()?{retornar:true,versao:p.gov?.base?.versao}:{retornar:true});if(blob)imprimirPDF(blob,baseNome(p)+'_para_impressao.pdf');return}
   if(act==='gov-final'){if(!p.gov.base)await govBase(p);const blob=await gerarPDF(p,{retornar:true,versao:p.gov.base.versao});if(blob)await salvarArquivo(baseNome(p)+'_para_impressao.pdf',blob);return}
   if(act==='gov-arq'){const a=govAss(p)[b.dataset.prof];const blob=await fget(a?.arquivoId);if(!blob){toast('Este arquivo foi enviado em outro computador. Na versão com servidor ele estaria disponível para todos.');return}await salvarArquivo(baseNome(p)+'_assinado_'+slug(prof(b.dataset.prof)?.nome||'')+'.pdf',blob);return}
   if(act==='gov-simular'){govAss(p)[S.currentUser]={em:nowISO(),simulado:true};hist(p,'Assinatura gov.br de '+me().nome+' simulada (demonstração)');save(true);render();toast(govCompleto(p)?'Todos assinaram. O PTS está pronto para o paciente.':'Assinatura simulada. Faltam '+govFaltam(p).length+'.');return}
@@ -4509,6 +4510,14 @@ async function salvarArquivo(filename,blob){
   if(dl){try{await dl.save({filename,data:blob});toast('Arquivo salvo.')}catch(err){if(err&&err.code==='declined')return;toast('Não foi possível salvar o arquivo nesta visualização.')}return}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}catch(err){toast('Não foi possível baixar o arquivo.')}
 }
+/* abre a janela de impressão do navegador com o PDF; se o navegador não deixar (alguns celulares), abre o PDF numa aba ou baixa */
+function imprimirPDF(blob,nome){
+  const url=URL.createObjectURL(blob);document.getElementById('frm-imprimir')?.remove();
+  const f=document.createElement('iframe');f.id='frm-imprimir';f.title='Impressão';f.style.cssText='position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0';
+  let ok=false;
+  f.onload=()=>{setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print();ok=true}catch(e){}if(!ok){const w=window.open(url,'_blank');if(!w)salvarArquivo(nome,blob)}},300)};
+  f.src=url;document.body.appendChild(f);toast('Abrindo a impressão…');
+}
 function slug(s){return String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,40)}
 
 async function gerarPDF(p,opt){p=fichaVista(p);
@@ -4577,7 +4586,7 @@ async function gerarPDF(p,opt){p=fichaVista(p);
   // 3 quadros por linha (~59 mm cada) para caber o carimbo do gov.br (~59 x 16 mm) sem invadir o vizinho.
   // A altura dos quadros se ajusta ao espaço que sobra na página (28 a 34 mm, deixando ao menos 18 mm livres no meio);
   // se não couber, o bloco vai para a página seguinte.
-  {const sig=SIG_ORDER.filter(k=>k!=='ss'||p.equipe.ss);const COL=3,cw=W/COL,nl=Math.ceil(sig.length/COL),RESTO=6+27;
+  {const sig=SIG_ORDER;const COL=3,cw=W/COL,nl=Math.ceil(sig.length/COL),RESTO=6+27;
    let th=Math.min(34,Math.floor((BOT-y-RESTO)/nl));if(th<28){doc.addPage();cabec();th=34}
    font('bold',10.5);ink();doc.text('Assinatura e carimbo',M,y);
    font('normal',10);const tD='Data da explicação:',lw=34,dx=M+W-lw;doc.text(tD,dx-2-doc.getTextWidth(tD),y);doc.line(dx,y+1.2,dx+lw,y+1.2);if(p.dataExplicacao){blue();doc.text(fmtD(p.dataExplicacao),dx+1,y);ink()}

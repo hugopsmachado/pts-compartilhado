@@ -54,6 +54,7 @@ const CSP_SERVIDOR = [
   "img-src 'self' data: blob:",
   `connect-src ${SUPABASE_URL}`,
   "object-src 'none'",
+  'frame-src blob:',
   "base-uri 'none'",
   "form-action 'none'",
 ].join('; ');

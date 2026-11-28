@@ -18,7 +18,7 @@ const DECL='Declaro ciência de que o descumprimento reiterado e injustificado d
 function novaArea(){return {objetivos:'',orientacao:'',marcos:'',concluidoEm:null,atualizadoEm:null}}
 function objA(ar){return ar?(ar.objetivos!=null?ar.objetivos:[ar.medio,ar.longo].filter(Boolean).join('\n')):''}
 function fisioSN(p,c){const f=p.areas&&p.areas.fisio;return (f&&f[c]!=null?f[c]:p[c])||''}
-function naFicha(p,ordem){return ordem.filter(k=>k!=='ss'||p.equipe.ss)}
+function naFicha(p,ordem){return ordem} // todas as áreas saem na ficha; quem não atende aparece como "Não se aplica"
 function escolaTxt(p){return p.ensino==='sim'?'Sim':p.ensino==='nao'?'Não':p.ensino==='esp'?'Escola especializada'+(p.escolaQual?': '+p.escolaQual:''):'—'}
 function listaTxt(lista,sel){return lista.filter(([k])=>(sel||[]).includes(k)).map(x=>x[1]).join(', ')}
 const AREA=Object.fromEntries(AREAS.map(a=>[a.k,a]));
