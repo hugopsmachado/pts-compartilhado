@@ -322,11 +322,11 @@ details.hist ol{margin:10px 0 0;padding-left:18px;font-size:12.5px;color:var(--m
 .sheet .bx{display:inline-block;width:12px;height:12px;border:1px solid var(--paper-ink);vertical-align:-2px;margin:0 4px 0 8px;text-align:center;line-height:11px;font-size:11px;font-weight:700}
 .sheet .sec{margin-top:16px}
 .sheet table.sig{width:100%;min-width:0;border-collapse:collapse;margin-top:18px;table-layout:fixed}
-.sheet table.sig td{border:1px solid var(--paper-ink);height:130px;vertical-align:top;padding:5px;font-size:12px;background:transparent;color:var(--paper-ink)}
+.sheet table.sig td{position:relative;border:1px solid var(--paper-ink);height:130px;vertical-align:top;padding:5px 5px 34px;font-size:12px;background:transparent;color:var(--paper-ink)}
 .sheet table.sig .simg{display:block;height:34px;margin-top:4px;max-width:100%}
 .sheet table.sig .styped{display:block;font-family:"Caveat",cursive;font-size:20px;color:#0d2a57;height:34px;margin-top:4px;line-height:34px;white-space:nowrap;overflow:hidden}
 .sheet table.sig .stamp{display:block;font-size:8px;color:#0d2a57}
-.sheet table.sig .who{display:block;margin-top:4px;font-size:10px;color:#0d2a57}
+.sheet table.sig .who{position:absolute;left:5px;right:5px;bottom:5px;display:block;font-size:10px;color:#0d2a57}
 .sheet .foot{font-size:10.5px;font-weight:700;margin-top:6px}
 .sheet .signs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin-top:30px;align-items:end;text-align:center}
 .sheet .signs .ln{border-top:1px solid var(--paper-ink);padding-top:3px}
@@ -2264,9 +2264,10 @@ async function gerarPDF(p,opt){p=fichaVista(p);
    font('bold',9.6);const dl=doc.splitTextToSize('Obs: '+DECL,W-9);dl.forEach(ln=>{ensure2(5);doc.text(ln,M+9,y,{maxWidth:W-9,align:'justify'});y+=4.6});y+=4}
   // data, assinaturas
   // 3 quadros por linha (~59 mm cada) para caber o carimbo do gov.br (~59 x 16 mm) sem invadir o vizinho.
-  // A altura dos quadros se ajusta ao espaço que sobra na página (mínimo 24 mm, deixando 16 mm livres no meio).
+  // A altura dos quadros se ajusta ao espaço que sobra na página (28 a 34 mm, deixando ao menos 18 mm livres no meio);
+  // se não couber, o bloco vai para a página seguinte.
   {const sig=SIG_ORDER.filter(k=>k!=='ss'||p.equipe.ss);const COL=3,cw=W/COL,nl=Math.ceil(sig.length/COL),RESTO=6+27;
-   let th=Math.min(30,Math.floor((BOT-y-RESTO)/nl));if(th<24){doc.addPage();cabec();th=30}
+   let th=Math.min(34,Math.floor((BOT-y-RESTO)/nl));if(th<28){doc.addPage();cabec();th=34}
    font('bold',10.5);ink();doc.text('Assinatura e carimbo',M,y);
    font('normal',10);const tD='Data da explicação:',lw=34,dx=M+W-lw;doc.text(tD,dx-2-doc.getTextWidth(tD),y);doc.line(dx,y+1.2,dx+lw,y+1.2);if(p.dataExplicacao){blue();doc.text(fmtD(p.dataExplicacao),dx+1,y);ink()}
    y+=3;

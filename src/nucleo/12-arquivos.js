@@ -72,9 +72,10 @@ async function gerarPDF(p,opt){p=fichaVista(p);
    font('bold',9.6);const dl=doc.splitTextToSize('Obs: '+DECL,W-9);dl.forEach(ln=>{ensure2(5);doc.text(ln,M+9,y,{maxWidth:W-9,align:'justify'});y+=4.6});y+=4}
   // data, assinaturas
   // 3 quadros por linha (~59 mm cada) para caber o carimbo do gov.br (~59 x 16 mm) sem invadir o vizinho.
-  // A altura dos quadros se ajusta ao espaço que sobra na página (mínimo 24 mm, deixando 16 mm livres no meio).
+  // A altura dos quadros se ajusta ao espaço que sobra na página (28 a 34 mm, deixando ao menos 18 mm livres no meio);
+  // se não couber, o bloco vai para a página seguinte.
   {const sig=SIG_ORDER.filter(k=>k!=='ss'||p.equipe.ss);const COL=3,cw=W/COL,nl=Math.ceil(sig.length/COL),RESTO=6+27;
-   let th=Math.min(30,Math.floor((BOT-y-RESTO)/nl));if(th<24){doc.addPage();cabec();th=30}
+   let th=Math.min(34,Math.floor((BOT-y-RESTO)/nl));if(th<28){doc.addPage();cabec();th=34}
    font('bold',10.5);ink();doc.text('Assinatura e carimbo',M,y);
    font('normal',10);const tD='Data da explicação:',lw=34,dx=M+W-lw;doc.text(tD,dx-2-doc.getTextWidth(tD),y);doc.line(dx,y+1.2,dx+lw,y+1.2);if(p.dataExplicacao){blue();doc.text(fmtD(p.dataExplicacao),dx+1,y);ink()}
    y+=3;
