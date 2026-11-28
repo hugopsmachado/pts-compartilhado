@@ -106,10 +106,13 @@ async function srvRecarregar(forcar){
   if(fid){const n=document.getElementById(fid);if(n){if(fid==='msg-txt'&&val!=null)n.value=val;n.focus({preventScroll:true});try{if(ss!=null)n.setSelectionRange(ss,se)}catch(e){}}}
   window.scrollTo(0,sy);
 }
-function srvIniciarPolling(){clearInterval(srvPoll);srvPoll=setInterval(async()=>{
+/* Pergunta ao servidor se algo mudou (a cada 8 s, só com a aba visível; e logo que a aba volta a ficar visível) */
+async function srvVerificar(){
   if(!srvToken||srvAgendado||srvSyncing||document.hidden)return;
   try{const v=await rpc('pts_versao',{p_token:srvToken});if(v>srvVersao){if(editando())srvRecPend=true;else await srvRecarregar()}}catch(e){}
-},8000)}
+}
+function srvIniciarPolling(){clearInterval(srvPoll);srvPoll=setInterval(srvVerificar,8000)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)srvVerificar()});
 document.addEventListener('focusout',()=>{if(srvRecPend)setTimeout(()=>{if(!editando()&&srvRecPend){srvRecPend=false;srvRecarregar()}},400)});
 function srvSessaoExpirada(){srvToken=null;srvLimparDados();try{sessionStorage.removeItem(TOKEN_KEY)}catch(e){}clearInterval(srvPoll);srvLogin('Sua sessão expirou. Entre novamente.')}
 async function srvEntrar(token){

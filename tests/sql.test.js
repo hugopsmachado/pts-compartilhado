@@ -143,6 +143,8 @@ test('histórico e mensagens: data e autor vêm do servidor', async () => {
   assert.equal(h.porId, U[q].id);
   const m = (await c.query("select dados from public.pts_mensagens where id='mteste'")).rows[0].dados;
   assert.notEqual(m.em.slice(0, 4), '1990');
+  assert.match(m.em, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/, 'mesmo formato de data do navegador');
+  assert.match(h.em, /Z$/);
   // mensagem em nome de outra pessoa é recusada
   const r = await salvar(q, [{ t: 'msg', op: 'up', k: { id: 'mteste2', pts: id }, d: { id: 'mteste2', autorId: U.sonia.id, texto: 'falso' } }]);
   assert.equal(r.rejeitadas.length, 1);

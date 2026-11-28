@@ -18,6 +18,14 @@ alter table public.pts_usuarios add column if not exists ver bigint not null def
 alter table public.pts_versao add column if not exists rede_n bigint not null default 0;
 create index if not exists pts_pts_ver on public.pts_pts(ver);
 
+-- ---------- data e hora no formato do navegador (UTC, terminando em Z) ----------
+-- O site compara datas como texto; por isso todas precisam estar no mesmo formato.
+create or replace function public.pts__agora() returns text
+language sql volatile set search_path = '' as $$
+  select to_char(clock_timestamp() at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
+$$;
+revoke all on function public.pts__agora() from public, anon, authenticated;
+
 -- ---------- aplica uma alteração num caminho do JSON ----------
 -- caminho: lista de chaves; "#<id>" escolhe o item de uma lista pelo campo id.
 create or replace function public.pts__patch(doc jsonb, caminho text[], val jsonb, apagar boolean) returns jsonb
@@ -185,12 +193,12 @@ begin
     elsif t = 'msg' then
       if d->>'autorId' = u.id::text then
         insert into public.pts_mensagens(id, pts_id, autor_id, dados)
-        values (k->>'id', k->>'pts', u.id, d || jsonb_build_object('em', now())) on conflict (id) do nothing;
+        values (k->>'id', k->>'pts', u.id, d || jsonb_build_object('em', public.pts__agora())) on conflict (id) do nothing;
       else rej := rej || jsonb_build_array(o); end if;
 
     elsif t = 'hist' then
       insert into public.pts_historico(id, pts_id, dados, autor_id)
-      values (k->>'id', k->>'pts', d || jsonb_build_object('em', now(), 'porId', u.id), u.id) on conflict (id) do nothing;
+      values (k->>'id', k->>'pts', d || jsonb_build_object('em', public.pts__agora(), 'porId', u.id), u.id) on conflict (id) do nothing;
 
     elsif t = 'gov' then
       select dados into pd from public.pts_pts where id = k->>'pts';

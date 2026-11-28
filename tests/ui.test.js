@@ -132,6 +132,39 @@ describe('demonstração', () => {
     await fechar(pg);
   });
 
+  test('indicadores: coordenação vê o painel e baixa o CSV; profissional não acessa', async () => {
+    const pg = await abrir(URL_DEMO);
+    await comoDemo(pg, 'p10');
+    await ir(pg, '#indicadores');
+    assert.match(await pg.locator('#app h1').innerText(), /Indicadores/);
+    assert.ok((await pg.locator('.ind-linha').count()) >= 6);
+    const [d] = await Promise.all([pg.waitForEvent('download'), pg.click('[data-act=ind-csv]')]);
+    const csv = require('fs').readFileSync(await d.path(), 'utf8');
+    assert.match(csv, /prontuario;situacao;aberto_em/);
+    assert.ok(!/\(Exemplo\)/.test(csv), 'o CSV não leva o nome do paciente');
+    await comoDemo(pg, 'p1');
+    await ir(pg, '#indicadores');
+    assert.equal(await pg.evaluate(() => location.hash), '#painel');
+    assert.deepEqual(pg.erros, []);
+    await fechar(pg);
+  });
+
+  test('notificações: contador, abrir zera, clicar leva ao lugar certo', async () => {
+    const pg = await abrir(URL_DEMO);
+    await comoDemo(pg, 'p1');
+    assert.ok(await pg.locator('.notif-n').count(), 'tem notificações novas');
+    await pg.click('[data-act=notif]');
+    assert.ok((await pg.locator('.notif-painel li').count()) >= 1);
+    assert.equal(await pg.locator('.notif-n').count(), 0, 'abrir o painel zera o contador');
+    const href = await pg.locator('.notif-painel li button').first().getAttribute('data-href');
+    await pg.locator('.notif-painel li button').first().click();
+    await pg.waitForTimeout(300);
+    assert.equal(await pg.evaluate(() => location.hash), href);
+    assert.equal(await pg.locator('.notif-painel').count(), 0);
+    assert.deepEqual(pg.erros, []);
+    await fechar(pg);
+  });
+
   test('TI não abre PTS', async () => {
     const pg = await abrir(URL_DEMO);
     await comoDemo(pg, 'p9');
@@ -192,6 +225,28 @@ describe('versão com servidor', () => {
     await b.waitForFunction(() => document.querySelector('#msgs')?.innerText.includes('Mensagem de teste automático'), null, { timeout: 15000 });
     await fechar(a);
     await fechar(b);
+  });
+
+  test('notificações no servidor: mensagem nova aparece para o colega e o "visto" fica guardado', async () => {
+    const a = await abrir(URL_SRV, { servidor: true });
+    const b = await abrir(URL_SRV, { servidor: true });
+    await entrar(a, 'larissa');
+    await entrar(b, 'hugo');
+    await b.click('[data-act=notif]');
+    await b.click('[data-act=notif]');
+    await b.waitForTimeout(1200);
+    assert.equal(await b.locator('.notif-n').count(), 0);
+    await ir(a, '#pts-ex1');
+    await a.click('[data-tab=discussao]');
+    await a.fill('#msg-txt', 'Notificação de teste');
+    await a.click('#form-msg button[type=submit]');
+    await b.waitForSelector('.notif-n', { timeout: 15000 });
+    // o "visto" foi salvo no servidor: num novo acesso, o contador mostra só o que é novo
+    const c = await abrir(URL_SRV, { servidor: true });
+    await entrar(c, 'hugo');
+    assert.equal(await c.locator('.notif-n').innerText(), '1');
+    assert.deepEqual([...a.erros, ...b.erros, ...c.erros], []);
+    await fechar(a); await fechar(b); await fechar(c);
   });
 
   test('quem não é da equipe não vê o PTS', async () => {

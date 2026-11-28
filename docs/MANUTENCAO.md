@@ -34,6 +34,8 @@ src/
     10-folha-complementar.js   PDF da folha complementar
     11-exemplo-assinatura.js   exemplo da demonstração
     12-arquivos.js         gerar e baixar arquivos
+    13-notificacoes.js     sininho de notificações (calculadas a partir dos dados; o "visto" fica em pts_lidos com a chave __notif)
+    14-indicadores.js      painel de indicadores da coordenação e da supervisão
   demo.js / demo-inicio.js           versão de demonstração (dados no navegador)
   servidor.js / servidor-inicio.js   versão com login (Supabase)
 assets/    logos (usadas só na ficha impressa)

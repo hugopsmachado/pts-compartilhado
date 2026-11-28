@@ -445,6 +445,44 @@ body{font-size:14px}
 .eq-row b{display:block;font-weight:600;font-size:13px}
 .eq-row .small{display:block}
 @media (max-width:1180px){.obj-grid{grid-template-columns:minmax(0,1fr)}}
+/* notificações */
+#notif-area{margin-left:8px}
+.notif{position:relative}
+.notif-btn{position:relative;width:40px;height:40px;padding:0;display:grid;place-items:center;border-radius:50%}
+.notif-btn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.notif-n{position:absolute;top:3px;right:2px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#c2410c;color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center;box-shadow:0 0 0 2px var(--bg)}
+.notif-painel{position:absolute;right:0;top:46px;width:min(400px,calc(100vw - 32px));max-height:min(560px,75vh);overflow:auto;background:var(--surface);border-radius:12px;box-shadow:0 12px 40px rgba(10,20,20,.18),0 0 0 1px var(--line);z-index:40}
+.notif-h{display:flex;justify-content:space-between;align-items:center;padding:12px 14px 8px;position:sticky;top:0;background:var(--surface)}
+.notif-painel ul{list-style:none;margin:0;padding:0 6px 8px}
+.notif-painel li button{display:flex;gap:10px;width:100%;text-align:left;background:none;border:0;padding:10px 8px;border-radius:8px;color:var(--ink);font:inherit;font-size:13.5px;line-height:1.4;cursor:pointer}
+.notif-painel li button:hover{background:var(--surface-2)}
+.notif-painel li.nova button{background:var(--accent-soft)}
+.notif-painel li svg{flex:none;width:20px;height:20px;margin-top:1px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.notif-painel .t{display:block}
+.notif-painel .q{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.notif-vazio{padding:8px 16px 18px;margin:0;color:var(--muted);font-size:13.5px}
+/* indicadores */
+.ind-filtros{gap:10px;align-items:flex-end}
+.ind-filtros .f{min-width:160px}
+.ind-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}
+@media (max-width:900px){.ind-grid{grid-template-columns:minmax(0,1fr)}}
+.ind-barras{display:flex;flex-direction:column;gap:10px}
+.ind-linha{display:grid;grid-template-columns:minmax(110px,170px) minmax(0,1fr) 86px;gap:10px;align-items:center;font-size:13px}
+.ind-rot{color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ind-trilho{height:14px;border-radius:0 4px 4px 0;background:transparent;border-left:1px solid var(--line)}
+.ind-trilho i{display:block;height:14px;border-radius:0 4px 4px 0;background:var(--accent)}
+.ind-val{font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink)}
+.ind-sub{display:block;font-weight:400;font-size:11.5px;color:var(--muted)}
+.ind-cols{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px;align-items:end;height:190px;border-bottom:1px solid var(--line);padding-top:4px}
+.ind-col{display:flex;flex-direction:column;align-items:center;height:100%;min-width:0}
+.ind-cv{font-size:12px;font-weight:600;color:var(--ink);height:16px;font-variant-numeric:tabular-nums}
+.ind-cb{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.ind-cb i{display:block;width:min(24px,70%);border-radius:4px 4px 0 0;background:var(--accent)}
+.ind-cr{font-size:11.5px;color:var(--muted);height:0;transform:translateY(6px);white-space:nowrap}
+.ind-cols+*{margin-top:22px}
+.panel-b .ind-cols{margin-bottom:22px}
+@media print{.notif,.ind-filtros{display:none}}
+@media (max-width:600px){.ind-linha{grid-template-columns:minmax(90px,38%) minmax(0,1fr) 62px;gap:8px}.ind-val{font-size:12.5px}}
 
 #login,.dlg{position:fixed;inset:0;z-index:60;background:var(--bg);display:grid;place-items:center;padding:16px}
 .dlg{background:rgba(10,18,28,.55)}
@@ -466,7 +504,7 @@ body{font-size:14px}
   <div class="sb-user"><div class="sb-who" id="sb-who"></div><label for="user-select">Trocar usuário (demonstração)</label><select id="user-select"></select></div>
 </aside>
 <div class="main">
-  <header class="topbar"><div class="topbar-in"><div class="crumb" id="crumb"></div><div class="row" id="top-actions"></div></div></header>
+  <header class="topbar"><div class="topbar-in"><div class="crumb" id="crumb"></div><div class="row" id="top-actions"></div><div id="notif-area"></div></div></header>
   <div class="envbar"><b>Demonstração</b>Dados salvos apenas neste navegador. Use "Trocar usuário" no menu para simular cada profissional. Pacientes de exemplo são fictícios.</div>
   <main id="app"></main>
 </div>
@@ -3406,6 +3444,10 @@ function normalizarPTS(p){
     for(const k in p.areas){const ar=p.areas[k];if(ar&&ar.objetivos==null)ar.objetivos=objA(ar)}
     if(p.areas.fisio){if(p.areas.fisio.therasuit==null&&p.therasuit!=null)p.areas.fisio.therasuit=p.therasuit;if(p.areas.fisio.aquatica==null&&p.aquatica!=null)p.areas.fisio.aquatica=p.aquatica}
   }
+  // datas sempre no mesmo formato (UTC com "Z"), porque o site compara datas como texto
+  const utc=x=>{if(x&&x.em&&typeof x.em==='string'&&!x.em.endsWith('Z')){const d=new Date(x.em);if(!isNaN(d))x.em=d.toISOString()}};
+  p.mensagens.forEach(utc);p.historico.forEach(utc);
+  dxOf(p); // cria a estrutura do diagnóstico ampliado já na carga, para abrir o PTS não gerar gravação
   p.formato=FORMATO;return p}
 function naEquipe(p,uid){return p.respId===uid||AREAS.some(a=>p.equipe[a.k]===uid)}
 function podeVer(p,u){u=u||me();if(!p||ehTI(u))return false;if(ehCoord(u))return true;if(naEquipe(p,u.id)||p.respDoc===u.id)return true;return ehSup(u)&&!!p.equipe[u.area]}
@@ -3894,13 +3936,13 @@ function render(){
   $('#user-select').innerHTML=AREAS.map(a=>{const ps=S.profs.filter(p=>p.area===a.k);return ps.length?`<optgroup label="${a.nome}">${ps.map(p=>`<option value="${p.id}" ${p.id===S.currentUser?'selected':''}>${esc(p.nome)}${rot(p)}</option>`).join('')}</optgroup>`:''}).join('')+(()=>{const ps=S.profs.filter(p=>p.area==='ti');return ps.length?`<optgroup label="TI">${ps.map(p=>`<option value="${p.id}" ${p.id===S.currentUser?'selected':''}>${esc(p.nome)}</option>`).join('')}</optgroup>`:''})();
   if(!prof(S.currentUser)&&S.profs[0])S.currentUser=S.profs[0].id;
   const npd=pedidosPara(S.currentUser).length;
-  const sec=r==='supervisao'?'supervisao':r.startsWith('equipe')?'equipe':r==='verificar'?'verificar':(r==='pedidos'||r==='pedir')?'pedidos':(r==='lista'||/^(pts|ficha|editar|novo)/.test(r))?'lista':'painel';
-  const IC={painel:'<path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',lista:'<rect x="5" y="4" width="14" height="17" rx="1.5"/><path d="M9 3h6v3H9zM8.5 11h7M8.5 15h5"/>',pedidos:'<path d="M3 13h5l1.5 2.5h5L16 13h5"/><path d="M5 5h14l2 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z"/>',equipe:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><path d="M15.5 5.2a3 3 0 0 1 0 5.6M17.5 14.6c1.6.6 2.6 2 3 4.4"/>',supervisao:'<path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',verificar:'<path d="M12 3 5 6v5c0 4.4 3 8.2 7 9.5 4-1.3 7-5.1 7-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/>'};
+  const sec=r==='indicadores'?'indicadores':r==='supervisao'?'supervisao':r.startsWith('equipe')?'equipe':r==='verificar'?'verificar':(r==='pedidos'||r==='pedir')?'pedidos':(r==='lista'||/^(pts|ficha|editar|novo)/.test(r))?'lista':'painel';
+  const IC={painel:'<path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',lista:'<rect x="5" y="4" width="14" height="17" rx="1.5"/><path d="M9 3h6v3H9zM8.5 11h7M8.5 15h5"/>',pedidos:'<path d="M3 13h5l1.5 2.5h5L16 13h5"/><path d="M5 5h14l2 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z"/>',equipe:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><path d="M15.5 5.2a3 3 0 0 1 0 5.6M17.5 14.6c1.6.6 2.6 2 3 4.4"/>',indicadores:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',supervisao:'<path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',verificar:'<path d="M12 3 5 6v5c0 4.4 3 8.2 7 9.5 4-1.3 7-5.1 7-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/>'};
   const L=(k,t,extra)=>`<a href="#${k}" class="${sec===k?'on':''}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>${t}${extra||''}</a>`;
   const uM=me();const nPend=ehCoord(uM)?pendencias(uM).length:0;
   $('#tabs').innerHTML=ehTI(uM)?`<div class="grp">Suporte</div>${L('painel','Início')}${L('equipe','Equipe e contas')}<a href="https://hugopsmachado.github.io/pts-compartilhado/tutoriais.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>Tutoriais em vídeo</a>`
-   :ehSup(uM)?`<div class="grp">Supervisão</div>${L('painel','Pendências da equipe')}${L('lista','Projetos terapêuticos')}<div class="grp">Cadastros</div>${L('equipe','Equipe e configurações')}<div class="grp">Ferramentas</div>${L('verificar','Verificar assinatura')}<a href="https://hugopsmachado.github.io/pts-compartilhado/tutoriais.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>Tutoriais em vídeo</a>`
-   :`<div class="grp">Atendimento</div>${L('painel','Início')}${L('lista','Projetos terapêuticos')}${L('pedidos','Pedidos de abertura',npd?`<span class="navcount" aria-label="${npd} para você">${npd}</span>`:'')}${ehCoord(uM)?L('supervisao','Supervisão',nPend?`<span class="navcount" aria-label="${nPend} pendências">${nPend}</span>`:''):''}<div class="grp">Cadastros</div>${L('equipe','Equipe e configurações')}<div class="grp">Ferramentas</div>${L('verificar','Verificar assinatura')}<a href="https://hugopsmachado.github.io/pts-compartilhado/tutoriais.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>Tutoriais em vídeo</a>`;
+   :ehSup(uM)?`<div class="grp">Supervisão</div>${L('painel','Pendências da equipe')}${L('indicadores','Indicadores')}${L('lista','Projetos terapêuticos')}<div class="grp">Cadastros</div>${L('equipe','Equipe e configurações')}<div class="grp">Ferramentas</div>${L('verificar','Verificar assinatura')}<a href="https://hugopsmachado.github.io/pts-compartilhado/tutoriais.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>Tutoriais em vídeo</a>`
+   :`<div class="grp">Atendimento</div>${L('painel','Início')}${L('lista','Projetos terapêuticos')}${L('pedidos','Pedidos de abertura',npd?`<span class="navcount" aria-label="${npd} para você">${npd}</span>`:'')}${ehCoord(uM)?L('supervisao','Supervisão',nPend?`<span class="navcount" aria-label="${nPend} pendências">${nPend}</span>`:'')+L('indicadores','Indicadores'):''}<div class="grp">Cadastros</div>${L('equipe','Equipe e configurações')}<div class="grp">Ferramentas</div>${L('verificar','Verificar assinatura')}<a href="https://hugopsmachado.github.io/pts-compartilhado/tutoriais.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>Tutoriais em vídeo</a>`;
   const u=me();$('#sb-who').innerHTML=`<button class="sb-perfil" data-act="perfil" title="Meu perfil: trocar a foto">${avatarHTML(u)}<span style="min-width:0"><b>${esc(u.nome)}</b><span>${esc(ehTI(u)?'TI (suporte técnico)':ehSup(u)?'Supervisão · '+AREA[u.area].nome:ehCoord(u)?'Coordenação · '+AREA[u.area].nome:AREA[u.area].nome)}</span></span><span class="edit">Perfil</span></button>`;
   const mm=r.match(/^(pts|ficha|editar)-(.+)$/);const pp=mm?ptsById(mm[2]):null;
   const C=(h,t)=>h?`<a href="#${h}">${esc(t)}</a>`:`<b>${esc(t)}</b>`;const SEP='<span class="sep">/</span>';
@@ -3908,10 +3950,12 @@ function render(){
   if(pp){cr=[C('lista','Projetos terapêuticos'),mm[1]==='pts'?C(null,pp.nome):C('pts-'+pp.id,pp.nome)];if(mm[1]==='ficha')cr.push(C(null,'Ficha e assinaturas'));if(mm[1]==='editar')cr.push(C(null,'Editar'))}
   else if(r.startsWith('novo'))cr=[C('lista','Projetos terapêuticos'),C(null,'Novo PTS')];
   else if(r==='pedir')cr=[C('pedidos','Pedidos de abertura'),C(null,'Novo pedido')];
-  else cr=[C(null,{supervisao:'Supervisão',lista:'Projetos terapêuticos',pedidos:'Pedidos de abertura',equipe:'Equipe e configurações',verificar:'Verificar assinatura'}[sec]||'Início')];
+  else cr=[C(null,{indicadores:'Indicadores',supervisao:'Supervisão',lista:'Projetos terapêuticos',pedidos:'Pedidos de abertura',equipe:'Equipe e configurações',verificar:'Verificar assinatura'}[sec]||'Início')];
   $('#crumb').innerHTML=cr.join(SEP);
+  $('#notif-area').innerHTML=notifBotao();
   $('#top-actions').innerHTML=!ehTI(uM)&&!ehSup(uM)&&(sec==='painel'||sec==='lista'&&!pp&&!r.startsWith('novo')||r==='pedidos')?`<button class="btn" data-go="pedir">Pedir abertura de PTS</button><button class="btn primary" data-go="novo">Novo PTS</button>`:'';
   if(ehTI(uM)&&!['painel','equipe','verificar'].includes(r)){location.hash='#painel';return}
+  if((r==='indicadores'||r==='supervisao')&&!supAreas(uM).length){location.hash='#painel';return}
   let html;const m=r.match(/^(pts|ficha|editar)-(.+)$/);
   if(m){const p=ptsById(m[2]);html=!p?`<div class="empty">PTS não encontrado. <a href="#painel">Voltar ao painel</a></div>`:!podeVer(p)?`<div class="callout info"><div><b>Você não faz parte da equipe deste PTS.</b> Por proteção dos dados do paciente, cada profissional só vê os PTS em que atende. <a href="#painel">Voltar ao início</a></div></div>`:m[1]==='pts'?vPTS(p):m[1]==='ficha'?vFicha(p):(p.respId===S.currentUser&&!p.assinadoEm?vForm(p):vPTS(p))}
   else if(r==='novo')html=vForm(null);
@@ -3921,6 +3965,7 @@ function render(){
   else if(r==='equipe')html=vEquipe();
   else if(r==='verificar')html=vVerificar();
   else if(r==='lista')html=vLista();
+  else if(r==='indicadores')html=supAreas(uM).length?vIndicadores():vPainel();
   else if(r==='supervisao')html=supAreas(uM).length?vSupervisao():vPainel();
   else html=ehTI(uM)?vTI():ehSup(uM)?vSupervisao():vPainel();
   html=html.replace(/<div><a href="[^"]*" class="small">← [^<]*<\/a>(<div class="eyebrow" style="margin-top:8px">)?/g,(m0,g)=>g?'<div><div class="eyebrow">':'<div>');
@@ -4470,6 +4515,157 @@ async function gerarPDF(p,opt){
   salvarArquivo('PTS_'+slug(p.prontuario||'sem-prontuario')+'_'+slug(p.nome)+'.pdf',blob);
 }
 
+/* ---------- notificações (sininho) ----------
+   Calculadas a partir dos dados que a pessoa já recebe; nada novo é guardado no servidor além de
+   "visto até" (em S.lidos, com a chave NOTIF_KEY). Só entram PTS em que a pessoa é da equipe ou responsável. */
+const NOTIF_KEY='__notif';
+let notifAberto=false,notifVistoAntes='';
+function notifVistoEm(){return ((S.lidos||{})[S.currentUser]||{})[NOTIF_KEY]||''}
+function marcarNotifVistas(){S.lidos=S.lidos||{};S.lidos[S.currentUser]=S.lidos[S.currentUser]||{};S.lidos[S.currentUser][NOTIF_KEY]=nowISO();save()}
+function diasAntes(dia,n){const d=new Date(dia.slice(0,10)+'T08:00:00');d.setDate(d.getDate()-n);return d.toISOString()}
+function notificacoes(){
+  const u=me();if(!u||ehTI(u))return [];
+  const out=[],add=(em,tipo,html,href,aba)=>{if(em&&em<=nowISO())out.push({em,tipo,html,href,aba})};
+  const hoje=todayStr();
+  for(const p of S.pts){
+    if(!podeVer(p,u))continue;
+    const resp=p.respId===u.id,meu=AREAS.find(a=>p.equipe[a.k]===u.id);
+    if(!resp&&!meu)continue;
+    const nm=`<b>${esc(p.nome)}</b>`,quem=id=>`<b>${esc(prof(id)?.nome||'Alguém')}</b>`;
+    for(const m of p.mensagens||[])if(m.autorId!==u.id)
+      add(m.em,'msg',`${quem(m.autorId)} escreveu na discussão de ${nm}: “${esc(String(m.texto||'').slice(0,90))}${String(m.texto||'').length>90?'…':''}”`,'#pts-'+p.id,'discussao');
+    if(resp)AREAS.forEach(a=>{const ar=p.areas[a.k],pid=p.equipe[a.k];
+      if(ar&&ar.concluidoEm&&pid&&pid!==u.id)add(ar.concluidoEm,'area',`${quem(pid)} concluiu ${a.nome} em ${nm}`,'#pts-'+p.id,'objetivos')});
+    const st=status(p);
+    if(st.k==='gov'&&govFaltam(p).some(x=>x.profId===u.id)){
+      const fim=AREAS.map(a=>p.areas[a.k]?.concluidoEm).filter(Boolean).sort().pop();
+      add(fim,'assinar',`Todas as áreas concluíram ${nm}. Falta a sua assinatura.`,'#ficha-'+p.id)}
+    if(st.k==='ready'&&resp){const fim=AREAS.map(a=>p.areas[a.k]?.concluidoEm).filter(Boolean).sort().pop();
+      add(fim,'familia',`${nm} está pronto para a assinatura da família.`,'#ficha-'+p.id)}
+    if(p.assinadoEm&&!resp)add(p.assinadoEm+(p.assinadoEm.length<=10?'T12:00:00':''),'assinado',`${nm} foi assinado pela família.`,'#pts-'+p.id);
+    if(meu&&!p.assinadoEm&&!p.encerradoEm&&!p.areas[meu.k]?.concluidoEm&&!altaDe(p,meu.k)&&p.prazo){
+      if(p.prazo<hoje)add(p.prazo+'T08:00:00','prazo',`O prazo de ${nm} venceu em ${fmtD(p.prazo)} e a sua área ainda está pendente.`,'#pts-'+p.id,'objetivos');
+      else if(diasAntes(p.prazo,3)<=nowISO())add(diasAntes(p.prazo,3),'prazo',`O prazo de ${nm} vence em ${fmtD(p.prazo)}. A sua área ainda está pendente.`,'#pts-'+p.id,'objetivos')}
+    if(resp&&st.venc&&!p.encerradoEm){const aviso=diasAntes(st.venc,30);
+      add(aviso,'renovar',st.k==='late'?`${nm} passou de 12 meses. Abra um novo PTS para continuar.`:`${nm} completa 12 meses em ${fmtD(st.venc)}. Prepare a renovação.`,'#pts-'+p.id)}
+  }
+  for(const c of cobrancasPara(u.id)){const pc=ptsById(c.ptsId);if(pc)add(c.em,'cob',`<b>${esc(prof(c.deId)?.nome||'Supervisão')}</b> cobrou: ${esc(c.texto)} em <b>${esc(pc.nome)}</b>`,(c.tipo==='obj'?'#pts-':'#ficha-')+pc.id,'objetivos')}
+  for(const x of pedidosPara(u.id))add(x.criadoEm,'pedido',`${`<b>${esc(prof(x.solicitanteId)?.nome||'Alguém')}</b>`} pediu que você abra o PTS de <b>${esc(x.nome)}</b>`,'#pedidos');
+  const corte=new Date(Date.now()-90*86400000).toISOString();
+  return out.filter(x=>x.em>=corte).sort((a,b)=>a.em<b.em?1:-1).slice(0,50)}
+const NOTIF_ICONE={msg:'<path d="M4 5h16v11H8l-4 4z"/>',area:'<path d="m5 12 4 4 10-10"/>',assinar:'<path d="M4 20h16M6 16l9-9 3 3-9 9H6z"/>',familia:'<path d="M4 20h16M6 16l9-9 3 3-9 9H6z"/>',
+  assinado:'<path d="m5 12 4 4 10-10"/>',prazo:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',renovar:'<path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 4v5h-5M4 20v-5h5"/>',
+  cob:'<path d="M12 4v10M12 18v2"/>',pedido:'<path d="M12 5v14M5 12h14"/>'};
+function notifBotao(){const u=me();if(!u||ehTI(u))return '';const visto=notifVistoEm(),lista=notificacoes(),n=lista.filter(x=>x.em>visto).length;
+  return `<div class="notif"><button class="btn ghost notif-btn" data-act="notif" aria-expanded="${notifAberto}" aria-label="Notificações${n?': '+n+' novas':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a6 6 0 1 1 12 0c0 4 2 6 2 6H4s2-2 2-6M10 20a2 2 0 0 0 4 0"/></svg>${n?`<span class="notif-n">${n>9?'9+':n}</span>`:''}</button>${notifAberto?notifPainel(lista):''}</div>`}
+function notifPainel(lista){
+  return `<div class="notif-painel" role="dialog" aria-label="Notificações"><div class="notif-h"><b>Notificações</b><button class="btn ghost sm" data-act="notif">Fechar</button></div>
+  ${lista.length?`<ul>${lista.map(x=>`<li class="${x.em>notifVistoAntes?'nova':''}"><button data-act="notif-abrir" data-href="${x.href}" data-aba="${x.aba||''}"><svg viewBox="0 0 24 24" aria-hidden="true">${NOTIF_ICONE[x.tipo]||''}</svg><span><span class="t">${x.html}</span><span class="q">${haDias(x.em)}</span></span></button></li>`).join('')}</ul>`:'<p class="notif-vazio">Nada por aqui ainda.</p>'}</div>`}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act=notif],[data-act=notif-abrir]');
+  if(!b){if(notifAberto&&!e.target.closest('.notif-painel')){notifAberto=false;render()}return}
+  if(b.dataset.act==='notif'){notifAberto=!notifAberto;if(notifAberto){notifVistoAntes=notifVistoEm();marcarNotifVistas()}render();return}
+  notifAberto=false;if(b.dataset.aba&&b.dataset.href.startsWith('#pts-'))ptsTab={id:b.dataset.href.slice(5),tab:b.dataset.aba};
+  if(location.hash===b.dataset.href)render();else location.hash=b.dataset.href});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&notifAberto){notifAberto=false;render()}});
+
+/* ---------- painel de indicadores (coordenação e supervisão) ----------
+   Tudo é calculado na hora a partir dos PTS que a pessoa pode ver. A supervisão vê só a sua área. */
+let indFiltro={meses:6,area:''};
+const DIA=86400000;
+const diasEntre=(a,b)=>(new Date(b)-new Date(a))/DIA;
+const media=xs=>xs.length?xs.reduce((s,x)=>s+x,0)/xs.length:null;
+function mediana(xs){if(!xs.length)return null;const v=[...xs].sort((a,b)=>a-b),m=v.length>>1;return v.length%2?v[m]:(v[m-1]+v[m])/2}
+const fmtDias=x=>x==null?'—':(x<1?'menos de 1':String(Math.round(x)));
+function dataPTS(x){return x?(x.length<=10?x+'T12:00:00':x):null}
+function indicadores(){
+  const u=me(),areaFixa=ehSup(u)?u.area:'',area=areaFixa||indFiltro.area;
+  const ini=indFiltro.meses?new Date(Date.now()-indFiltro.meses*30.44*DIA).toISOString():'0000';
+  const todos=S.pts.filter(p=>podeVer(p,u)&&(!area||p.equipe[area]));
+  const periodo=todos.filter(p=>(p.criadoEm||'')>=ini);
+  const st=p=>status(p).k;
+  const ativos=todos.filter(p=>!p.encerradoEm&&!p.assinadoEm);
+  const situacao={
+    preenchimento:ativos.filter(p=>st(p)==='fill').length,
+    atrasado:ativos.filter(p=>st(p)==='late').length,
+    assinaturas:ativos.filter(p=>['gov','ready'].includes(st(p))).length,
+    vigentes:todos.filter(p=>p.assinadoEm&&!p.encerradoEm&&st(p)==='signed').length,
+    renovar:todos.filter(p=>p.assinadoEm&&!p.encerradoEm&&st(p)==='late').length,
+    encerrados:todos.filter(p=>p.encerradoEm).length};
+  // tempo da abertura à assinatura da família
+  const assinados=todos.filter(p=>p.assinadoEm&&p.criadoEm&&dataPTS(p.assinadoEm)>=ini);
+  const tAss=assinados.map(p=>Math.max(0,diasEntre(p.criadoEm,dataPTS(p.assinadoEm))));
+  // concluído no prazo: todas as áreas da equipe concluídas até a data do prazo
+  const fechados=periodo.filter(p=>{const at=ativas(p);return p.prazo&&at.length&&feitas(p).length===at.length});
+  const fimAreas=p=>AREAS.map(a=>p.areas[a.k]?.concluidoEm).filter(Boolean).sort().pop();
+  const noPrazo=fechados.filter(p=>(fimAreas(p)||'').slice(0,10)<=p.prazo);
+  // tempo médio de cada área e pendências de agora
+  const porArea=AREAS.filter(a=>!area||a.k===area).map(a=>{
+    const ts=periodo.filter(p=>p.equipe[a.k]&&p.areas[a.k]?.concluidoEm&&p.criadoEm).map(p=>Math.max(0,diasEntre(p.criadoEm,p.areas[a.k].concluidoEm)));
+    const pend=ativos.filter(p=>p.equipe[a.k]&&!p.areas[a.k]?.concluidoEm&&!altaDe(p,a.k)).length;
+    return {a,media:media(ts),n:ts.length,pend}});
+  // PTS abertos por mês
+  const nMeses=indFiltro.meses||12,meses=[];
+  for(let i=nMeses-1;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);const k=d.toISOString().slice(0,7);
+    meses.push({k,rot:d.toLocaleDateString('pt-BR',{month:'short'}).replace('.',''),ano:d.getFullYear(),n:todos.filter(p=>(p.criadoEm||'').slice(0,7)===k).length})}
+  // atenção agora
+  const atencao=todos.filter(p=>!p.encerradoEm&&st(p)==='late').sort((a,b)=>(a.prazo||'')<(b.prazo||'')?-1:1);
+  const em30=new Date(Date.now()+30*DIA).toISOString().slice(0,10);
+  const renovarLogo=todos.filter(p=>p.assinadoEm&&!p.encerradoEm&&st(p)==='signed'&&status(p).venc<=em30);
+  // discussão
+  const desde30=new Date(Date.now()-30*DIA).toISOString();
+  const msgs=todos.flatMap(p=>(p.mensagens||[]).filter(m=>m.em>=desde30&&!String(m.texto||'').startsWith('Registro automático')));
+  return {area,areaFixa,todos,periodo,situacao,tAss,assinados,fechados,noPrazo,porArea,meses,atencao,renovarLogo,
+    msgs:msgs.length,autores:new Set(msgs.map(m=>m.autorId)).size};
+}
+function barrasH(linhas,unidade){
+  const max=Math.max(1,...linhas.map(l=>l.v||0));
+  return `<div class="ind-barras">${linhas.map(l=>`<div class="ind-linha" title="${esc(l.rot)}: ${l.v==null?'sem dados':esc(l.txt)}"><span class="ind-rot">${esc(l.rot)}</span><span class="ind-trilho">${l.v?`<i style="width:${Math.max(2,100*l.v/max)}%"></i>`:''}</span><span class="ind-val">${l.v==null?'<span class="muted">—</span>':esc(l.txt)}${l.sub?`<span class="ind-sub">${esc(l.sub)}</span>`:''}</span></div>`).join('')}</div>`}
+function colunas(meses){
+  const max=Math.max(1,...meses.map(m=>m.n));
+  return `<div class="ind-cols" style="--n:${meses.length}">${meses.map(m=>`<div class="ind-col" title="${m.rot}/${m.ano}: ${m.n} PTS aberto${m.n===1?'':'s'}"><span class="ind-cv">${m.n||''}</span><span class="ind-cb">${m.n?`<i style="height:${100*m.n/max}%"></i>`:''}</span><span class="ind-cr">${m.rot}</span></div>`).join('')}</div>`}
+function vIndicadores(){
+  const u=me(),I=indicadores();
+  const pct=I.fechados.length?Math.round(100*I.noPrazo.length/I.fechados.length):null;
+  const per=indFiltro.meses?`nos últimos ${indFiltro.meses} meses`:'desde o início';
+  const linhaPTS=p=>{const s=status(p);return `<tr data-go="pts-${p.id}"><td><a href="#pts-${p.id}"><b>${esc(p.nome)}</b></a><span class="sub">Prontuário ${esc(p.prontuario)}</span></td><td>${esc(prof(p.respId)?.nome||'—')}</td><td>${pill(p)}</td><td class="num">${s.venc?fmtD(s.venc):p.prazo?fmtD(p.prazo):'—'}</td></tr>`};
+  return `<div class="pagehead"><div><h1>Indicadores</h1><p>${ehSup(u)?'Supervisão de '+esc(AREA[u.area].nome):'Todas as áreas'} · calculados na hora a partir dos PTS do site</p></div>
+   <div class="row ind-filtros">
+    <label class="f" for="ind-per">Período<select id="ind-per">${[[3,'Últimos 3 meses'],[6,'Últimos 6 meses'],[12,'Últimos 12 meses'],[0,'Desde o início']].map(([v,t])=>`<option value="${v}" ${indFiltro.meses===v?'selected':''}>${t}</option>`).join('')}</select></label>
+    ${I.areaFixa?'':`<label class="f" for="ind-area">Área<select id="ind-area"><option value="">Todas</option>${AREAS.map(a=>`<option value="${a.k}" ${indFiltro.area===a.k?'selected':''}>${a.nome}</option>`).join('')}</select></label>`}
+    <button class="btn" data-act="ind-csv">Baixar dados (CSV)</button>
+   </div></div>
+  <div class="stats">
+   <div class="stat"><span class="v">${fmtDias(mediana(I.tAss))}</span><span class="l">Dias, em mediana, da abertura à assinatura da família</span><span class="small muted">${I.assinados.length} PTS assinados ${per}</span></div>
+   <div class="stat ${pct!=null&&pct<70?'alert':''}"><span class="v">${pct==null?'—':pct+'%'}</span><span class="l">Concluídos pela equipe dentro do prazo</span><span class="small muted">${I.noPrazo.length} de ${I.fechados.length} abertos ${per}</span></div>
+   <div class="stat ${I.situacao.atrasado?'alert':''}"><span class="v">${I.situacao.atrasado}</span><span class="l">Com preenchimento atrasado agora</span></div>
+   <div class="stat ${I.situacao.renovar?'alert':''}"><span class="v">${I.situacao.renovar+I.renovarLogo.length}</span><span class="l">A renovar (vencidos ou nos próximos 30 dias)</span></div>
+  </div>
+  <div class="ind-grid">
+   <section class="panel"><div class="panel-h"><h2>Situação dos PTS agora</h2><span class="small muted">${I.todos.length} no total</span></div><div class="panel-b">${barrasH([
+     ['Em preenchimento',I.situacao.preenchimento],['Preenchimento atrasado',I.situacao.atrasado],['Aguardando assinaturas',I.situacao.assinaturas],
+     ['Assinados e vigentes',I.situacao.vigentes],['Vencidos (renovar)',I.situacao.renovar],['Encerrados (alta)',I.situacao.encerrados]].map(([rot,v])=>({rot,v,txt:String(v)})))}</div></section>
+   <section class="panel"><div class="panel-h"><h2>PTS abertos por mês</h2></div><div class="panel-b">${colunas(I.meses)}</div></section>
+   <section class="panel"><div class="panel-h"><h2>Tempo de preenchimento por área</h2><span class="small muted">dias, em média, da abertura à conclusão da área, ${per}</span></div><div class="panel-b">${barrasH(I.porArea.map(x=>({rot:x.a.nome,v:x.media==null?null:Math.max(x.media,0.01),txt:fmtDias(x.media)+(x.media!=null&&Math.round(x.media)===1?' dia':' dias'),sub:x.n?`${x.n} PTS`:''})))}</div></section>
+   <section class="panel"><div class="panel-h"><h2>Áreas pendentes agora</h2><span class="small muted">PTS em andamento com a área ainda não concluída</span></div><div class="panel-b">${barrasH(I.porArea.map(x=>({rot:x.a.nome,v:x.pend,txt:String(x.pend)})))}</div></section>
+  </div>
+  <section class="panel"><div class="panel-h"><h2>Pedem atenção</h2><span class="small muted">prazo vencido, renovação vencida ou nos próximos 30 dias</span></div>
+   ${I.atencao.length+I.renovarLogo.length?`<div class="tbl-wrap"><table><thead><tr><th>Paciente</th><th>Responsável</th><th>Situação</th><th style="width:120px">Prazo / renovação</th></tr></thead><tbody>${[...I.atencao,...I.renovarLogo].map(linhaPTS).join('')}</tbody></table></div>`:'<div class="empty">Nenhum PTS pedindo atenção.</div>'}
+  </section>
+  <p class="small muted">Discussão nos últimos 30 dias: ${I.msgs} mensage${I.msgs===1?'m':'ns'} de ${I.autores} profissiona${I.autores===1?'l':'is'}. Os indicadores contam só o que foi feito pelo site, a partir da data de implantação.</p>`}
+function csvIndicadores(){
+  const I=indicadores(),q=v=>{const s=String(v??'');return /[";\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+  const cab=['prontuario','situacao','aberto_em','prazo','assinado_em','encerrado_em','dias_ate_assinatura',...AREAS.map(a=>'concluido_'+a.k)];
+  const linhas=I.todos.map(p=>[p.prontuario,status(p).t,(p.criadoEm||'').slice(0,10),p.prazo||'',(p.assinadoEm||'').slice(0,10),(p.encerradoEm||'').slice(0,10),
+    p.assinadoEm&&p.criadoEm?Math.round(diasEntre(p.criadoEm,dataPTS(p.assinadoEm))):'',...AREAS.map(a=>!p.equipe[a.k]?'nao_se_aplica':(p.areas[a.k]?.concluidoEm||'').slice(0,10))]);
+  return '﻿'+[cab,...linhas].map(l=>l.map(q).join(';')).join('\n')}
+document.addEventListener('change',e=>{
+  if(e.target.id==='ind-per'){indFiltro.meses=+e.target.value;render()}
+  else if(e.target.id==='ind-area'){indFiltro.area=e.target.value;render()}});
+document.addEventListener('click',e=>{
+  if(!e.target.closest('[data-act=ind-csv]'))return;
+  salvarArquivo('indicadores-pts-'+todayStr()+'.csv',new Blob([csvIndicadores()],{type:'text/csv;charset=utf-8'}))});
+
 /* Versão com servidor (Supabase): login, dados compartilhados */
 /* SRV (endereço e chave pública do Supabase) é definido em build.js */
 function load(){S={profs:[],pts:[],pedidos:[],rede:[],lidos:{},flags:{ex4:true,ped1:true,rede1:true,diag1:true,ss1:true},inst1:'',inst2:'',metodoAss:'govbr',currentUser:null}}
@@ -4578,10 +4774,13 @@ async function srvRecarregar(forcar){
   if(fid){const n=document.getElementById(fid);if(n){if(fid==='msg-txt'&&val!=null)n.value=val;n.focus({preventScroll:true});try{if(ss!=null)n.setSelectionRange(ss,se)}catch(e){}}}
   window.scrollTo(0,sy);
 }
-function srvIniciarPolling(){clearInterval(srvPoll);srvPoll=setInterval(async()=>{
+/* Pergunta ao servidor se algo mudou (a cada 8 s, só com a aba visível; e logo que a aba volta a ficar visível) */
+async function srvVerificar(){
   if(!srvToken||srvAgendado||srvSyncing||document.hidden)return;
   try{const v=await rpc('pts_versao',{p_token:srvToken});if(v>srvVersao){if(editando())srvRecPend=true;else await srvRecarregar()}}catch(e){}
-},8000)}
+}
+function srvIniciarPolling(){clearInterval(srvPoll);srvPoll=setInterval(srvVerificar,8000)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)srvVerificar()});
 document.addEventListener('focusout',()=>{if(srvRecPend)setTimeout(()=>{if(!editando()&&srvRecPend){srvRecPend=false;srvRecarregar()}},400)});
 function srvSessaoExpirada(){srvToken=null;srvLimparDados();try{sessionStorage.removeItem(TOKEN_KEY)}catch(e){}clearInterval(srvPoll);srvLogin('Sua sessão expirou. Entre novamente.')}
 async function srvEntrar(token){

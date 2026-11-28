@@ -90,6 +90,10 @@ function normalizarPTS(p){
     for(const k in p.areas){const ar=p.areas[k];if(ar&&ar.objetivos==null)ar.objetivos=objA(ar)}
     if(p.areas.fisio){if(p.areas.fisio.therasuit==null&&p.therasuit!=null)p.areas.fisio.therasuit=p.therasuit;if(p.areas.fisio.aquatica==null&&p.aquatica!=null)p.areas.fisio.aquatica=p.aquatica}
   }
+  // datas sempre no mesmo formato (UTC com "Z"), porque o site compara datas como texto
+  const utc=x=>{if(x&&x.em&&typeof x.em==='string'&&!x.em.endsWith('Z')){const d=new Date(x.em);if(!isNaN(d))x.em=d.toISOString()}};
+  p.mensagens.forEach(utc);p.historico.forEach(utc);
+  dxOf(p); // cria a estrutura do diagnóstico ampliado já na carga, para abrir o PTS não gerar gravação
   p.formato=FORMATO;return p}
 function naEquipe(p,uid){return p.respId===uid||AREAS.some(a=>p.equipe[a.k]===uid)}
 function podeVer(p,u){u=u||me();if(!p||ehTI(u))return false;if(ehCoord(u))return true;if(naEquipe(p,u.id)||p.respDoc===u.id)return true;return ehSup(u)&&!!p.equipe[u.area]}
