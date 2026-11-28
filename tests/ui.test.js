@@ -165,6 +165,34 @@ describe('demonstração', () => {
     await fechar(pg);
   });
 
+  test('troca de profissional: antes e depois da assinatura da família', async () => {
+    const pg = await abrir(URL_DEMO);
+    await ir(pg, '#pts-ex1');
+    await pg.click('#area-fono [data-act=troca-abrir]');
+    await pg.selectOption('#tr-novo', 'p11');
+    await pg.click('#form-troca button[type=submit]');
+    await pg.waitForTimeout(300);
+    assert.match(await pg.locator('#area-fono .area-h').innerText(), /Joana Prado/);
+    // PTS assinado: a ficha continua com quem assinou
+    await ir(pg, '#lista');
+    const assinado = await pg.evaluate(() => { const r = [...document.querySelectorAll('#flt-body tr[data-q]')].find((tr) => /Assinado/.test(tr.innerText)); return r && r.dataset.go; });
+    await ir(pg, '#' + assinado);
+    const area = await pg.evaluate(() => { const b = document.querySelector('[data-act=troca-abrir]'); return b && b.dataset.area; });
+    const antes = await pg.locator('#area-' + area + ' .area-h .small').innerText();
+    await pg.click('#area-' + area + ' [data-act=troca-abrir]');
+    const opcoes = await pg.locator('#tr-novo option[value]:not([value=""])').count();
+    if (opcoes) {
+      await pg.selectOption('#tr-novo', { index: 1 });
+      await pg.click('#form-troca button[type=submit]');
+      await pg.waitForTimeout(300);
+      const nomeAntes = antes.replace(' (você)', '').trim();
+      await ir(pg, '#' + assinado.replace('pts-', 'ficha-'));
+      assert.match(await pg.locator('#app').innerText(), new RegExp(nomeAntes), 'a ficha assinada mantém quem assinou');
+    }
+    assert.deepEqual(pg.erros, []);
+    await fechar(pg);
+  });
+
   test('TI não abre PTS', async () => {
     const pg = await abrir(URL_DEMO);
     await comoDemo(pg, 'p9');

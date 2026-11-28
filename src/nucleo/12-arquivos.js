@@ -8,7 +8,7 @@ async function salvarArquivo(filename,blob){
 }
 function slug(s){return String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,40)}
 
-async function gerarPDF(p,opt){
+async function gerarPDF(p,opt){p=fichaVista(p);
   if(!window.jspdf){toast('O gerador de PDF não carregou. Verifique a conexão e recarregue.');return}
   const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});
   const M=16,W=210-2*M,LH=5.5,BOT=286;let y=15;

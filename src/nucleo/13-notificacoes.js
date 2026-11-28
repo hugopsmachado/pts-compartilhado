@@ -19,6 +19,9 @@ function notificacoes(){
       add(m.em,'msg',`${quem(m.autorId)} escreveu na discussão de ${nm}: “${esc(String(m.texto||'').slice(0,90))}${String(m.texto||'').length>90?'…':''}”`,'#pts-'+p.id,'discussao');
     if(resp)AREAS.forEach(a=>{const ar=p.areas[a.k],pid=p.equipe[a.k];
       if(ar&&ar.concluidoEm&&pid&&pid!==u.id)add(ar.concluidoEm,'area',`${quem(pid)} concluiu ${a.nome} em ${nm}`,'#pts-'+p.id,'objetivos')});
+    for(const t of p.trocas||[]){if(t.porId===u.id)continue;
+      if(t.para===u.id)add(t.registradoEm,'troca',`Você entrou na equipe de ${nm}, em ${AREA[t.area]?.nome||''}${t.de?', no lugar de '+quem(t.de):''}.`,'#pts-'+p.id,'objetivos');
+      else if(resp)add(t.registradoEm,'troca',`${AREA[t.area]?.nome||''} de ${nm}: ${quem(t.de)} → ${quem(t.para)}.`,'#pts-'+p.id,'objetivos')}
     const st=status(p);
     if(st.k==='gov'&&govFaltam(p).some(x=>x.profId===u.id)){
       const fim=AREAS.map(a=>p.areas[a.k]?.concluidoEm).filter(Boolean).sort().pop();
@@ -38,7 +41,7 @@ function notificacoes(){
   return out.filter(x=>x.em>=corte).sort((a,b)=>a.em<b.em?1:-1).slice(0,50)}
 const NOTIF_ICONE={msg:'<path d="M4 5h16v11H8l-4 4z"/>',area:'<path d="m5 12 4 4 10-10"/>',assinar:'<path d="M4 20h16M6 16l9-9 3 3-9 9H6z"/>',familia:'<path d="M4 20h16M6 16l9-9 3 3-9 9H6z"/>',
   assinado:'<path d="m5 12 4 4 10-10"/>',prazo:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',renovar:'<path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 4v5h-5M4 20v-5h5"/>',
-  cob:'<path d="M12 4v10M12 18v2"/>',pedido:'<path d="M12 5v14M5 12h14"/>'};
+  cob:'<path d="M12 4v10M12 18v2"/>',pedido:'<path d="M12 5v14M5 12h14"/>',troca:'<path d="M4 8h13l-3-3M20 16H7l3 3"/>'};
 function notifBotao(){const u=me();if(!u||ehTI(u))return '';const visto=notifVistoEm(),lista=notificacoes(),n=lista.filter(x=>x.em>visto).length;
   return `<div class="notif"><button class="btn ghost notif-btn" data-act="notif" aria-expanded="${notifAberto}" aria-label="Notificações${n?': '+n+' novas':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a6 6 0 1 1 12 0c0 4 2 6 2 6H4s2-2 2-6M10 20a2 2 0 0 0 4 0"/></svg>${n?`<span class="notif-n">${n>9?'9+':n}</span>`:''}</button>${notifAberto?notifPainel(lista):''}</div>`}
 function notifPainel(lista){

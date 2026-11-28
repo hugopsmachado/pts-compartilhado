@@ -74,7 +74,8 @@ test('membro da equipe não troca responsável, equipe nem registra assinatura d
   const id = 'ex1';
   const d = await cab(id);
   const membro = Object.entries(U).find(([, u]) => u.id !== d.respId && Object.values(d.equipe).includes(u.id))[0];
-  for (const p of [['respId'], ['equipe', 'fono'], ['assinadoEm'], ['prazo'], ['assResp']]) {
+  const areaAlheia = Object.keys(d.equipe).find((k) => d.equipe[k] && d.equipe[k] !== U[membro].id);
+  for (const p of [['respId'], ['equipe', areaAlheia], ['assinadoEm'], ['prazo'], ['assResp'], ['trocas']]) {
     const v = p[0] === 'assResp' ? { em: 'x' } : U.sonia.id;
     const r = await salvar(membro, [{ t: 'pts', op: 'patch', k: { id }, d: [{ p, v }] }]);
     assert.equal(r.rejeitadas.length, 1, 'deveria recusar ' + p.join('.'));
@@ -251,4 +252,23 @@ test('duas etapas: ativa, exige o código no login e não aceita o mesmo código
   await rpc(c, 'pts_usuario_atualizar', { p_token: tok.sonia, p_id: U.renata.id, p_dados: { doisFatores: false } });
   const l3 = await rpc(c, 'pts_login', { p_email: U.renata.email, p_senha: SENHA });
   assert.ok(l3.token);
+});
+
+test('troca de profissional: quem sai troca a própria área; não troca a de outro', async () => {
+  const id = 'ex1';
+  const d = await cab(id);
+  const [area, pid] = Object.entries(d.equipe).find(([, v]) => v && v !== d.respId);
+  const quem = Object.keys(U).find((q) => U[q].id === pid);
+  const outra = Object.keys(d.equipe).find((k) => d.equipe[k] && k !== area && d.equipe[k] !== pid);
+  const troca = { id: 't1', area, de: pid, para: U.sonia.id, em: '2026-12-01' };
+  const r1 = await salvar(quem, [{ t: 'pts', op: 'patch', k: { id }, d: [{ p: ['equipe', outra], v: U.sonia.id }, { p: ['trocas'], v: [troca] }] }]);
+  assert.equal(r1.rejeitadas.length, 1, 'não troca a área de outra pessoa');
+  const r2 = await salvar(quem, [{ t: 'pts', op: 'patch', k: { id }, d: [{ p: ['equipe', area], v: U.sonia.id }, { p: ['trocas'], v: [troca] }] }]);
+  assert.equal(r2.rejeitadas.length, 0, 'troca a própria área');
+  const f = await cab(id);
+  assert.equal(f.equipe[area], U.sonia.id);
+  assert.equal(f.trocas.length, 1);
+  // quem saiu deixa de ver o PTS (se não estiver em outra área)
+  const v = (await carregar(quem)).pts.map((x) => x.dados.id);
+  if (!Object.values(f.equipe).includes(pid) && f.respId !== pid) assert.ok(!v.includes(id));
 });

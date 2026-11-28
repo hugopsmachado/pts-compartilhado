@@ -14,6 +14,7 @@ Documento para a equipe de TI da APAE Campo Grande / CER IV.
 | `sql/05_foto_perfil.sql` | Foto de perfil dos profissionais. **Obrigatório.** |
 | `sql/06_perfis.sql` | Perfis de supervisão de área e de TI, e cobranças. **Obrigatório.** |
 | `sql/07_regras_e_sincronizacao.sql` | Regras de negócio no servidor, gravação por campo e carga incremental. **Obrigatório.** |
+| `sql/08_troca_profissional.sql` | Troca de profissional numa área (rodízio de residentes). **Obrigatório.** |
 | `docs/MANUTENCAO.md` | Como o código está organizado, como mudar e como testar. |
 | `SEGURANCA_E_LGPD.md` | Como os dados são protegidos. Para o jurídico/encarregado de dados. |
 
@@ -33,7 +34,7 @@ Navegador do profissional  ──HTTPS──►  API do Supabase (PostgREST)  �
 ## Opção A – Supabase em nuvem (usada no piloto)
 
 1. Criar uma conta no Supabase **com e-mail institucional** e um projeto na região **São Paulo (sa-east-1)**.
-2. No *SQL Editor*, rodar `sql/01_estrutura.sql`, depois `sql/03_rede_campo_grande.sql` depois `sql/04_seguranca.sql` depois `sql/05_foto_perfil.sql` depois `sql/06_perfis.sql` e por fim `sql/07_regras_e_sincronizacao.sql`.
+2. No *SQL Editor*, rodar `sql/01_estrutura.sql`, depois `sql/03_rede_campo_grande.sql` depois `sql/04_seguranca.sql` depois `sql/05_foto_perfil.sql` depois `sql/06_perfis.sql` depois `sql/07_regras_e_sincronizacao.sql` e por fim `sql/08_troca_profissional.sql`.
 3. Criar o primeiro usuário da coordenação (trocar e-mail, nome e senha):
    ```sql
    insert into public.pts_usuarios(email, senha_hash, nome, area, registro, papel)

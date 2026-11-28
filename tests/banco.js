@@ -6,7 +6,7 @@ const path = require('path');
 const { Client } = require('pg');
 
 const RAIZ = path.join(__dirname, '..');
-const SCRIPTS = ['01_estrutura.sql', '03_rede_campo_grande.sql', '04_seguranca.sql', '05_foto_perfil.sql', '06_perfis.sql', '07_regras_e_sincronizacao.sql'];
+const SCRIPTS = ['01_estrutura.sql', '03_rede_campo_grande.sql', '04_seguranca.sql', '05_foto_perfil.sql', '06_perfis.sql', '07_regras_e_sincronizacao.sql', '08_troca_profissional.sql'];
 const SENHA = '12345678';
 
 // ids dos exemplos (p1, p2…) viram UUIDs fixos

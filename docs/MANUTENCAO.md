@@ -36,6 +36,7 @@ src/
     12-arquivos.js         gerar e baixar arquivos
     13-notificacoes.js     sininho de notificações (calculadas a partir dos dados; o "visto" fica em pts_lidos com a chave __notif)
     14-indicadores.js      painel de indicadores da coordenação e da supervisão
+    15-troca-profissional.js  troca de profissional numa área (rodízio), inclusive com PTS assinado
   demo.js / demo-inicio.js           versão de demonstração (dados no navegador)
   servidor.js / servidor-inicio.js   versão com login (Supabase)
 assets/    logos (usadas só na ficha impressa)
@@ -83,8 +84,9 @@ Os scripts de `sql/` rodam em ordem e podem ser rodados de novo sem estragar nad
 | 05 | Foto de perfil |
 | 06 | Perfis de supervisão e TI, cobranças |
 | 07 | Regras de negócio, gravação por campo e carga incremental |
+| 08 | Troca de profissional numa área |
 
-Para mudar o banco, crie um script novo (`08_...sql`), acrescente-o à lista `SCRIPTS` em `tests/banco.js`, escreva o teste e aplique no Supabase pelo *SQL Editor*.
+Para mudar o banco, crie um script novo (`09_...sql`), acrescente-o à lista `SCRIPTS` em `tests/banco.js`, escreva o teste e aplique no Supabase pelo *SQL Editor*.
 
 ### Como a gravação funciona
 

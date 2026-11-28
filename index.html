@@ -3695,7 +3695,7 @@ function vPTS(p){
      ${!GOV()&&done&&ar.assinatura?`<div class="area-f" style="justify-content:flex-start"><div class="sigline">${sigMini(ar.assinatura)}<span>${esc(sigStamp(ar.assinatura))}</span></div></div>`:''}
      ${emAss?signPanel(p,a.k):`<div class="area-f"><span class="lock" id="st-${a.k}">${pode?(done?(GOV()?'Concluído. Para editar, reabra'+(govIniciado(p)?' (as assinaturas gov.br serão reiniciadas).':'.'):'Assinado. Para editar, reabra (a assinatura será anulada).'):(ar.atualizadoEm?'Rascunho salvo '+fmtDT(ar.atualizadoEm):'Salva automaticamente enquanto você digita.')):(travado?'PTS assinado: objetivos travados.':'Só '+esc(prof(pid)?.nome||'')+' pode editar esta área.')}</span>
       ${pode?(done?`<button class="btn" data-act="reabrir" data-area="${a.k}">Reabrir para editar</button>`:(GOV()?`<button class="btn primary" data-act="concluir" data-area="${a.k}">Concluir minha parte</button>`:`<button class="btn primary" data-act="abrir-assinar" data-area="${a.k}">Concluir e assinar</button>`)):''}${btnCobrar(p,a.k,pid,done)}</div>`}
-     ${altaForm&&altaForm.pts===p.id&&altaForm.k===a.k?altaFormHTML(p,a.k):(podeAlta&&!emAss?`<div class="area-alt"><button class="btn ghost sm" data-act="alta-abrir" data-area="${a.k}">Registrar alta desta área</button></div>`:'')}
+     ${trocaForm&&trocaForm.pts===p.id&&trocaForm.k===a.k?trocaFormHTML(p,a.k):altaForm&&altaForm.pts===p.id&&altaForm.k===a.k?altaFormHTML(p,a.k):((podeAlta||podeTrocar(p,a.k,u))&&!emAss?`<div class="area-alt">${podeTrocar(p,a.k,u)?`<button class="btn ghost sm" data-act="troca-abrir" data-area="${a.k}">Trocar profissional</button>`:''}${podeAlta?`<button class="btn ghost sm" data-act="alta-abrir" data-area="${a.k}">Registrar alta desta área</button>`:''}</div>`:'')}
     </article>`;
   };
   const podeFalar=naEquipe(p,u.id)||ehCoord(u)||(ehSup(u)&&!!p.equipe[u.area]);
@@ -3780,6 +3780,7 @@ function casoPanel(p){
    </div></section>`;
 }
 function fichaHTML(p){
+  p=fichaVista(p);
   const resp=prof(respDoc(p));
   const v=t=>`<span class="v">${esc(t)}</span>`;
   const bx=on=>`<span class="bx">${on?'X':''}</span>`;
@@ -3987,7 +3988,7 @@ document.addEventListener('click',async e=>{
   if(act==='perfil'){abrirPerfil();return}
   if(act==='perfil-fechar'){document.getElementById('dlg-perfil')?.remove();return}
   if(act==='foto-remover'){await salvarFoto(null);return}
-  if(act==='alta-abrir'){altaForm={pts:p.id,k:b.dataset.area};render();setTimeout(()=>document.getElementById('form-alta')?.scrollIntoView({block:'nearest'}),0);return}
+  if(act==='alta-abrir'){altaForm={pts:p.id,k:b.dataset.area};trocaForm=null;render();setTimeout(()=>document.getElementById('form-alta')?.scrollIntoView({block:'nearest'}),0);return}
   if(act==='alta-cancelar'){altaForm=null;render();return}
   if(act==='alta-desfazer'){const k=b.dataset.area;if(!b.dataset.ok){b.dataset.ok='1';b.textContent='Clique de novo para desfazer';return}
     const al=altaDe(p,k);if(!al)return;delete p.altas[k];const reab=!!p.encerradoEm;p.encerradoEm=null;
@@ -4435,7 +4436,7 @@ async function salvarArquivo(filename,blob){
 }
 function slug(s){return String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,40)}
 
-async function gerarPDF(p,opt){
+async function gerarPDF(p,opt){p=fichaVista(p);
   if(!window.jspdf){toast('O gerador de PDF não carregou. Verifique a conexão e recarregue.');return}
   const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});
   const M=16,W=210-2*M,LH=5.5,BOT=286;let y=15;
@@ -4536,6 +4537,9 @@ function notificacoes(){
       add(m.em,'msg',`${quem(m.autorId)} escreveu na discussão de ${nm}: “${esc(String(m.texto||'').slice(0,90))}${String(m.texto||'').length>90?'…':''}”`,'#pts-'+p.id,'discussao');
     if(resp)AREAS.forEach(a=>{const ar=p.areas[a.k],pid=p.equipe[a.k];
       if(ar&&ar.concluidoEm&&pid&&pid!==u.id)add(ar.concluidoEm,'area',`${quem(pid)} concluiu ${a.nome} em ${nm}`,'#pts-'+p.id,'objetivos')});
+    for(const t of p.trocas||[]){if(t.porId===u.id)continue;
+      if(t.para===u.id)add(t.registradoEm,'troca',`Você entrou na equipe de ${nm}, em ${AREA[t.area]?.nome||''}${t.de?', no lugar de '+quem(t.de):''}.`,'#pts-'+p.id,'objetivos');
+      else if(resp)add(t.registradoEm,'troca',`${AREA[t.area]?.nome||''} de ${nm}: ${quem(t.de)} → ${quem(t.para)}.`,'#pts-'+p.id,'objetivos')}
     const st=status(p);
     if(st.k==='gov'&&govFaltam(p).some(x=>x.profId===u.id)){
       const fim=AREAS.map(a=>p.areas[a.k]?.concluidoEm).filter(Boolean).sort().pop();
@@ -4555,7 +4559,7 @@ function notificacoes(){
   return out.filter(x=>x.em>=corte).sort((a,b)=>a.em<b.em?1:-1).slice(0,50)}
 const NOTIF_ICONE={msg:'<path d="M4 5h16v11H8l-4 4z"/>',area:'<path d="m5 12 4 4 10-10"/>',assinar:'<path d="M4 20h16M6 16l9-9 3 3-9 9H6z"/>',familia:'<path d="M4 20h16M6 16l9-9 3 3-9 9H6z"/>',
   assinado:'<path d="m5 12 4 4 10-10"/>',prazo:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',renovar:'<path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 4v5h-5M4 20v-5h5"/>',
-  cob:'<path d="M12 4v10M12 18v2"/>',pedido:'<path d="M12 5v14M5 12h14"/>'};
+  cob:'<path d="M12 4v10M12 18v2"/>',pedido:'<path d="M12 5v14M5 12h14"/>',troca:'<path d="M4 8h13l-3-3M20 16H7l3 3"/>'};
 function notifBotao(){const u=me();if(!u||ehTI(u))return '';const visto=notifVistoEm(),lista=notificacoes(),n=lista.filter(x=>x.em>visto).length;
   return `<div class="notif"><button class="btn ghost notif-btn" data-act="notif" aria-expanded="${notifAberto}" aria-label="Notificações${n?': '+n+' novas':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a6 6 0 1 1 12 0c0 4 2 6 2 6H4s2-2 2-6M10 20a2 2 0 0 0 4 0"/></svg>${n?`<span class="notif-n">${n>9?'9+':n}</span>`:''}</button>${notifAberto?notifPainel(lista):''}</div>`}
 function notifPainel(lista){
@@ -4665,6 +4669,56 @@ document.addEventListener('change',e=>{
 document.addEventListener('click',e=>{
   if(!e.target.closest('[data-act=ind-csv]'))return;
   salvarArquivo('indicadores-pts-'+todayStr()+'.csv',new Blob([csvIndicadores()],{type:'text/csv;charset=utf-8'}))});
+
+/* ---------- troca de profissional numa área ----------
+   Ex.: rodízio de residentes. Funciona também com o PTS assinado: a ficha assinada continua com os nomes
+   de quem assinou (equipeAssinada) e quem entra passa a acompanhar o PTS dali em diante. */
+let trocaForm=null;
+function fichaVista(p){return p.assinadoEm&&p.equipeAssinada?{...p,equipe:p.equipeAssinada}:p}
+function podeTrocar(p,k,u){u=u||me();return !!p.equipe[k]&&!p.encerradoEm&&!ehSup(u)&&!ehTI(u)&&(p.respId===u.id||ehCoord(u)||p.equipe[k]===u.id)}
+function trocarProfissional(p,k,novo,data,obs,levarResp){
+  const u=me(),ant=p.equipe[k];if(!novo||novo===ant)return;
+  if(p.assinadoEm&&!p.equipeAssinada)p.equipeAssinada={...p.equipe};
+  if(!p.assinadoEm){
+    // a área já concluída continua concluída: quem entra assume o que foi escrito e pode reabrir para ajustar
+    if(govIniciado(p))govReset(p,'profissional de '+AREA[k].nome+' trocado');
+    const ar=p.areas[k];if(ar&&ar.assinatura&&!GOV()){ar.assinatura=null;ar.concluidoEm=null}
+  }
+  p.equipe[k]=novo;
+  p.trocas=Array.isArray(p.trocas)?p.trocas:[];
+  p.trocas.push({id:uid(),area:k,de:ant,para:novo,em:data,registradoEm:nowISO(),porId:u.id,obs:obs||''});
+  const txt=`${AREA[k].nome}: ${prof(ant)?.nome||'—'} → ${prof(novo)?.nome||'—'}, a partir de ${fmtD(data)}${obs?' ('+obs+')':''}.`;
+  hist(p,'Troca de profissional. '+txt);
+  p.mensagens.push({id:uid(),autorId:u.id,texto:'Registro automático: troca de profissional. '+txt,em:nowISO()});
+  if(levarResp&&ant===p.respId)trocarResp(p,novo);
+}
+function trocaFormHTML(p,k){
+  const ant=p.equipe[k],cand=S.profs.filter(x=>x.area===k&&x.id!==ant&&!ehTI(x));
+  const bloqueio=!p.assinadoEm&&govIniciado(p)&&p.respId!==me().id&&!ehCoord(me());
+  if(bloqueio)return `<div class="signpanel"><p class="small" style="margin:0">As assinaturas gov.br deste PTS já começaram. Peça ao responsável pelo PTS (${esc(prof(p.respId)?.nome||'')}) para fazer a troca, porque a ficha precisa ser gerada de novo.</p><div class="row" style="justify-content:flex-end"><button class="btn ghost" type="button" data-act="troca-cancelar">Fechar</button></div></div>`;
+  return `<form class="signpanel stack" id="form-troca" data-pts="${p.id}" data-area="${k}" novalidate>
+   <b>Trocar o profissional de ${AREA[k].nome}</b>
+   <div class="fgrid">
+    <label class="f c3" for="tr-novo">Quem passa a atender<select id="tr-novo" required>${cand.length?`<option value="">Escolha</option>${cand.map(x=>`<option value="${x.id}">${esc(x.nome)}</option>`).join('')}`:'<option value="">Nenhum outro profissional de '+AREA[k].nome+' cadastrado</option>'}</select></label>
+    <label class="f c3" for="tr-data">A partir de<input type="date" id="tr-data" value="${todayStr()}"></label>
+    <label class="f c6" for="tr-obs">Observação (opcional)<input type="text" id="tr-obs" placeholder="Ex.: rodízio da residência"></label>
+   </div>
+   ${ant===p.respId?`<label for="tr-resp" style="display:flex;flex-direction:row;align-items:flex-start;gap:8px;font-size:13px;font-weight:400;color:var(--ink)"><input type="checkbox" id="tr-resp" checked style="margin-top:3px;flex:none">${esc(prof(ant)?.nome||'')} também é responsável pelo PTS. Passar a responsabilidade para quem entra.</label>`:''}
+   <p class="small muted" style="margin:0">${p.assinadoEm?'A ficha assinada continua valendo, com os nomes de quem assinou. Quem entra passa a ver e acompanhar o PTS; na renovação, a ficha nova sai com a equipe atual.':'O que já foi escrito nesta área continua. Quem entra assume a área e pode reabrir para ajustar.'} ${esc(prof(ant)?.nome||'')} deixa de ver o PTS, a não ser que esteja na equipe por outra área.</p>
+   <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn ghost" type="button" data-act="troca-cancelar">Cancelar</button><button class="btn primary" type="submit" ${cand.length?'':'disabled'}>Confirmar troca</button></div>
+  </form>`}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act=troca-abrir],[data-act=troca-cancelar]');if(!b)return;
+  const m=route().match(/^pts-(.+)$/);
+  if(b.dataset.act==='troca-abrir'&&m){trocaForm={pts:m[1],k:b.dataset.area};altaForm=null}else trocaForm=null;
+  render()});
+document.addEventListener('submit',e=>{
+  if(e.target.id!=='form-troca')return;e.preventDefault();
+  const f=e.target,p=ptsById(f.dataset.pts),k=f.dataset.area,novo=$('#tr-novo').value;
+  if(!p||!novo){toast('Escolha quem passa a atender.');return}
+  const nome=prof(novo)?.nome||'';
+  trocarProfissional(p,k,novo,$('#tr-data').value||todayStr(),$('#tr-obs').value.trim(),!!$('#tr-resp')?.checked);
+  trocaForm=null;save(true);render();toast(nome+' agora está na equipe, em '+AREA[k].nome+'.')});
 
 /* Versão com servidor (Supabase): login, dados compartilhados */
 /* SRV (endereço e chave pública do Supabase) é definido em build.js */

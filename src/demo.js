@@ -2,6 +2,7 @@
 function load(){try{const raw=localStorage.getItem(KEY);if(raw){S=JSON.parse(raw);return}}catch(e){} S=seed()}
 function save(now){clearTimeout(saveT);const f=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};if(now)f();else saveT=setTimeout(f,350)}
 function migracoesDemo(){
+if(!S.flags.residentes1){const ad=(id,nome,area,registro)=>{if(!S.profs.some(x=>x.id===id))S.profs.push({id,nome,area,registro})};ad('p11','Joana Prado','fono','CRFa 0-00002');ad('p12','Tiago Moura','fisio','CREFITO 000003-F');S.flags.residentes1=true;save(true)}
 if(!S.flags.hist1){const ja=new Set(S.pts.map(p=>p.id));historicoDemo().forEach(p=>{if(!ja.has(p.id))S.pts.push(p)});S.flags.hist1=true;save(true)}
 (S.pts||[]).forEach(normalizarPTS);
 if(!S.flags.m2){const novos=Object.fromEntries(seed().pts.map(x=>[x.id,x]));const e4=exemploAssinar();novos.ex4=e4;

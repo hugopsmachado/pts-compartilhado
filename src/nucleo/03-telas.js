@@ -180,7 +180,7 @@ function vPTS(p){
      ${!GOV()&&done&&ar.assinatura?`<div class="area-f" style="justify-content:flex-start"><div class="sigline">${sigMini(ar.assinatura)}<span>${esc(sigStamp(ar.assinatura))}</span></div></div>`:''}
      ${emAss?signPanel(p,a.k):`<div class="area-f"><span class="lock" id="st-${a.k}">${pode?(done?(GOV()?'Concluído. Para editar, reabra'+(govIniciado(p)?' (as assinaturas gov.br serão reiniciadas).':'.'):'Assinado. Para editar, reabra (a assinatura será anulada).'):(ar.atualizadoEm?'Rascunho salvo '+fmtDT(ar.atualizadoEm):'Salva automaticamente enquanto você digita.')):(travado?'PTS assinado: objetivos travados.':'Só '+esc(prof(pid)?.nome||'')+' pode editar esta área.')}</span>
       ${pode?(done?`<button class="btn" data-act="reabrir" data-area="${a.k}">Reabrir para editar</button>`:(GOV()?`<button class="btn primary" data-act="concluir" data-area="${a.k}">Concluir minha parte</button>`:`<button class="btn primary" data-act="abrir-assinar" data-area="${a.k}">Concluir e assinar</button>`)):''}${btnCobrar(p,a.k,pid,done)}</div>`}
-     ${altaForm&&altaForm.pts===p.id&&altaForm.k===a.k?altaFormHTML(p,a.k):(podeAlta&&!emAss?`<div class="area-alt"><button class="btn ghost sm" data-act="alta-abrir" data-area="${a.k}">Registrar alta desta área</button></div>`:'')}
+     ${trocaForm&&trocaForm.pts===p.id&&trocaForm.k===a.k?trocaFormHTML(p,a.k):altaForm&&altaForm.pts===p.id&&altaForm.k===a.k?altaFormHTML(p,a.k):((podeAlta||podeTrocar(p,a.k,u))&&!emAss?`<div class="area-alt">${podeTrocar(p,a.k,u)?`<button class="btn ghost sm" data-act="troca-abrir" data-area="${a.k}">Trocar profissional</button>`:''}${podeAlta?`<button class="btn ghost sm" data-act="alta-abrir" data-area="${a.k}">Registrar alta desta área</button>`:''}</div>`:'')}
     </article>`;
   };
   const podeFalar=naEquipe(p,u.id)||ehCoord(u)||(ehSup(u)&&!!p.equipe[u.area]);
@@ -265,6 +265,7 @@ function casoPanel(p){
    </div></section>`;
 }
 function fichaHTML(p){
+  p=fichaVista(p);
   const resp=prof(respDoc(p));
   const v=t=>`<span class="v">${esc(t)}</span>`;
   const bx=on=>`<span class="bx">${on?'X':''}</span>`;
