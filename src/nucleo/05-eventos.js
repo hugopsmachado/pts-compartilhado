@@ -9,6 +9,7 @@ document.addEventListener('click',async e=>{
   if(act==='perfil-fechar'){document.getElementById('dlg-perfil')?.remove();return}
   if(act==='foto-remover'){await salvarFoto(null);return}
   if(act==='alta-abrir'){altaForm={pts:p.id,k:b.dataset.area};trocaForm=null;render();setTimeout(()=>document.getElementById('form-alta')?.scrollIntoView({block:'nearest'}),0);return}
+  if(act==='tar-filtro'){e.preventDefault();const f=b.dataset.f||'';tarFiltro=tarFiltro===f?'':f;render();if(tarFiltro)document.getElementById('minhas-tarefas')?.scrollIntoView({behavior:'smooth',block:'start'});return}
   if(act==='alta-cancelar'){altaForm=null;render();return}
   if(act==='alta-desfazer'){const k=b.dataset.area;if(!b.dataset.ok){b.dataset.ok='1';b.textContent='Clique de novo para desfazer';return}
     const al=altaDe(p,k);if(!al)return;delete p.altas[k];const reab=!!p.encerradoEm;p.encerradoEm=null;
