@@ -488,6 +488,22 @@ body{font-size:14px}
 button.stat{font:inherit;color:inherit}
 .stat.on{box-shadow:inset 0 0 0 2px var(--accent)!important}
 
+/* barra de filtros das listas */
+.flt-bar{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:flex-end;padding:12px 14px;border-bottom:1px solid rgba(127,140,160,.18)}
+.flt-solo .flt-bar{border-bottom:0}
+.flt-f{display:flex;flex-direction:column;gap:3px;min-width:0}
+.flt-f>span{font-size:11px;color:var(--muted);font-weight:500}
+.flt-f select{width:auto;min-width:130px;max-width:230px}
+.flt-q input{width:250px;max-width:100%}
+.flt-f select.on,.flt-f input:not(:placeholder-shown){border-color:var(--accent);background:var(--accent-soft)}
+.flt-ck{display:flex;align-items:center;gap:6px;height:32px;font-size:13px;white-space:nowrap;cursor:pointer}
+.flt-fim{display:flex;align-items:center;gap:8px;margin-left:auto;height:32px}
+.flt-pill{border:0;cursor:pointer;font-family:inherit}
+[data-fr][hidden],[data-flt-grupo][hidden],[data-flt-vazio][hidden]{display:none!important}
+.flt-pill:hover{filter:brightness(.95)}
+.flt-pill.on{box-shadow:0 0 0 2px var(--late)}
+@media (max-width:700px){.flt-f{flex:1 1 45%}.flt-q{flex-basis:100%}.flt-q input,.flt-f select{width:100%;max-width:none}.flt-fim{margin-left:0;flex-basis:100%}}
+
 </style>
 </head>
 <body>
@@ -1170,25 +1186,37 @@ function vSupervisao(){const u=me();const its=pendencias(u);const ar=supAreas(u)
   const late=its.filter(i=>i.late).length,comPend=new Set(its.map(i=>i.pid)).size;
   const A=(it,act,cls,t)=>`<button class="btn sm ${cls}" data-act="${act}" data-pts="${it.p.id}" data-para="${it.pid}" data-tipo="${it.tipo}" data-area="${it.k}">${t}</button>`;
   const linhas=its.map(it=>{const pr=prof(it.pid);const cs=cobrancasItem(it);const ult=cs[cs.length-1];
-    return `<tr><td><div class="row" style="gap:8px;flex-wrap:nowrap">${avatarHTML(pr,'lt sm')}<span><b>${esc(pr.nome)}</b><span class="sub">${AREA[it.k].nome}</span></span></div></td>
+    return `<tr data-fr data-pid="${it.pid}" data-area="${it.k}" data-tipo="${it.tipo}" data-late="${it.late?'1':''}" data-cob="${cs.length}" data-q="${esc(fltNorm(it.p.nome+' '+it.p.prontuario+' '+pr.nome))}"><td><div class="row" style="gap:8px;flex-wrap:nowrap">${avatarHTML(pr,'lt sm')}<span><b>${esc(pr.nome)}</b><span class="sub">${AREA[it.k].nome}</span></span></div></td>
     <td><a href="#pts-${it.p.id}"><b>${esc(it.p.nome)}</b></a><span class="sub">Prontuário ${esc(it.p.prontuario)}</span></td>
     <td>${esc(it.txt)}</td>
     <td class="num" style="${it.late?'color:var(--late);font-weight:600':''}">${it.p.prazo?fmtD(it.p.prazo):'—'}${it.late?'<span class="sub" style="color:var(--late)">prazo vencido</span>':''}</td>
     <td class="num">${cs.length?cs.length+(cs.length>1?' vezes':' vez')+'<span class="sub">última '+haDias(ult.em)+'</span>':'—'}</td>
     <td class="act">${A(it,'cobrar','primary','Cobrar')}${A(it,'cobrar-copiar','ghost','Copiar mensagem')}</td></tr>`}).join('');
   const porProf=profsArea.map(x=>{const n=its.filter(i=>i.pid===x.id).length;const nPts=S.pts.filter(p=>!p.assinadoEm&&!p.encerradoEm&&AREAS.some(a=>p.equipe[a.k]===x.id&&!altaDe(p,a.k))).length;
-    return `<div class="eq-row">${avatarHTML(x,'lt')}<span style="min-width:0;flex:1"><b>${esc(x.nome)}</b><span class="small muted">${esc(AREA[x.area].nome)} · ${nPts} PTS em andamento</span></span>${n?`<span class="pill late">${n} pendência${n>1?'s':''}</span>`:'<span class="pill done">Em dia</span>'}</div>`}).join('');
+    return `<div class="eq-row" data-fr data-kind="prof" data-area="${x.area}">${avatarHTML(x,'lt')}<span style="min-width:0;flex:1"><b>${esc(x.nome)}</b><span class="small muted">${esc(AREA[x.area].nome)} · ${nPts} PTS em andamento</span></span>${n?`<button type="button" class="pill late flt-pill" data-act="flt-set" data-tela="sup" data-k="prof" data-v="${x.id}" title="Ver só as pendências de ${esc(x.nome)}">${n} pendência${n>1?'s':''}</button>`:'<span class="pill done">Em dia</span>'}</div>`}).join('');
+  const T='sup',SC=(k,v,n,l,cls)=>`<button type="button" class="stat ${cls}" data-act="flt-set" data-tela="${T}" data-k="${k}" data-v="${v}" title="${v?'Mostrar só estas pendências':'Mostrar todas as pendências'}"><span class="v">${n}</span><span class="l">${l}</span></button>`;
+  const nObj=its.filter(i=>i.tipo==='obj').length,nAss=its.filter(i=>i.tipo!=='obj').length;
   return `<div class="pagehead"><div><h1>${ehSup(u)?'Pendências da equipe':'Supervisão'}</h1><p>${esc(u.nome)} · ${ehCoord(u)?'Coordenação, todas as áreas':'Supervisão de '+esc(AREA[u.area].nome)}. Você acompanha os PTS e cobra as pendências, sem editar o conteúdo.</p></div></div>
   <div class="stats">
-   <div class="stat ${its.length?'alert':''}"><span class="v">${its.length}</span><span class="l">Pendências na equipe</span></div>
-   <div class="stat ${late?'alert':''}"><span class="v">${late}</span><span class="l">Com prazo vencido</span></div>
-   <div class="stat"><span class="v">${comPend}</span><span class="l">Profissionais com pendência</span></div>
-   <div class="stat"><span class="v">${sem7}</span><span class="l">Cobranças enviadas nos últimos 7 dias</span></div>
+   ${SC('','',its.length,'Pendências na equipe',its.length?'alert':'')}
+   ${SC('pz','late',late,'Com prazo vencido',late?'alert':'')}
+   ${SC('tipo','obj',nObj,'Objetivos a preencher','')}
+   <div class="stat"><span class="v">${sem7}</span><span class="l">Cobranças enviadas nos últimos 7 dias</span><span class="small muted">${comPend} profissiona${comPend===1?'l':'is'} com pendência</span></div>
   </div>
+  <div data-flt-lista="${T}">
   <section class="panel"><div class="panel-h"><h2>Pendências<span class="cnt">(${its.length})</span></h2><span class="small muted">A cobrança aparece no Início do profissional até a pendência ser resolvida</span></div>
-   ${its.length?`<div class="tbl-wrap"><table><thead><tr><th>Profissional</th><th>Paciente</th><th>Pendência</th><th style="width:110px">Prazo</th><th style="width:100px">Cobranças</th><th></th></tr></thead><tbody>${linhas}</tbody></table></div>`:'<div class="empty">Nenhuma pendência. A equipe está em dia.</div>'}
+   ${its.length?`<div class="flt-bar">
+     ${fltBusca(T,'Paciente, prontuário ou profissional')}
+     ${fltSel(T,'prof','Profissional',fltProfs(its.map(i=>i.pid),'Todos'))}
+     ${ehCoord(u)?fltSel(T,'area','Área',fltAreas('Todas')):''}
+     ${fltSel(T,'tipo','Pendência',[['','Todas'],['obj','Preencher objetivos'],['ass','Assinar pelo gov.br'],['pac','Colher assinatura da família']])}
+     ${fltSel(T,'pz','Prazo',[['','Qualquer'],['late','Vencido'],['ok','Dentro do prazo ou sem prazo']])}
+     ${fltSel(T,'cob','Cobrança',[['','Qualquer'],['nunca','Ainda não cobrado'],['ja','Já cobrado']])}
+     ${fltRodape(T)}
+    </div><div class="tbl-wrap"><table><thead><tr><th>Profissional</th><th>Paciente</th><th>Pendência</th><th style="width:110px">Prazo</th><th style="width:100px">Cobranças</th><th></th></tr></thead><tbody>${linhas}</tbody></table><div class="empty" data-flt-vazio hidden>Nenhuma pendência com esses filtros.</div></div>`:'<div class="empty">Nenhuma pendência. A equipe está em dia.</div>'}
   </section>
-  <section class="panel"><div class="panel-h"><h2>Profissionais${ehCoord(u)?'':' de '+esc(AREA[u.area].nome)}<span class="cnt">(${profsArea.length})</span></h2></div><div class="panel-b eq-mini">${porProf||'<span class="small muted">Nenhum profissional cadastrado.</span>'}</div></section>`}
+  <section class="panel"><div class="panel-h"><h2>Profissionais${ehCoord(u)?'':' de '+esc(AREA[u.area].nome)}<span class="cnt">(${profsArea.length})</span></h2><span class="small muted">Clique nas pendências de alguém para ver só as dele</span></div><div class="panel-b eq-mini">${porProf||'<span class="small muted">Nenhum profissional cadastrado.</span>'}</div></section>
+  </div>`}
 function vTI(){const u=me();const ina=(S.inativos||[]).length,dois=S.profs.filter(x=>x.doisFatores).length;
   return `<div class="pagehead"><div><h1>Início</h1><p>${esc(u.nome)} · TI (suporte técnico)</p></div></div>
   <div class="callout info"><div><b>Perfil técnico, sem acesso a pacientes.</b> Pela LGPD, cada pessoa vê só o necessário para o seu trabalho. A TI cuida das contas e do funcionamento do site, mas não abre nenhum PTS. Você pode cadastrar profissionais, corrigir dados de acesso, redefinir senhas e desligar a verificação em duas etapas de quem perdeu o celular. Contas da coordenação só são alteradas pela própria coordenação.</div></div>
@@ -1257,16 +1285,37 @@ function vPainel(){
   </tbody></table></div></section>`:''}`;
 }
 function vLista(){
-  const sorted=[...visiveis()].sort((a,b)=>{const o={late:0,ready:1,gov:1.5,fill:2,signed:3,closed:4};return o[status(a).k]-o[status(b).k]||(b.criadoEm>a.criadoEm?1:-1)});
-  return `<div class="pagehead"><div><h1>Projetos terapêuticos</h1><p>${visiveis().length} PTS${ehSup(me())?' com profissionais de '+esc(AREA[me().area].nome):ehCoord(me())?' cadastrados':' em que você atende'}</p></div></div>
-  <section class="panel">
-   <div class="toolbar"><input type="search" id="flt-q" placeholder="Buscar por nome ou prontuário" aria-label="Buscar"><select id="flt-st" aria-label="Situação"><option value="">Todas as situações</option><option value="fill">Em preenchimento</option><option value="gov">Assinaturas gov.br</option><option value="ready">Pronto</option><option value="signed">Assinado</option><option value="late">Atrasado / renovar</option><option value="closed">Encerrado (alta)</option></select><span class="small muted" id="flt-n" style="margin-left:auto"></span></div>
+  const u=me(),vis=visiveis(),T='lista',hoje=todayStr();
+  const ORD={fill:2,atraso:0,renovar:0.5,ready:1,gov:1.5,signed:3,closed:4};
+  const linha=p=>{const st=status(p),nl=naoLidas(p);
+    const st2=st.k==='late'?(p.assinadoEm?'renovar':'atraso'):st.k;
+    const eqa=AREAS.filter(a=>p.equipe[a.k]).map(a=>a.k);
+    const ar=eqa.filter(k=>!altaDe(p,k));
+    const pend=p.assinadoEm||p.encerradoEm?[]:ar.filter(k=>!p.areas[k]?.concluidoEm);
+    const eq=[p.respId,...eqa.map(k=>p.equipe[k])].filter(Boolean);
+    const pz=st.venc&&!p.encerradoEm?st.venc:(!p.assinadoEm&&!p.encerradoEm?p.prazo:'')||'';
+    return `<tr data-fr data-go="pts-${p.id}" data-q="${esc(fltNorm(p.nome+' '+p.prontuario+' '+(p.hipotese||'')))}" data-st="${st.k}" data-st2="${st2}" data-resp="${p.respId||''}" data-eq="${[...new Set(eq)].join(' ')}" data-eqa="${eqa.join(' ')}" data-ar="${ar.join(' ')}" data-pend="${pend.join(' ')}" data-prazo="${p.prazo||''}" data-venc="${st.venc||''}" data-cri="${(p.criadoEm||'').slice(0,10)}" data-nl="${nl}" data-o-sit="${ORD[st2]}" data-o-nome="${esc(fltNorm(p.nome.replace(/^\(Exemplo\)\s*/,'')))}" data-o-pz="${pz}" data-o-cri="${p.criadoEm||''}"><td><b>${esc(p.nome)}</b> ${nl?`<span class="badge-new">${nl}</span>`:''}<span class="sub">${esc(p.hipotese||'')}</span></td><td class="num">${esc(p.prontuario)}</td><td>${esc(prof(p.respId)?.nome||'—')}</td><td>${dots(p)}</td><td>${pill(p)}</td><td class="num">${st.venc?'Renovar em '+fmtD(st.venc):(p.prazo?fmtD(p.prazo):'—')}</td></tr>`};
+  const resps=vis.map(p=>p.respId),eqs=vis.flatMap(p=>AREAS.map(a=>p.equipe[a.k]));
+  return `<div class="pagehead"><div><h1>Projetos terapêuticos</h1><p>${vis.length} PTS${ehSup(u)?' com profissionais de '+esc(AREA[u.area].nome):ehCoord(u)?' cadastrados':' em que você atende'}</p></div></div>
+  <section class="panel" data-flt-lista="${T}">
+   <div class="flt-bar">
+    ${fltBusca(T,'Nome, prontuário ou diagnóstico','flt-q')}
+    ${fltSel(T,'st','Situação',[['','Todas'],['andamento','Em andamento (não assinados)'],['fill','Em preenchimento'],['atraso','Preenchimento atrasado'],['gov','Assinaturas gov.br'],['ready',GOV()?'Pronto para o paciente':'Pronto para assinatura'],['signed','Assinado e vigente'],['renovar','Renovar PTS'],['closed','Encerrado (alta)']],'flt-st')}
+    ${fltSel(T,'resp','Responsável',fltProfs(resps,'Todos'))}
+    ${fltSel(T,'prof','Profissional na equipe',fltProfs(eqs,'Todos'))}
+    ${fltSel(T,'area','Área',fltAreas('Todas'))}
+    ${fltSel(T,'and','Andamento da área',[['','Qualquer'],['pend','Com objetivos pendentes'],['conc','Objetivos concluídos']])}
+    ${fltSel(T,'pz','Prazo',[['','Qualquer'],['venc','Prazo de preenchimento vencido'],['p7','Prazo nos próximos 7 dias'],['p30','Prazo nos próximos 30 dias'],['ren60','Renovação nos próximos 60 dias'],['ren','Renovação vencida']])}
+    ${fltSel(T,'cri','Aberto em',[['','Qualquer data'],['1','Último mês'],['3','Últimos 3 meses'],['6','Últimos 6 meses'],['12','Últimos 12 meses']])}
+    ${fltSel(T,'ord','Ordenar por',[['','Situação (mais urgentes)'],['prazo','Prazo mais próximo'],['nome','Nome do paciente'],['novos','Abertos mais recentemente'],['antigos','Abertos há mais tempo']])}
+    ${fltCheck(T,'nl','Só com mensagens novas')}
+    ${fltRodape(T)}
+   </div>
    <div class="tbl-wrap"><table><thead><tr><th>Paciente</th><th>Prontuário</th><th>Responsável</th><th>Áreas</th><th>Situação</th><th>Prazo / renovação</th></tr></thead><tbody id="flt-body">
-   ${sorted.map(p=>{const st=status(p);const nl=naoLidas(p);return `<tr data-go="pts-${p.id}" data-q="${esc((p.nome+' '+p.prontuario).toLowerCase())}" data-st="${st.k}"><td><b>${esc(p.nome)}</b> ${nl?`<span class="badge-new">${nl}</span>`:''}<span class="sub">${esc(p.hipotese||'')}</span></td><td class="num">${esc(p.prontuario)}</td><td>${esc(prof(p.respId)?.nome||'—')}</td><td>${dots(p)}</td><td>${pill(p)}</td><td class="num">${st.venc?'Renovar em '+fmtD(st.venc):(p.prazo?fmtD(p.prazo):'—')}</td></tr>`}).join('')||'<tr><td colspan="6" class="muted">Nenhum PTS cadastrado.</td></tr>'}
-   </tbody></table></div>
+   ${vis.map(linha).join('')||'<tr><td colspan="6" class="muted">Nenhum PTS cadastrado.</td></tr>'}
+   </tbody></table><div class="empty" data-flt-vazio hidden>Nenhum PTS com esses filtros.</div></div>
   </section>`;
 }
-function aplicarFiltro(){const q=($('#flt-q')?.value||'').trim().toLowerCase(),st=$('#flt-st')?.value||'';let n=0;document.querySelectorAll('#flt-body tr[data-q]').forEach(tr=>{const ok=(!q||tr.dataset.q.includes(q))&&(!st||tr.dataset.st===st);tr.hidden=!ok;if(ok)n++});const el=$('#flt-n');if(el)el.textContent=n+' resultado'+(n===1?'':'s')}
 let encaminhando=null;
 let tarFiltro='';
 let ptsTab={id:null,tab:'objetivos'};
@@ -1320,11 +1369,20 @@ function vPedir(){
 }
 function vPedidos(){
   const ord=[...S.pedidos].sort((a,b)=>(a.status==='aguardando'?0:1)-(b.status==='aguardando'?0:1)||(a.criadoEm<b.criadoEm?-1:1));
-  const ag=S.pedidos.filter(x=>x.status==='aguardando');
+  const ag=S.pedidos.filter(x=>x.status==='aguardando'),T='pedidos';
   return `<div class="spread"><div><div class="eyebrow">Pedidos de abertura</div><h1>Pacientes aguardando PTS</h1><p class="muted" style="margin:4px 0 0">${ag.length} aguardando${ag.filter(pedAtrasado).length?', '+ag.filter(pedAtrasado).length+' há 7 dias ou mais':''}. Visível para toda a equipe e a coordenação.</p></div><button class="btn" data-go="pedir">Pedir abertura de PTS</button></div>
+  <section class="panel" data-flt-lista="${T}">
+  ${S.pedidos.length?`<div class="flt-bar">
+   ${fltBusca(T,'Nome ou prontuário')}
+   ${fltSel(T,'st','Situação',[['','Todas'],['aguardando','Aguardando'],['atrasado','Aguardando há 7 dias ou mais'],['atendido','PTS aberto'],['recusado','Recusado']])}
+   ${fltSel(T,'para','Quem deve abrir',fltProfs(S.pedidos.map(x=>x.destinoId),'Todos'))}
+   ${fltSel(T,'de','Pedido por',fltProfs(S.pedidos.map(x=>x.solicitanteId),'Todos'))}
+   ${fltSel(T,'cri','Pedido em',[['','Qualquer data'],['1','Último mês'],['3','Últimos 3 meses'],['6','Últimos 6 meses'],['12','Últimos 12 meses']])}
+   ${fltRodape(T)}
+  </div>`:''}
   <div class="tbl-wrap"><table><thead><tr><th>Paciente</th><th>Pedido por</th><th>Quem deve abrir</th><th>Pedido em</th><th>Cobranças</th><th>Situação</th></tr></thead><tbody>
-  ${ord.map(x=>{const de=prof(x.solicitanteId),para=prof(x.destinoId);return `<tr ${x.ptsId?`data-go="pts-${x.ptsId}"`:''} style="${x.ptsId?'':'cursor:default'}"><td><b>${esc(x.nome)}</b><div class="small muted">${x.prontuario?'Prontuário '+esc(x.prontuario):''}</div></td><td><span class="chip a-${de?.area}">${esc(de?.nome||'—')}</span></td><td>${esc(para?.nome||'—')}</td><td class="num">${fmtD(x.criadoEm)}</td><td class="num">${(x.cobrancas||[]).length||'—'}</td><td>${reqStatus(x)}</td></tr>`}).join('')||'<tr><td colspan="6" class="muted">Nenhum pedido.</td></tr>'}
-  </tbody></table></div>`;
+  ${ord.map(x=>{const de=prof(x.solicitanteId),para=prof(x.destinoId);return `<tr data-fr data-q="${esc(fltNorm(x.nome+' '+(x.prontuario||'')))}" data-st="${x.status}" data-late="${pedAtrasado(x)?'1':''}" data-para="${x.destinoId||''}" data-de="${x.solicitanteId||''}" data-cri="${(x.criadoEm||'').slice(0,10)}" ${x.ptsId?`data-go="pts-${x.ptsId}"`:''} style="${x.ptsId?'':'cursor:default'}"><td><b>${esc(x.nome)}</b><div class="small muted">${x.prontuario?'Prontuário '+esc(x.prontuario):''}</div></td><td><span class="chip a-${de?.area}">${esc(de?.nome||'—')}</span></td><td>${esc(para?.nome||'—')}</td><td class="num">${fmtD(x.criadoEm)}</td><td class="num">${(x.cobrancas||[]).length||'—'}</td><td>${reqStatus(x)}</td></tr>`}).join('')||'<tr><td colspan="6" class="muted">Nenhum pedido.</td></tr>'}
+  </tbody></table><div class="empty" data-flt-vazio hidden>Nenhum pedido com esses filtros.</div></div></section>`;
 }
 function vForm(p,ped){
   const novo=!p;
@@ -1610,7 +1668,13 @@ function vEquipe(){
     <div class="c6 row"><button class="btn primary" type="submit">Cadastrar</button><span id="np-err" class="small" style="color:var(--late);font-weight:700" hidden></span></div>
    </form>
   </section>
-  <div class="grid-cards">${AREAS.map(a=>{const ps=S.profs.filter(p=>p.area===a.k);return `<section class="card stack a-${a.k}" style="border-top:4px solid var(--c)"><h3 style="color:var(--c)">${a.nome}</h3>${ps.length?ps.map(p=>`<div class="spread" style="border-top:1px solid var(--line);padding-top:8px"><div class="row" style="min-width:0;gap:10px;flex-wrap:nowrap">${avatarHTML(p,'lt')}<div style="min-width:0"><b>${esc(p.nome)}</b><div class="small muted">${esc(p.registro)||'Sem registro'}${p.papel&&p.papel!=='prof'?' · '+PAPEIS[p.papel].toLowerCase():''}</div></div></div><button class="btn ghost small" data-act="rm-prof" data-id="${p.id}" aria-label="Remover ${esc(p.nome)}">Remover</button></div>`).join(''):'<p class="small muted" style="margin:0">Nenhum profissional cadastrado.</p>'}</section>`}).join('')}${(()=>{const ps=S.profs.filter(p=>p.area==='ti');return `<section class="card stack" style="border-top:4px solid var(--muted)"><h3 style="color:var(--muted)">Tecnologia da Informação</h3>${ps.length?ps.map(p=>`<div class="spread" style="border-top:1px solid var(--line);padding-top:8px"><div class="row" style="min-width:0;gap:10px;flex-wrap:nowrap">${avatarHTML(p,'lt')}<div style="min-width:0"><b>${esc(p.nome)}</b><div class="small muted">Suporte técnico, sem acesso a pacientes</div></div></div><button class="btn ghost small" data-act="rm-prof" data-id="${p.id}" aria-label="Remover ${esc(p.nome)}">Remover</button></div>`).join(''):'<p class="small muted" style="margin:0">Nenhuma conta de TI.</p>'}</section>`})()}</div>
+  <section class="panel flt-solo"><div class="flt-bar">
+   ${fltBusca('equipe','Nome ou registro')}
+   ${fltSel('equipe','area','Área',[...fltAreas('Todas'),['ti','Tecnologia da Informação']])}
+   ${fltSel('equipe','papel','Perfil',[['','Todos'],...Object.entries(PAPEIS)])}
+   ${fltRodape('equipe')}
+  </div></section>
+  <div class="grid-cards" data-flt-lista="equipe">${AREAS.map(a=>{const ps=S.profs.filter(p=>p.area===a.k);return `<section class="card stack a-${a.k}" data-flt-grupo style="border-top:4px solid var(--c)"><h3 style="color:var(--c)">${a.nome}</h3>${ps.length?ps.map(p=>`<div class="spread" ${fltPessoa(p)} style="border-top:1px solid var(--line);padding-top:8px"><div class="row" style="min-width:0;gap:10px;flex-wrap:nowrap">${avatarHTML(p,'lt')}<div style="min-width:0"><b>${esc(p.nome)}</b><div class="small muted">${esc(p.registro)||'Sem registro'}${p.papel&&p.papel!=='prof'?' · '+PAPEIS[p.papel].toLowerCase():''}</div></div></div><button class="btn ghost small" data-act="rm-prof" data-id="${p.id}" aria-label="Remover ${esc(p.nome)}">Remover</button></div>`).join(''):'<p class="small muted" style="margin:0">Nenhum profissional cadastrado.</p>'}</section>`}).join('')}${(()=>{const ps=S.profs.filter(p=>p.area==='ti');return `<section class="card stack" data-flt-grupo style="border-top:4px solid var(--muted)"><h3 style="color:var(--muted)">Tecnologia da Informação</h3>${ps.length?ps.map(p=>`<div class="spread" ${fltPessoa(p)} style="border-top:1px solid var(--line);padding-top:8px"><div class="row" style="min-width:0;gap:10px;flex-wrap:nowrap">${avatarHTML(p,'lt')}<div style="min-width:0"><b>${esc(p.nome)}</b><div class="small muted">Suporte técnico, sem acesso a pacientes</div></div></div><button class="btn ghost small" data-act="rm-prof" data-id="${p.id}" aria-label="Remover ${esc(p.nome)}">Remover</button></div>`).join(''):'<p class="small muted" style="margin:0">Nenhuma conta de TI.</p>'}</section>`})()}<div class="empty" data-flt-vazio hidden>Ninguém com esses filtros.</div></div>
   ${ehTI(me())||ehSup(me())?'':vRede()}
   <section class="card stack"><div><h2>Assinatura dos profissionais</h2><p class="small muted" style="margin:4px 0 0">Vale para todos os PTS.</p></div>
    <div class="stack" style="gap:8px">
@@ -1668,8 +1732,11 @@ function render(){
   else if(r==='supervisao')html=supAreas(uM).length?vSupervisao():vPainel();
   else html=ehTI(uM)?vTI():ehSup(uM)?vSupervisao():vPainel();
   html=html.replace(/<div><a href="[^"]*" class="small">← [^<]*<\/a>(<div class="eyebrow" style="margin-top:8px">)?/g,(m0,g)=>g?'<div><div class="eyebrow">':'<div>');
+  // se a pessoa estava digitando num filtro, o foco volta para ele depois de redesenhar
+  const fa=document.activeElement,fk=fa&&fa.dataset&&fa.dataset.flt?{t:fa.dataset.flt,k:fa.dataset.k,i:fa.selectionStart}:null;
   $('#app').innerHTML=html;
-  if(r==='lista')aplicarFiltro();
+  aplicarTodosFiltros();
+  if(fk){const el=document.querySelector(`[data-flt="${fk.t}"][data-k="${fk.k}"]`);if(el){el.focus();if(fk.i!=null&&el.setSelectionRange)try{el.setSelectionRange(fk.i,fk.i)}catch(e){}}}
   if(r==='equipe')filtrarDir();
   if(typeof srvPosRender==='function')srvPosRender(r);
   if(signing){initPad();setTimeout(()=>document.getElementById('signpanel')?.scrollIntoView({block:'nearest'}),0)}
@@ -1730,7 +1797,6 @@ document.addEventListener('click',async e=>{
   if(act==='reset'){if(b.dataset.ok){const cu=S.currentUser;S=seed();save(true);location.reload()}else{b.dataset.ok='1';b.textContent='Clique de novo: apaga tudo e volta aos exemplos'}}
 });
 document.addEventListener('change',async e=>{
-  if(e.target.id==='flt-st'){aplicarFiltro();return}
   if(e.target.name==='cfg-metodo'){S.metodoAss=e.target.value;signing=null;save(true);render();toast(GOV()?'Assinatura pelo gov.br ativada.':'Assinatura no próprio site ativada.');return}
   if(e.target.id==='gov-file'){const p=ptsById(e.target.dataset.id),f=e.target.files[0];if(!f||!p)return;const err=$('#gov-err'),fail=t=>{err.textContent=t;err.hidden=false;e.target.value=''};
     let txt;try{const buf=await f.arrayBuffer();txt=new TextDecoder('latin1').decode(new Uint8Array(buf))}catch(x){return fail('Não foi possível ler o arquivo.')}
@@ -1750,7 +1816,6 @@ document.addEventListener('input',e=>{
   if(t.dataset.area){const p=ptsById(route().slice(4));if(!p)return;const ar=p.areas[t.dataset.area];ar[t.dataset.campo]=t.value;ar.atualizadoEm=nowISO();save();const st=$('#st-'+t.dataset.area);if(st)st.textContent='Rascunho salvo '+fmtDT(ar.atualizadoEm)}
   if(t.dataset.caso){const p=ptsById(route().slice(4));if(!p)return;p[t.dataset.caso]=t.value;p.casoEm=nowISO();save();const st=$('#cs-st');if(st)st.textContent='Salvo '+fmtDT(p.casoEm)}
   if(t.dataset.cfg){S[t.dataset.cfg]=t.value;save()}
-  if(t.id==='flt-q')aplicarFiltro();
 });
 document.addEventListener('keydown',e=>{if(e.target.id==='msg-txt'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#form-msg').requestSubmit()}});
 document.addEventListener('submit',e=>{
@@ -2274,7 +2339,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&notifAberto){notifA
 
 /* ---------- painel de indicadores (coordenação e supervisão) ----------
    Tudo é calculado na hora a partir dos PTS que a pessoa pode ver. A supervisão vê só a sua área. */
-let indFiltro={meses:6,area:''};
+let indFiltro={meses:6,area:'',prof:''};
 const DIA=86400000;
 const diasEntre=(a,b)=>(new Date(b)-new Date(a))/DIA;
 const media=xs=>xs.length?xs.reduce((s,x)=>s+x,0)/xs.length:null;
@@ -2284,7 +2349,7 @@ function dataPTS(x){return x?(x.length<=10?x+'T12:00:00':x):null}
 function indicadores(){
   const u=me(),areaFixa=ehSup(u)?u.area:'',area=areaFixa||indFiltro.area;
   const ini=indFiltro.meses?new Date(Date.now()-indFiltro.meses*30.44*DIA).toISOString():'0000';
-  const todos=S.pts.filter(p=>podeVer(p,u)&&(!area||p.equipe[area]));
+  const todos=S.pts.filter(p=>podeVer(p,u)&&(!area||p.equipe[area])&&(!indFiltro.prof||naEquipe(p,indFiltro.prof)));
   const periodo=todos.filter(p=>(p.criadoEm||'')>=ini);
   const st=p=>status(p).k;
   const ativos=todos.filter(p=>!p.encerradoEm&&!p.assinadoEm);
@@ -2332,10 +2397,12 @@ function vIndicadores(){
   const pct=I.fechados.length?Math.round(100*I.noPrazo.length/I.fechados.length):null;
   const per=indFiltro.meses?`nos últimos ${indFiltro.meses} meses`:'desde o início';
   const linhaPTS=p=>{const s=status(p);return `<tr data-go="pts-${p.id}"><td><a href="#pts-${p.id}"><b>${esc(p.nome)}</b></a><span class="sub">Prontuário ${esc(p.prontuario)}</span></td><td>${esc(prof(p.respId)?.nome||'—')}</td><td>${pill(p)}</td><td class="num">${s.venc?fmtD(s.venc):p.prazo?fmtD(p.prazo):'—'}</td></tr>`};
-  return `<div class="pagehead"><div><h1>Indicadores</h1><p>${ehSup(u)?'Supervisão de '+esc(AREA[u.area].nome):'Todas as áreas'} · calculados na hora a partir dos PTS do site</p></div>
+  return `<div class="pagehead"><div><h1>Indicadores</h1><p>${ehSup(u)?'Supervisão de '+esc(AREA[u.area].nome):'Todas as áreas'}${indFiltro.prof&&prof(indFiltro.prof)?' · PTS com '+esc(prof(indFiltro.prof).nome):''} · calculados na hora a partir dos PTS do site</p></div>
    <div class="row ind-filtros">
     <label class="f" for="ind-per">Período<select id="ind-per">${[[3,'Últimos 3 meses'],[6,'Últimos 6 meses'],[12,'Últimos 12 meses'],[0,'Desde o início']].map(([v,t])=>`<option value="${v}" ${indFiltro.meses===v?'selected':''}>${t}</option>`).join('')}</select></label>
     ${I.areaFixa?'':`<label class="f" for="ind-area">Área<select id="ind-area"><option value="">Todas</option>${AREAS.map(a=>`<option value="${a.k}" ${indFiltro.area===a.k?'selected':''}>${a.nome}</option>`).join('')}</select></label>`}
+    ${(()=>{const vis=S.pts.filter(p=>podeVer(p,u)&&(!I.area||p.equipe[I.area]));const ids=vis.flatMap(p=>I.area?[p.equipe[I.area]]:AREAS.map(a=>p.equipe[a.k]));
+      return `<label class="f" for="ind-prof">Profissional<select id="ind-prof">${fltProfs(ids,'Todos').map(o=>Array.isArray(o)?`<option value="">${o[1]}</option>`:`<optgroup label="${esc(o.g)}">${o.ops.map(([v,t])=>`<option value="${v}" ${indFiltro.prof===v?'selected':''}>${esc(t)}</option>`).join('')}</optgroup>`).join('')}</select></label>`})()}
     <button class="btn" data-act="ind-csv">Baixar dados (CSV)</button>
    </div></div>
   <div class="stats">
@@ -2364,7 +2431,8 @@ function csvIndicadores(){
   return '﻿'+[cab,...linhas].map(l=>l.map(q).join(';')).join('\n')}
 document.addEventListener('change',e=>{
   if(e.target.id==='ind-per'){indFiltro.meses=+e.target.value;render()}
-  else if(e.target.id==='ind-area'){indFiltro.area=e.target.value;render()}});
+  else if(e.target.id==='ind-area'){indFiltro.area=e.target.value;indFiltro.prof='';render()}
+  else if(e.target.id==='ind-prof'){indFiltro.prof=e.target.value;render()}});
 document.addEventListener('click',e=>{
   if(!e.target.closest('[data-act=ind-csv]'))return;
   salvarArquivo('indicadores-pts-'+todayStr()+'.csv',new Blob([csvIndicadores()],{type:'text/csv;charset=utf-8'}))});
@@ -2418,6 +2486,110 @@ document.addEventListener('submit',e=>{
   const nome=prof(novo)?.nome||'';
   trocarProfissional(p,k,novo,$('#tr-data').value||todayStr(),$('#tr-obs').value.trim(),!!$('#tr-resp')?.checked);
   trocaForm=null;save(true);render();toast(nome+' agora está na equipe, em '+AREA[k].nome+'.')});
+
+/* ---------- filtros das listas ----------
+   Cada lista tem um nome ("tela"): a barra de filtros usa data-flt="tela" e data-k="campo";
+   o contêiner da lista usa data-flt-lista="tela" e cada linha filtrável usa data-fr.
+   A regra de cada tela (FLT_REGRAS) recebe a linha e os valores escolhidos e diz se ela aparece.
+   Os valores ficam em FLT (e na sessão do navegador), então continuam valendo quando a tela é redesenhada. */
+let FLT={};
+try{FLT=JSON.parse(sessionStorage.getItem('pts-filtros')||'{}')||{}}catch(e){FLT={}}
+function fltGuardar(){try{sessionStorage.setItem('pts-filtros',JSON.stringify(FLT))}catch(e){}}
+const fltV=(t,k)=>(FLT[t]||{})[k]||'';
+function fltDef(t,k,v){(FLT[t]=FLT[t]||{})[k]=v;fltGuardar()}
+const fltNorm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const em=(lista,v)=>(' '+(lista||'')+' ').includes(' '+v+' ');
+const diasAte=d=>d?Math.round((new Date(d+'T12:00:00')-new Date(todayStr()+'T12:00:00'))/86400000):null;
+const desdeMeses=m=>{const d=new Date();d.setMonth(d.getMonth()-m);return d.toISOString().slice(0,10)};
+
+/* peças da barra */
+function fltBusca(t,ph,id){return `<label class="flt-f flt-q"><span>Buscar</span><input type="search" ${id?`id="${id}"`:''} data-flt="${t}" data-k="q" value="${esc(fltV(t,'q'))}" placeholder="${esc(ph)}"></label>`}
+function fltSel(t,k,rot,ops,id){const v=fltV(t,k);
+  const op=o=>Array.isArray(o)?`<option value="${esc(o[0])}" ${String(o[0])===v?'selected':''}>${esc(o[1])}</option>`:`<optgroup label="${esc(o.g)}">${o.ops.map(op).join('')}</optgroup>`;
+  return `<label class="flt-f"><span>${rot}</span><select ${id?`id="${id}"`:''} data-flt="${t}" data-k="${k}"${v&&k!=='ord'?' class="on"':''}>${ops.map(op).join('')}</select></label>`}
+function fltCheck(t,k,rot){return `<label class="flt-ck"><input type="checkbox" data-flt="${t}" data-k="${k}" ${fltV(t,k)?'checked':''}> ${rot}</label>`}
+function fltRodape(t){return `<span class="flt-fim"><span class="small muted" data-flt-n="${t}"></span><button type="button" class="btn sm ghost" data-act="flt-limpar" data-tela="${t}" hidden>Limpar filtros</button></span>`}
+/* profissionais agrupados por área, para os seletores */
+function fltProfs(ids,todos){const u=[...new Set(ids)].map(prof).filter(Boolean);
+  return [['',todos],...AREAS.map(a=>({g:a.nome,ops:u.filter(p=>p.area===a.k).sort((x,y)=>x.nome.localeCompare(y.nome)).map(p=>[p.id,p.nome])})).filter(g=>g.ops.length)]}
+const fltAreas=todas=>[['',todas],...AREAS.map(a=>[a.k,a.nome])];
+
+/* regras de cada tela: r = dataset da linha, f = valores escolhidos */
+const FLT_REGRAS={
+  lista(r,f){
+    if(f.q&&!r.q.includes(fltNorm(f.q).trim()))return false;
+    if(f.st){if(f.st==='andamento'?!['fill','atraso','gov','ready'].includes(r.st2):r.st2!==f.st)return false}
+    if(f.resp&&r.resp!==f.resp)return false;
+    if(f.prof&&!em(r.eq,f.prof))return false;
+    if(f.area&&!em(r.eqa,f.area))return false;
+    if(f.and==='pend'&&!(f.area?em(r.pend,f.area):r.pend))return false;
+    if(f.and==='conc'&&(f.area?(em(r.pend,f.area)||!em(r.ar,f.area)):!!r.pend||!r.ar))return false;
+    if(f.pz){const dp=diasAte(r.prazo),dv=diasAte(r.venc),aberto=['fill','atraso'].includes(r.st2);
+      if(f.pz==='venc'&&!(aberto&&dp!=null&&dp<0))return false;
+      if(f.pz==='p7'&&!(aberto&&dp!=null&&dp>=0&&dp<=7))return false;
+      if(f.pz==='p30'&&!(aberto&&dp!=null&&dp>=0&&dp<=30))return false;
+      if(f.pz==='ren'&&r.st2!=='renovar')return false;
+      if(f.pz==='ren60'&&!(r.st2==='signed'&&dv!=null&&dv<=60))return false}
+    if(f.cri&&!(r.cri>=desdeMeses(+f.cri)))return false;
+    if(f.nl&&!(+r.nl>0))return false;
+    return true},
+  sup(r,f){
+    if(r.kind==='prof')return !f.area||r.area===f.area;
+    if(f.q&&!r.q.includes(fltNorm(f.q).trim()))return false;
+    if(f.prof&&r.pid!==f.prof)return false;
+    if(f.area&&r.area!==f.area)return false;
+    if(f.tipo&&r.tipo!==f.tipo)return false;
+    if(f.pz==='late'&&!r.late)return false;
+    if(f.pz==='ok'&&r.late)return false;
+    if(f.cob==='nunca'&&+r.cob)return false;
+    if(f.cob==='ja'&&!+r.cob)return false;
+    return true},
+  pedidos(r,f){
+    if(f.q&&!r.q.includes(fltNorm(f.q).trim()))return false;
+    if(f.st==='atrasado'?!(r.st==='aguardando'&&r.late):f.st&&r.st!==f.st)return false;
+    if(f.para&&r.para!==f.para)return false;
+    if(f.de&&r.de!==f.de)return false;
+    if(f.cri&&!(r.cri>=desdeMeses(+f.cri)))return false;
+    return true},
+  equipe(r,f){
+    if(f.q&&!r.q.includes(fltNorm(f.q).trim()))return false;
+    if(f.area&&r.area!==f.area)return false;
+    if(f.papel&&r.papel!==f.papel)return false;
+    return true}
+};
+/* ordenação: cada linha traz as chaves (data-o-*) */
+const FLT_ORDEM={
+  lista:{sit:(a,b)=>a.oSit-b.oSit||(b.oCri>a.oCri?1:-1),nome:(a,b)=>a.oNome.localeCompare(b.oNome),prazo:(a,b)=>(a.oPz||'9')<(b.oPz||'9')?-1:(a.oPz||'9')>(b.oPz||'9')?1:0,novos:(a,b)=>b.oCri>a.oCri?1:-1,antigos:(a,b)=>a.oCri>b.oCri?1:-1}
+};
+function aplicarFiltros(t){
+  const box=document.querySelector(`[data-flt-lista="${t}"]`);if(!box)return;
+  const f=FLT[t]||{},regra=FLT_REGRAS[t];
+  const rows=[...box.querySelectorAll('[data-fr]')];
+  let n=0,tot=0;
+  rows.forEach(tr=>{const ok=regra(tr.dataset,f);tr.hidden=!ok;if(tr.dataset.kind!=='prof'){tot++;if(ok)n++}});
+  const ord=FLT_ORDEM[t]&&FLT_ORDEM[t][f.ord||'sit'];
+  if(ord){const tb=rows[0]?.parentElement;if(tb)rows.slice().sort((a,b)=>ord(a.dataset,b.dataset)).forEach(tr=>tb.appendChild(tr))}
+  const ativo=Object.entries(f).some(([k,v])=>v&&k!=='ord');
+  box.querySelectorAll('[data-flt-grupo]').forEach(g=>{g.hidden=ativo&&!g.querySelector('[data-fr]:not([hidden])')});
+  box.querySelectorAll('[data-flt-vazio]').forEach(v=>{v.hidden=!(ativo&&!n)});
+  document.querySelectorAll(`[data-flt-n="${t}"]`).forEach(el=>{el.textContent=ativo?`${n} de ${tot}`:`${tot} ${tot===1?'item':'itens'}`});
+  document.querySelectorAll(`[data-act="flt-limpar"][data-tela="${t}"]`).forEach(b=>{b.hidden=!ativo});
+  document.querySelectorAll(`[data-flt="${t}"]`).forEach(el=>{if(el.tagName==='SELECT')el.classList.toggle('on',!!el.value&&el.dataset.k!=='ord')});
+  document.querySelectorAll(`[data-act="flt-set"][data-tela="${t}"]`).forEach(b=>{const on=!!b.dataset.v&&fltV(t,b.dataset.k)===b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+}
+function aplicarTodosFiltros(){document.querySelectorAll('[data-flt-lista]').forEach(el=>aplicarFiltros(el.dataset.fltLista))}
+function fltMudou(el){const t=el.dataset.flt;fltDef(t,el.dataset.k,el.type==='checkbox'?(el.checked?'1':''):el.value);aplicarFiltros(t)}
+document.addEventListener('input',e=>{const el=e.target;if(el.dataset&&el.dataset.flt&&el.type==='search')fltMudou(el)});
+document.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.flt&&el.type!=='search')fltMudou(el)});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act="flt-limpar"],[data-act="flt-set"]');if(!b)return;e.preventDefault();const t=b.dataset.tela;
+  if(b.dataset.act==='flt-limpar'){const ord=fltV(t,'ord');FLT[t]=ord?{ord}:{};fltGuardar();render();return}
+  // atalho (cartão ou nome): clicar de novo desfaz; valor vazio limpa tudo
+  if(!b.dataset.v){FLT[t]={};fltGuardar();render();return}
+  fltDef(t,b.dataset.k,fltV(t,b.dataset.k)===b.dataset.v?'':b.dataset.v);render();
+  document.querySelector(`[data-flt-lista="${t}"]`)?.scrollIntoView({behavior:'smooth',block:'start'});
+});
+const fltPessoa=p=>`data-fr data-q="${esc(fltNorm(p.nome+' '+(p.registro||'')))}" data-area="${p.area}" data-papel="${p.papel||'prof'}"`;
 
 /* Versão de demonstração: dados só no navegador (localStorage) */
 function load(){try{const raw=localStorage.getItem(KEY);if(raw){S=JSON.parse(raw);return}}catch(e){} S=seed()}

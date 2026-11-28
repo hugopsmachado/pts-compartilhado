@@ -40,8 +40,11 @@ function render(){
   else if(r==='supervisao')html=supAreas(uM).length?vSupervisao():vPainel();
   else html=ehTI(uM)?vTI():ehSup(uM)?vSupervisao():vPainel();
   html=html.replace(/<div><a href="[^"]*" class="small">← [^<]*<\/a>(<div class="eyebrow" style="margin-top:8px">)?/g,(m0,g)=>g?'<div><div class="eyebrow">':'<div>');
+  // se a pessoa estava digitando num filtro, o foco volta para ele depois de redesenhar
+  const fa=document.activeElement,fk=fa&&fa.dataset&&fa.dataset.flt?{t:fa.dataset.flt,k:fa.dataset.k,i:fa.selectionStart}:null;
   $('#app').innerHTML=html;
-  if(r==='lista')aplicarFiltro();
+  aplicarTodosFiltros();
+  if(fk){const el=document.querySelector(`[data-flt="${fk.t}"][data-k="${fk.k}"]`);if(el){el.focus();if(fk.i!=null&&el.setSelectionRange)try{el.setSelectionRange(fk.i,fk.i)}catch(e){}}}
   if(r==='equipe')filtrarDir();
   if(typeof srvPosRender==='function')srvPosRender(r);
   if(signing){initPad();setTimeout(()=>document.getElementById('signpanel')?.scrollIntoView({block:'nearest'}),0)}

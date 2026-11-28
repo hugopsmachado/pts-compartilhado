@@ -1,6 +1,6 @@
 /* ---------- painel de indicadores (coordenação e supervisão) ----------
    Tudo é calculado na hora a partir dos PTS que a pessoa pode ver. A supervisão vê só a sua área. */
-let indFiltro={meses:6,area:''};
+let indFiltro={meses:6,area:'',prof:''};
 const DIA=86400000;
 const diasEntre=(a,b)=>(new Date(b)-new Date(a))/DIA;
 const media=xs=>xs.length?xs.reduce((s,x)=>s+x,0)/xs.length:null;
@@ -10,7 +10,7 @@ function dataPTS(x){return x?(x.length<=10?x+'T12:00:00':x):null}
 function indicadores(){
   const u=me(),areaFixa=ehSup(u)?u.area:'',area=areaFixa||indFiltro.area;
   const ini=indFiltro.meses?new Date(Date.now()-indFiltro.meses*30.44*DIA).toISOString():'0000';
-  const todos=S.pts.filter(p=>podeVer(p,u)&&(!area||p.equipe[area]));
+  const todos=S.pts.filter(p=>podeVer(p,u)&&(!area||p.equipe[area])&&(!indFiltro.prof||naEquipe(p,indFiltro.prof)));
   const periodo=todos.filter(p=>(p.criadoEm||'')>=ini);
   const st=p=>status(p).k;
   const ativos=todos.filter(p=>!p.encerradoEm&&!p.assinadoEm);
@@ -58,10 +58,12 @@ function vIndicadores(){
   const pct=I.fechados.length?Math.round(100*I.noPrazo.length/I.fechados.length):null;
   const per=indFiltro.meses?`nos últimos ${indFiltro.meses} meses`:'desde o início';
   const linhaPTS=p=>{const s=status(p);return `<tr data-go="pts-${p.id}"><td><a href="#pts-${p.id}"><b>${esc(p.nome)}</b></a><span class="sub">Prontuário ${esc(p.prontuario)}</span></td><td>${esc(prof(p.respId)?.nome||'—')}</td><td>${pill(p)}</td><td class="num">${s.venc?fmtD(s.venc):p.prazo?fmtD(p.prazo):'—'}</td></tr>`};
-  return `<div class="pagehead"><div><h1>Indicadores</h1><p>${ehSup(u)?'Supervisão de '+esc(AREA[u.area].nome):'Todas as áreas'} · calculados na hora a partir dos PTS do site</p></div>
+  return `<div class="pagehead"><div><h1>Indicadores</h1><p>${ehSup(u)?'Supervisão de '+esc(AREA[u.area].nome):'Todas as áreas'}${indFiltro.prof&&prof(indFiltro.prof)?' · PTS com '+esc(prof(indFiltro.prof).nome):''} · calculados na hora a partir dos PTS do site</p></div>
    <div class="row ind-filtros">
     <label class="f" for="ind-per">Período<select id="ind-per">${[[3,'Últimos 3 meses'],[6,'Últimos 6 meses'],[12,'Últimos 12 meses'],[0,'Desde o início']].map(([v,t])=>`<option value="${v}" ${indFiltro.meses===v?'selected':''}>${t}</option>`).join('')}</select></label>
     ${I.areaFixa?'':`<label class="f" for="ind-area">Área<select id="ind-area"><option value="">Todas</option>${AREAS.map(a=>`<option value="${a.k}" ${indFiltro.area===a.k?'selected':''}>${a.nome}</option>`).join('')}</select></label>`}
+    ${(()=>{const vis=S.pts.filter(p=>podeVer(p,u)&&(!I.area||p.equipe[I.area]));const ids=vis.flatMap(p=>I.area?[p.equipe[I.area]]:AREAS.map(a=>p.equipe[a.k]));
+      return `<label class="f" for="ind-prof">Profissional<select id="ind-prof">${fltProfs(ids,'Todos').map(o=>Array.isArray(o)?`<option value="">${o[1]}</option>`:`<optgroup label="${esc(o.g)}">${o.ops.map(([v,t])=>`<option value="${v}" ${indFiltro.prof===v?'selected':''}>${esc(t)}</option>`).join('')}</optgroup>`).join('')}</select></label>`})()}
     <button class="btn" data-act="ind-csv">Baixar dados (CSV)</button>
    </div></div>
   <div class="stats">
@@ -90,7 +92,8 @@ function csvIndicadores(){
   return '﻿'+[cab,...linhas].map(l=>l.map(q).join(';')).join('\n')}
 document.addEventListener('change',e=>{
   if(e.target.id==='ind-per'){indFiltro.meses=+e.target.value;render()}
-  else if(e.target.id==='ind-area'){indFiltro.area=e.target.value;render()}});
+  else if(e.target.id==='ind-area'){indFiltro.area=e.target.value;indFiltro.prof='';render()}
+  else if(e.target.id==='ind-prof'){indFiltro.prof=e.target.value;render()}});
 document.addEventListener('click',e=>{
   if(!e.target.closest('[data-act=ind-csv]'))return;
   salvarArquivo('indicadores-pts-'+todayStr()+'.csv',new Blob([csvIndicadores()],{type:'text/csv;charset=utf-8'}))});

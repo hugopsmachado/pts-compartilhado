@@ -52,7 +52,6 @@ document.addEventListener('click',async e=>{
   if(act==='reset'){if(b.dataset.ok){const cu=S.currentUser;S=seed();save(true);location.reload()}else{b.dataset.ok='1';b.textContent='Clique de novo: apaga tudo e volta aos exemplos'}}
 });
 document.addEventListener('change',async e=>{
-  if(e.target.id==='flt-st'){aplicarFiltro();return}
   if(e.target.name==='cfg-metodo'){S.metodoAss=e.target.value;signing=null;save(true);render();toast(GOV()?'Assinatura pelo gov.br ativada.':'Assinatura no próprio site ativada.');return}
   if(e.target.id==='gov-file'){const p=ptsById(e.target.dataset.id),f=e.target.files[0];if(!f||!p)return;const err=$('#gov-err'),fail=t=>{err.textContent=t;err.hidden=false;e.target.value=''};
     let txt;try{const buf=await f.arrayBuffer();txt=new TextDecoder('latin1').decode(new Uint8Array(buf))}catch(x){return fail('Não foi possível ler o arquivo.')}
@@ -72,7 +71,6 @@ document.addEventListener('input',e=>{
   if(t.dataset.area){const p=ptsById(route().slice(4));if(!p)return;const ar=p.areas[t.dataset.area];ar[t.dataset.campo]=t.value;ar.atualizadoEm=nowISO();save();const st=$('#st-'+t.dataset.area);if(st)st.textContent='Rascunho salvo '+fmtDT(ar.atualizadoEm)}
   if(t.dataset.caso){const p=ptsById(route().slice(4));if(!p)return;p[t.dataset.caso]=t.value;p.casoEm=nowISO();save();const st=$('#cs-st');if(st)st.textContent='Salvo '+fmtDT(p.casoEm)}
   if(t.dataset.cfg){S[t.dataset.cfg]=t.value;save()}
-  if(t.id==='flt-q')aplicarFiltro();
 });
 document.addEventListener('keydown',e=>{if(e.target.id==='msg-txt'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#form-msg').requestSubmit()}});
 document.addEventListener('submit',e=>{

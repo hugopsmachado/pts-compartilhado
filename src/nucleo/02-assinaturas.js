@@ -123,25 +123,37 @@ function vSupervisao(){const u=me();const its=pendencias(u);const ar=supAreas(u)
   const late=its.filter(i=>i.late).length,comPend=new Set(its.map(i=>i.pid)).size;
   const A=(it,act,cls,t)=>`<button class="btn sm ${cls}" data-act="${act}" data-pts="${it.p.id}" data-para="${it.pid}" data-tipo="${it.tipo}" data-area="${it.k}">${t}</button>`;
   const linhas=its.map(it=>{const pr=prof(it.pid);const cs=cobrancasItem(it);const ult=cs[cs.length-1];
-    return `<tr><td><div class="row" style="gap:8px;flex-wrap:nowrap">${avatarHTML(pr,'lt sm')}<span><b>${esc(pr.nome)}</b><span class="sub">${AREA[it.k].nome}</span></span></div></td>
+    return `<tr data-fr data-pid="${it.pid}" data-area="${it.k}" data-tipo="${it.tipo}" data-late="${it.late?'1':''}" data-cob="${cs.length}" data-q="${esc(fltNorm(it.p.nome+' '+it.p.prontuario+' '+pr.nome))}"><td><div class="row" style="gap:8px;flex-wrap:nowrap">${avatarHTML(pr,'lt sm')}<span><b>${esc(pr.nome)}</b><span class="sub">${AREA[it.k].nome}</span></span></div></td>
     <td><a href="#pts-${it.p.id}"><b>${esc(it.p.nome)}</b></a><span class="sub">Prontuário ${esc(it.p.prontuario)}</span></td>
     <td>${esc(it.txt)}</td>
     <td class="num" style="${it.late?'color:var(--late);font-weight:600':''}">${it.p.prazo?fmtD(it.p.prazo):'—'}${it.late?'<span class="sub" style="color:var(--late)">prazo vencido</span>':''}</td>
     <td class="num">${cs.length?cs.length+(cs.length>1?' vezes':' vez')+'<span class="sub">última '+haDias(ult.em)+'</span>':'—'}</td>
     <td class="act">${A(it,'cobrar','primary','Cobrar')}${A(it,'cobrar-copiar','ghost','Copiar mensagem')}</td></tr>`}).join('');
   const porProf=profsArea.map(x=>{const n=its.filter(i=>i.pid===x.id).length;const nPts=S.pts.filter(p=>!p.assinadoEm&&!p.encerradoEm&&AREAS.some(a=>p.equipe[a.k]===x.id&&!altaDe(p,a.k))).length;
-    return `<div class="eq-row">${avatarHTML(x,'lt')}<span style="min-width:0;flex:1"><b>${esc(x.nome)}</b><span class="small muted">${esc(AREA[x.area].nome)} · ${nPts} PTS em andamento</span></span>${n?`<span class="pill late">${n} pendência${n>1?'s':''}</span>`:'<span class="pill done">Em dia</span>'}</div>`}).join('');
+    return `<div class="eq-row" data-fr data-kind="prof" data-area="${x.area}">${avatarHTML(x,'lt')}<span style="min-width:0;flex:1"><b>${esc(x.nome)}</b><span class="small muted">${esc(AREA[x.area].nome)} · ${nPts} PTS em andamento</span></span>${n?`<button type="button" class="pill late flt-pill" data-act="flt-set" data-tela="sup" data-k="prof" data-v="${x.id}" title="Ver só as pendências de ${esc(x.nome)}">${n} pendência${n>1?'s':''}</button>`:'<span class="pill done">Em dia</span>'}</div>`}).join('');
+  const T='sup',SC=(k,v,n,l,cls)=>`<button type="button" class="stat ${cls}" data-act="flt-set" data-tela="${T}" data-k="${k}" data-v="${v}" title="${v?'Mostrar só estas pendências':'Mostrar todas as pendências'}"><span class="v">${n}</span><span class="l">${l}</span></button>`;
+  const nObj=its.filter(i=>i.tipo==='obj').length,nAss=its.filter(i=>i.tipo!=='obj').length;
   return `<div class="pagehead"><div><h1>${ehSup(u)?'Pendências da equipe':'Supervisão'}</h1><p>${esc(u.nome)} · ${ehCoord(u)?'Coordenação, todas as áreas':'Supervisão de '+esc(AREA[u.area].nome)}. Você acompanha os PTS e cobra as pendências, sem editar o conteúdo.</p></div></div>
   <div class="stats">
-   <div class="stat ${its.length?'alert':''}"><span class="v">${its.length}</span><span class="l">Pendências na equipe</span></div>
-   <div class="stat ${late?'alert':''}"><span class="v">${late}</span><span class="l">Com prazo vencido</span></div>
-   <div class="stat"><span class="v">${comPend}</span><span class="l">Profissionais com pendência</span></div>
-   <div class="stat"><span class="v">${sem7}</span><span class="l">Cobranças enviadas nos últimos 7 dias</span></div>
+   ${SC('','',its.length,'Pendências na equipe',its.length?'alert':'')}
+   ${SC('pz','late',late,'Com prazo vencido',late?'alert':'')}
+   ${SC('tipo','obj',nObj,'Objetivos a preencher','')}
+   <div class="stat"><span class="v">${sem7}</span><span class="l">Cobranças enviadas nos últimos 7 dias</span><span class="small muted">${comPend} profissiona${comPend===1?'l':'is'} com pendência</span></div>
   </div>
+  <div data-flt-lista="${T}">
   <section class="panel"><div class="panel-h"><h2>Pendências<span class="cnt">(${its.length})</span></h2><span class="small muted">A cobrança aparece no Início do profissional até a pendência ser resolvida</span></div>
-   ${its.length?`<div class="tbl-wrap"><table><thead><tr><th>Profissional</th><th>Paciente</th><th>Pendência</th><th style="width:110px">Prazo</th><th style="width:100px">Cobranças</th><th></th></tr></thead><tbody>${linhas}</tbody></table></div>`:'<div class="empty">Nenhuma pendência. A equipe está em dia.</div>'}
+   ${its.length?`<div class="flt-bar">
+     ${fltBusca(T,'Paciente, prontuário ou profissional')}
+     ${fltSel(T,'prof','Profissional',fltProfs(its.map(i=>i.pid),'Todos'))}
+     ${ehCoord(u)?fltSel(T,'area','Área',fltAreas('Todas')):''}
+     ${fltSel(T,'tipo','Pendência',[['','Todas'],['obj','Preencher objetivos'],['ass','Assinar pelo gov.br'],['pac','Colher assinatura da família']])}
+     ${fltSel(T,'pz','Prazo',[['','Qualquer'],['late','Vencido'],['ok','Dentro do prazo ou sem prazo']])}
+     ${fltSel(T,'cob','Cobrança',[['','Qualquer'],['nunca','Ainda não cobrado'],['ja','Já cobrado']])}
+     ${fltRodape(T)}
+    </div><div class="tbl-wrap"><table><thead><tr><th>Profissional</th><th>Paciente</th><th>Pendência</th><th style="width:110px">Prazo</th><th style="width:100px">Cobranças</th><th></th></tr></thead><tbody>${linhas}</tbody></table><div class="empty" data-flt-vazio hidden>Nenhuma pendência com esses filtros.</div></div>`:'<div class="empty">Nenhuma pendência. A equipe está em dia.</div>'}
   </section>
-  <section class="panel"><div class="panel-h"><h2>Profissionais${ehCoord(u)?'':' de '+esc(AREA[u.area].nome)}<span class="cnt">(${profsArea.length})</span></h2></div><div class="panel-b eq-mini">${porProf||'<span class="small muted">Nenhum profissional cadastrado.</span>'}</div></section>`}
+  <section class="panel"><div class="panel-h"><h2>Profissionais${ehCoord(u)?'':' de '+esc(AREA[u.area].nome)}<span class="cnt">(${profsArea.length})</span></h2><span class="small muted">Clique nas pendências de alguém para ver só as dele</span></div><div class="panel-b eq-mini">${porProf||'<span class="small muted">Nenhum profissional cadastrado.</span>'}</div></section>
+  </div>`}
 function vTI(){const u=me();const ina=(S.inativos||[]).length,dois=S.profs.filter(x=>x.doisFatores).length;
   return `<div class="pagehead"><div><h1>Início</h1><p>${esc(u.nome)} · TI (suporte técnico)</p></div></div>
   <div class="callout info"><div><b>Perfil técnico, sem acesso a pacientes.</b> Pela LGPD, cada pessoa vê só o necessário para o seu trabalho. A TI cuida das contas e do funcionamento do site, mas não abre nenhum PTS. Você pode cadastrar profissionais, corrigir dados de acesso, redefinir senhas e desligar a verificação em duas etapas de quem perdeu o celular. Contas da coordenação só são alteradas pela própria coordenação.</div></div>

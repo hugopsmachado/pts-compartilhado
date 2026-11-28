@@ -69,6 +69,37 @@ describe('demonstração', () => {
     await fechar(pg);
   });
 
+  test('filtros: lista de PTS, supervisão e equipe', async () => {
+    const pg = await abrir(URL_DEMO);
+    await ir(pg, '#lista');
+    const visiveis = () => pg.locator('#flt-body tr[data-fr]:not([hidden])');
+    const total = await visiveis().count();
+    await pg.selectOption('[data-flt="lista"][data-k="st"]', 'signed');
+    const n = await visiveis().count();
+    assert.ok(n >= 1 && n < total);
+    for (const t of await visiveis().allInnerTexts()) assert.match(t, /Assinado/);
+    // o filtro continua depois de redesenhar a tela (como na atualização automática)
+    await ir(pg, '#painel'); await ir(pg, '#lista');
+    assert.equal(await visiveis().count(), n);
+    await pg.click('[data-act="flt-limpar"][data-tela="lista"]');
+    await pg.waitForTimeout(200);
+    assert.equal(await visiveis().count(), total);
+    // supervisão: clicar nas pendências de um profissional mostra só as dele
+    await comoDemo(pg, 'p8');
+    const bt = pg.locator('[data-act="flt-set"][data-k="prof"]').first();
+    const pid = await bt.getAttribute('data-v');
+    await bt.click(); await pg.waitForTimeout(300);
+    const pids = await pg.locator('[data-flt-lista="sup"] tr[data-fr]:not([hidden])').evaluateAll((rs) => rs.map((r) => r.dataset.pid));
+    assert.ok(pids.length >= 1 && pids.every((x) => x === pid));
+    // equipe: filtro por perfil
+    await ir(pg, '#equipe');
+    await pg.selectOption('[data-flt="equipe"][data-k="papel"]', 'coord');
+    await pg.waitForTimeout(200);
+    assert.equal(await pg.locator('[data-flt-lista="equipe"] [data-fr]:not([hidden])').count(), 1);
+    assert.deepEqual(pg.erros, []);
+    await fechar(pg);
+  });
+
   test('abrir um PTS novo', async () => {
     const pg = await abrir(URL_DEMO);
     await ir(pg, '#novo');
