@@ -12,6 +12,7 @@ Documento para a equipe de TI da APAE Campo Grande / CER IV.
 | `sql/03_rede_campo_grande.sql` | Cadastro inicial de UBS/USF, CRAS e CAPS de Campo Grande-MS. |
 | `sql/04_seguranca.sql` | Reforços de segurança: visibilidade só da equipe, saída por inatividade, registro de acessos e verificação em duas etapas. **Obrigatório.** |
 | `sql/05_foto_perfil.sql` | Foto de perfil dos profissionais. **Obrigatório.** |
+| `sql/06_perfis.sql` | Perfis de supervisão de área e de TI, e cobranças. **Obrigatório.** |
 | `SEGURANCA_E_LGPD.md` | Como os dados são protegidos. Para o jurídico/encarregado de dados. |
 
 ## Como o sistema funciona (arquitetura)
@@ -30,7 +31,7 @@ Navegador do profissional  ──HTTPS──►  API do Supabase (PostgREST)  �
 ## Opção A – Supabase em nuvem (usada no piloto)
 
 1. Criar uma conta no Supabase **com e-mail institucional** e um projeto na região **São Paulo (sa-east-1)**.
-2. No *SQL Editor*, rodar `sql/01_estrutura.sql`, depois `sql/03_rede_campo_grande.sql` depois `sql/04_seguranca.sql` e depois `sql/05_foto_perfil.sql`.
+2. No *SQL Editor*, rodar `sql/01_estrutura.sql`, depois `sql/03_rede_campo_grande.sql` depois `sql/04_seguranca.sql` depois `sql/05_foto_perfil.sql` e por fim `sql/06_perfis.sql`.
 3. Criar o primeiro usuário da coordenação (trocar e-mail, nome e senha):
    ```sql
    insert into public.pts_usuarios(email, senha_hash, nome, area, registro, papel)

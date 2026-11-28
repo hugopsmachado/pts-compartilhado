@@ -26,6 +26,17 @@ Dados de saúde são **dados pessoais sensíveis** (Lei 13.709/2018, art. 5º, I
 | Registro de acessos | Cada vez que alguém abre um PTS, fica registrado quem abriu e quando (`pts_acessos`). O responsável e a coordenação veem essa lista na aba Histórico do PTS. |
 | Dados no Brasil | No piloto, o servidor fica em São Paulo (Supabase, região sa-east-1). |
 
+## Perfis de acesso
+
+| Perfil | O que vê | O que faz |
+| --- | --- | --- |
+| Profissional | Só os PTS em que atende ou é responsável | Preenche a própria área, Caso e família, diagnóstico ampliado, plano e discussão; assina |
+| Supervisão de área | Os PTS que têm alguém da sua área na equipe | Lê, comenta na discussão e cobra pendências. Não edita nem assina |
+| Coordenação | Todos os PTS | Tudo, incluindo cadastros e configurações |
+| TI (suporte técnico) | Nenhum PTS (nem o índice de prontuários) | Cadastra e ajusta contas, redefine senhas, desliga duas etapas. Não altera contas da coordenação |
+
+As regras valem no servidor (funções do banco), não só na tela: mesmo que alguém altere a página, a supervisão não consegue gravar em um PTS e a TI não recebe dados de pacientes.
+
 ## O que a APAE precisa definir antes de usar com dados reais
 
 1. **Onde os dados ficam:** nuvem (com contrato e cláusulas de proteção de dados) ou servidor próprio.

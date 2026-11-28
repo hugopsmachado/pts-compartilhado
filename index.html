@@ -494,6 +494,9 @@ function naFicha(p,ordem){return ordem.filter(k=>k!=='ss'||p.equipe.ss)}
 function escolaTxt(p){return p.ensino==='sim'?'Sim':p.ensino==='nao'?'Não':p.ensino==='esp'?'Escola especializada'+(p.escolaQual?': '+p.escolaQual:''):'—'}
 function listaTxt(lista,sel){return lista.filter(([k])=>(sel||[]).includes(k)).map(x=>x[1]).join(', ')}
 const AREA=Object.fromEntries(AREAS.map(a=>[a.k,a]));
+AREA.ti={k:'ti',nome:'Tecnologia da Informação'};
+const PAPEIS={prof:'Profissional',sup:'Supervisão de área',coord:'Coordenação',ti:'TI (suporte técnico)'};
+const papelDe=u=>(u&&u.papel)||'prof',ehSup=u=>papelDe(u)==='sup',ehTI=u=>papelDe(u)==='ti',ehCoord=u=>papelDe(u)==='coord';
 const KEY='pts-compartilhado-v1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -704,6 +707,63 @@ function status(p){
   return {k:'fill',t:'Em preenchimento'};
 }
 function naEquipe(p,uid){return p.respId===uid||AREAS.some(a=>p.equipe[a.k]===uid)}
+function podeVer(p,u){u=u||me();if(!p||ehTI(u))return false;if(ehCoord(u))return true;if(naEquipe(p,u.id)||p.respDoc===u.id)return true;return ehSup(u)&&!!p.equipe[u.area]}
+const visiveis=()=>S.pts.filter(p=>podeVer(p));
+function supAreas(u){return ehCoord(u)?AREAS.map(a=>a.k):ehSup(u)?[u.area]:[]}
+function pendencias(u){const out=[],ar=supAreas(u),vist=new Set();if(!ar.length)return out;
+  const add=it=>{const key=it.p.id+'|'+it.pid+'|'+it.tipo+'|'+(it.tipo==='obj'?it.k:'');if(!vist.has(key)){vist.add(key);out.push(it)}};
+  for(const p of S.pts){if(p.assinadoEm||p.encerradoEm||!podeVer(p,u))continue;const st=status(p).k,late=!!(p.prazo&&p.prazo<todayStr());
+    for(const k of ar){const pid=p.equipe[k];if(!pid||altaDe(p,k)||!prof(pid))continue;
+      if(!p.areas[k]?.concluidoEm)add({p,k,pid,tipo:'obj',txt:'Preencher os objetivos de '+AREA[k].nome,late});
+      else if(st==='gov'&&govFaltam(p).some(x=>x.profId===pid))add({p,k,pid,tipo:'ass',txt:'Assinar a ficha pelo gov.br',late:false})}
+    const rp=prof(p.respId);if(st==='ready'&&rp&&ar.includes(rp.area))add({p,k:rp.area,pid:rp.id,tipo:'pac',txt:'Colher a assinatura da família',late:false})}
+  return out.sort((a,b)=>(b.late-a.late)||((a.p.prazo||'9')<(b.p.prazo||'9')?-1:1))}
+function pendAtiva(c){const p=ptsById(c.ptsId);if(!p||p.assinadoEm||p.encerradoEm)return false;const st=status(p).k;
+  if(c.tipo==='obj')return p.equipe[c.area]===c.paraId&&!p.areas[c.area]?.concluidoEm&&!altaDe(p,c.area);
+  if(c.tipo==='ass')return st==='gov'&&govFaltam(p).some(x=>x.profId===c.paraId);
+  if(c.tipo==='pac')return st==='ready'&&p.respId===c.paraId;return false}
+const cobrancasPara=id=>(S.cobrancas||[]).filter(c=>c.paraId===id&&pendAtiva(c));
+const cobrancasItem=it=>(S.cobrancas||[]).filter(c=>c.ptsId===it.p.id&&c.paraId===it.pid&&c.tipo===it.tipo&&(it.tipo!=='obj'||c.area===it.k));
+const txtCob=(tipo,k)=>tipo==='obj'?'Preencher os objetivos de '+AREA[k].nome:tipo==='ass'?'Assinar a ficha pelo gov.br':'Colher a assinatura da família';
+function textoCob(p,pid,txt){const pr=prof(pid);return `Olá, ${(pr?.nome||'').split(' ')[0]}! Passando para lembrar de uma pendência no PTS Compartilhado:\n${txt} – ${p.nome} (prontuário ${p.prontuario})${p.prazo?'\nPrazo: '+fmtD(p.prazo):''}\nObrigado(a)!`}
+function btnCobrar(p,k,pid,done){const u=me();if(done||p.assinadoEm||altaDe(p,k)||pid===u.id||!supAreas(u).includes(k))return '';const cs=(S.cobrancas||[]).filter(c=>c.ptsId===p.id&&c.paraId===pid&&c.tipo==='obj'&&c.area===k);
+  return `<span class="row" style="gap:8px;margin-left:auto">${cs.length?`<span class="small muted">cobrado ${haDias(cs[cs.length-1].em)}</span>`:''}<button class="btn sm" data-act="cobrar" data-pts="${p.id}" data-para="${pid}" data-tipo="obj" data-area="${k}">Cobrar ${esc((prof(pid)?.nome||'').split(' ')[0])}</button></span>`}
+function vSupervisao(){const u=me();const its=pendencias(u);const ar=supAreas(u);
+  const profsArea=S.profs.filter(x=>ar.includes(x.area)&&!ehTI(x)&&x.id!==u.id);
+  const sem7=(S.cobrancas||[]).filter(c=>c.deId===u.id&&diasDesde(c.em)<=7).length;
+  const late=its.filter(i=>i.late).length,comPend=new Set(its.map(i=>i.pid)).size;
+  const A=(it,act,cls,t)=>`<button class="btn sm ${cls}" data-act="${act}" data-pts="${it.p.id}" data-para="${it.pid}" data-tipo="${it.tipo}" data-area="${it.k}">${t}</button>`;
+  const linhas=its.map(it=>{const pr=prof(it.pid);const cs=cobrancasItem(it);const ult=cs[cs.length-1];
+    return `<tr><td><div class="row" style="gap:8px;flex-wrap:nowrap">${avatarHTML(pr,'lt sm')}<span><b>${esc(pr.nome)}</b><span class="sub">${AREA[it.k].nome}</span></span></div></td>
+    <td><a href="#pts-${it.p.id}"><b>${esc(it.p.nome)}</b></a><span class="sub">Prontuário ${esc(it.p.prontuario)}</span></td>
+    <td>${esc(it.txt)}</td>
+    <td class="num" style="${it.late?'color:var(--late);font-weight:600':''}">${it.p.prazo?fmtD(it.p.prazo):'—'}${it.late?'<span class="sub" style="color:var(--late)">prazo vencido</span>':''}</td>
+    <td class="num">${cs.length?cs.length+(cs.length>1?' vezes':' vez')+'<span class="sub">última '+haDias(ult.em)+'</span>':'—'}</td>
+    <td class="act">${A(it,'cobrar','primary','Cobrar')}${A(it,'cobrar-copiar','ghost','Copiar mensagem')}</td></tr>`}).join('');
+  const porProf=profsArea.map(x=>{const n=its.filter(i=>i.pid===x.id).length;const nPts=S.pts.filter(p=>!p.assinadoEm&&!p.encerradoEm&&AREAS.some(a=>p.equipe[a.k]===x.id&&!altaDe(p,a.k))).length;
+    return `<div class="eq-row">${avatarHTML(x,'lt')}<span style="min-width:0;flex:1"><b>${esc(x.nome)}</b><span class="small muted">${esc(AREA[x.area].nome)} · ${nPts} PTS em andamento</span></span>${n?`<span class="pill late">${n} pendência${n>1?'s':''}</span>`:'<span class="pill done">Em dia</span>'}</div>`}).join('');
+  return `<div class="pagehead"><div><h1>${ehSup(u)?'Pendências da equipe':'Supervisão'}</h1><p>${esc(u.nome)} · ${ehCoord(u)?'Coordenação, todas as áreas':'Supervisão de '+esc(AREA[u.area].nome)}. Você acompanha os PTS e cobra as pendências, sem editar o conteúdo.</p></div></div>
+  <div class="stats">
+   <div class="stat ${its.length?'alert':''}"><span class="v">${its.length}</span><span class="l">Pendências na equipe</span></div>
+   <div class="stat ${late?'alert':''}"><span class="v">${late}</span><span class="l">Com prazo vencido</span></div>
+   <div class="stat"><span class="v">${comPend}</span><span class="l">Profissionais com pendência</span></div>
+   <div class="stat"><span class="v">${sem7}</span><span class="l">Cobranças enviadas nos últimos 7 dias</span></div>
+  </div>
+  <section class="panel"><div class="panel-h"><h2>Pendências<span class="cnt">(${its.length})</span></h2><span class="small muted">A cobrança aparece no Início do profissional até a pendência ser resolvida</span></div>
+   ${its.length?`<div class="tbl-wrap"><table><thead><tr><th>Profissional</th><th>Paciente</th><th>Pendência</th><th style="width:110px">Prazo</th><th style="width:100px">Cobranças</th><th></th></tr></thead><tbody>${linhas}</tbody></table></div>`:'<div class="empty">Nenhuma pendência. A equipe está em dia.</div>'}
+  </section>
+  <section class="panel"><div class="panel-h"><h2>Profissionais${ehCoord(u)?'':' de '+esc(AREA[u.area].nome)}<span class="cnt">(${profsArea.length})</span></h2></div><div class="panel-b eq-mini">${porProf||'<span class="small muted">Nenhum profissional cadastrado.</span>'}</div></section>`}
+function vTI(){const u=me();const ina=(S.inativos||[]).length,dois=S.profs.filter(x=>x.doisFatores).length;
+  return `<div class="pagehead"><div><h1>Início</h1><p>${esc(u.nome)} · TI (suporte técnico)</p></div></div>
+  <div class="callout info"><div><b>Perfil técnico, sem acesso a pacientes.</b> Pela LGPD, cada pessoa vê só o necessário para o seu trabalho. A TI cuida das contas e do funcionamento do site, mas não abre nenhum PTS. Você pode cadastrar profissionais, corrigir dados de acesso, redefinir senhas e desligar a verificação em duas etapas de quem perdeu o celular. Contas da coordenação só são alteradas pela própria coordenação.</div></div>
+  <div class="stats">
+   <div class="stat"><span class="v">${S.profs.length}</span><span class="l">Contas ativas</span></div>
+   <div class="stat"><span class="v">${ina}</span><span class="l">Contas desativadas</span></div>
+   <div class="stat"><span class="v">${dois}</span><span class="l">Com duas etapas ligadas</span></div>
+   <div class="stat"><span class="v">${S.profs.filter(x=>ehSup(x)).length}</span><span class="l">Supervisores de área</span></div>
+  </div>
+  <section class="panel"><div class="panel-h"><h2>Contas</h2></div><div class="panel-b row" style="justify-content:space-between"><span class="small muted">Cadastro, edição, senha e duas etapas de cada profissional.</span><a class="btn primary" href="#equipe">Gerenciar contas</a></div></section>`}
+
 function naoLidas(p){const l=(S.lidos[S.currentUser]||{})[p.id]||'';return p.mensagens.filter(m=>m.em>l&&m.autorId!==S.currentUser).length}
 function marcarLido(p){S.lidos[S.currentUser]=S.lidos[S.currentUser]||{};S.lidos[S.currentUser][p.id]=nowISO();save()}
 function hist(p,t){p.historico.push({id:uid()+uid(),em:nowISO(),texto:t})}
@@ -719,6 +779,7 @@ function profOptions(area,sel){return `<option value="">Não atende este pacient
 function encRow(x,cols){return `<tr class="inline-form"><td colspan="${cols}"><form class="row" id="form-encaminhar" data-id="${x.id}" style="align-items:flex-end"><label class="f" for="enc-para" style="min-width:220px">Encaminhar para<select id="enc-para">${S.profs.filter(p=>p.id!==x.destinoId).map(p=>`<option value="${p.id}">${esc(p.nome)} (${esc(AREA[p.area].nome)})</option>`).join('')}</select></label><label class="f" for="enc-mot" style="flex:1;min-width:200px">Motivo<input type="text" id="enc-mot" placeholder="Ex.: Não atendo este paciente"></label><button class="btn primary" type="submit">Encaminhar</button><button class="btn" type="button" data-act="ped-enc-cancelar">Cancelar</button></form></td></tr>`}
 function vPainel(){
   const u=me();
+  const cobs=cobrancasPara(u.id);
   const ativos=S.pts.filter(p=>!p.assinadoEm&&!p.encerradoEm);
   const pedMim=pedidosPara(u.id);
   const govPend=GOV()?ativos.filter(p=>status(p).k==='gov'&&govFaltam(p).some(x=>x.profId===u.id)):[];
@@ -732,12 +793,13 @@ function vPainel(){
     rows+=`<tr><td><span class="tag t-abrir">Abrir PTS</span></td><td><b>${esc(x.nome)}</b><span class="sub">${x.prontuario?'Prontuário '+esc(x.prontuario):'Sem prontuário'}</span></td><td>Pedido por <span class="chip a-${de?.area}">${esc(de?.nome||'')}</span>${nc?` · <b style="color:var(--late)">cobrado ${nc}x</b>`:''}${x.motivo?`<span class="sub">${esc(x.motivo.length>110?x.motivo.slice(0,110)+'…':x.motivo)}</span>`:''}</td><td class="num" style="${pedAtrasado(x)?'color:var(--late);font-weight:600':''}">${fmtD(x.criadoEm)}<span class="sub">${haDias(x.criadoEm)}</span></td><td class="act"><button class="btn sm" data-act="ped-encaminhar" data-id="${x.id}">Encaminhar</button> <button class="btn sm primary" data-go="novo-${x.id}">Abrir PTS</button></td></tr>`;
     if(encaminhando===x.id)rows+=encRow(x,5)});
   govPend.forEach(p=>{const t=govSignatarios(p).length,f=govFaltam(p).length;
-    rows+=`<tr><td><span class="tag t-ass">Assinar gov.br</span></td><td><b>${esc(p.nome)}</b><span class="sub">Prontuário ${esc(p.prontuario)}</span></td><td>${t-f} de ${t} profissionais já assinaram</td><td class="num">${p.prazo?fmtD(p.prazo):'—'}</td><td class="act"><button class="btn sm primary" data-go="ficha-${p.id}">Assinar</button></td></tr>`});
+    rows+=`<tr><td><span class="tag t-ass">Assinar gov.br</span></td><td><b>${esc(p.nome)}</b><span class="sub">Prontuário ${esc(p.prontuario)}</span></td><td>${t-f} de ${t} profissionais já assinaram${cobs.some(c=>c.ptsId===p.id&&c.tipo==='ass')?'<span class="sub" style="color:var(--late);font-weight:600">Cobrado pela supervisão</span>':''}</td><td class="num">${p.prazo?fmtD(p.prazo):'—'}</td><td class="act"><button class="btn sm primary" data-go="ficha-${p.id}">Assinar</button></td></tr>`});
   pend.forEach(({p,a})=>{const late=p.prazo&&p.prazo<todayStr();
-    rows+=`<tr><td><span class="tag t-obj">Preencher objetivos</span></td><td><b>${esc(p.nome)}</b><span class="sub">Prontuário ${esc(p.prontuario)}</span></td><td><span class="chip a-${a.k}">${a.nome}</span><span class="sub">Responsável: ${esc(prof(p.respId)?.nome||'—')}</span></td><td class="num" style="${late?'color:var(--late);font-weight:600':''}">${p.prazo?fmtD(p.prazo):'—'}${late?'<span class="sub" style="color:var(--late)">prazo vencido</span>':''}</td><td class="act"><button class="btn sm primary" data-go="pts-${p.id}">Preencher</button></td></tr>`});
+    rows+=`<tr><td><span class="tag t-obj">Preencher objetivos</span></td><td><b>${esc(p.nome)}</b><span class="sub">Prontuário ${esc(p.prontuario)}</span></td><td><span class="chip a-${a.k}">${a.nome}</span><span class="sub">Responsável: ${esc(prof(p.respId)?.nome||'—')}</span>${cobs.some(c=>c.ptsId===p.id&&c.tipo==='obj'&&c.area===a.k)?'<span class="sub" style="color:var(--late);font-weight:600">Cobrado pela supervisão</span>':''}</td><td class="num" style="${late?'color:var(--late);font-weight:600':''}">${p.prazo?fmtD(p.prazo):'—'}${late?'<span class="sub" style="color:var(--late)">prazo vencido</span>':''}</td><td class="act"><button class="btn sm primary" data-go="pts-${p.id}">Preencher</button></td></tr>`});
   const nTar=pedMim.length+govPend.length+pend.length;
   return `
   <div class="pagehead"><div><h1>Início</h1><p>${esc(u.nome)} · ${esc(AREA[u.area].nome)} · ${esc(u.registro||'')}</p></div></div>
+  ${cobs.length?`<div class="callout late"><div><b>${cobs.length===1?'Uma cobrança':cobs.length+' cobranças'} da supervisão.</b><ul style="margin:4px 0 0;padding-left:18px">${cobs.map(c=>{const pc=ptsById(c.ptsId);return `<li>${esc(c.texto)} – <a href="#${c.tipo==='obj'?'pts':'ficha'}-${pc.id}">${esc(pc.nome)}</a> <span class="muted">(${esc(prof(c.deId)?.nome||'Supervisão')}, ${haDias(c.em)})</span></li>`}).join('')}</ul></div></div>`:''}
   <div class="stats">
    <div class="stat"><span class="v">${pend.length}</span><span class="l">Objetivos a preencher</span></div>
    <div class="stat"><span class="v">${govPend.length}</span><span class="l">Assinaturas pendentes</span></div>
@@ -755,8 +817,8 @@ function vPainel(){
   </tbody></table></div></section>`:''}`;
 }
 function vLista(){
-  const sorted=[...S.pts].sort((a,b)=>{const o={late:0,ready:1,gov:1.5,fill:2,signed:3,closed:4};return o[status(a).k]-o[status(b).k]||(b.criadoEm>a.criadoEm?1:-1)});
-  return `<div class="pagehead"><div><h1>Projetos terapêuticos</h1><p>${S.pts.length} PTS cadastrados</p></div></div>
+  const sorted=[...visiveis()].sort((a,b)=>{const o={late:0,ready:1,gov:1.5,fill:2,signed:3,closed:4};return o[status(a).k]-o[status(b).k]||(b.criadoEm>a.criadoEm?1:-1)});
+  return `<div class="pagehead"><div><h1>Projetos terapêuticos</h1><p>${visiveis().length} PTS${ehSup(me())?' com profissionais de '+esc(AREA[me().area].nome):ehCoord(me())?' cadastrados':' em que você atende'}</p></div></div>
   <section class="panel">
    <div class="toolbar"><input type="search" id="flt-q" placeholder="Buscar por nome ou prontuário" aria-label="Buscar"><select id="flt-st" aria-label="Situação"><option value="">Todas as situações</option><option value="fill">Em preenchimento</option><option value="gov">Assinaturas gov.br</option><option value="ready">Pronto</option><option value="signed">Assinado</option><option value="late">Atrasado / renovar</option><option value="closed">Encerrado (alta)</option></select><span class="small muted" id="flt-n" style="margin-left:auto"></span></div>
    <div class="tbl-wrap"><table><thead><tr><th>Paciente</th><th>Prontuário</th><th>Responsável</th><th>Áreas</th><th>Situação</th><th>Prazo / renovação</th></tr></thead><tbody id="flt-body">
@@ -844,7 +906,7 @@ function vForm(p,ped){
      <fieldset class="f c4 chkset"><legend>Reabilitação</legend><div class="chks">${REAB.map(([k,t])=>`<label><input type="checkbox" name="reab" value="${k}" ${(p.reab||[]).includes(k)?'checked':''}>${t}</label>`).join('')}</div></fieldset>
      <label class="f c2" for="f-adm">Data de admissão no sistema<input type="date" id="f-adm" name="admissao" value="${esc(p.admissao||'')}"></label>
      <fieldset class="f c6 chkset"><legend>Setor médico (em que está inserido ou foi avaliado)</legend><div class="chks">${SETORES.map(([k,t])=>`<label><input type="checkbox" name="setor" value="${k}" ${(p.setores||[]).includes(k)?'checked':''}>${t}</label>`).join('')}</div></fieldset>
-     <label class="f c3" for="f-resp">Profissional responsável pelo PTS<select id="f-resp" name="respId">${S.profs.map(x=>`<option value="${x.id}" ${x.id===p.respId?'selected':''}>${esc(x.nome)} (${esc(AREA[x.area].nome)})</option>`).join('')}</select></label>
+     <label class="f c3" for="f-resp">Profissional responsável pelo PTS<select id="f-resp" name="respId">${S.profs.filter(x=>!ehTI(x)).map(x=>`<option value="${x.id}" ${x.id===p.respId?'selected':''}>${esc(x.nome)} (${esc(AREA[x.area].nome)})</option>`).join('')}</select></label>
      <label class="f c3" for="f-prazo">Prazo para a equipe preencher<input type="date" id="f-prazo" name="prazo" value="${esc(p.prazo||'')}"></label>
      <label class="f c6" for="f-obj">Objetivos manifestados pelo paciente / família<span class="hint">O que a família e o paciente trouxeram como queixa e desejo.</span><textarea id="f-obj" name="objPaciente" rows="3">${esc(p.objPaciente)}</textarea></label>
     </div>
@@ -889,11 +951,11 @@ function vPTS(p){
      </div>
      ${!GOV()&&done&&ar.assinatura?`<div class="area-f" style="justify-content:flex-start"><div class="sigline">${sigMini(ar.assinatura)}<span>${esc(sigStamp(ar.assinatura))}</span></div></div>`:''}
      ${emAss?signPanel(p,a.k):`<div class="area-f"><span class="lock" id="st-${a.k}">${pode?(done?(GOV()?'Concluído. Para editar, reabra'+(govIniciado(p)?' (as assinaturas gov.br serão reiniciadas).':'.'):'Assinado. Para editar, reabra (a assinatura será anulada).'):(ar.atualizadoEm?'Rascunho salvo '+fmtDT(ar.atualizadoEm):'Salva automaticamente enquanto você digita.')):(travado?'PTS assinado: objetivos travados.':'Só '+esc(prof(pid)?.nome||'')+' pode editar esta área.')}</span>
-      ${pode?(done?`<button class="btn" data-act="reabrir" data-area="${a.k}">Reabrir para editar</button>`:(GOV()?`<button class="btn primary" data-act="concluir" data-area="${a.k}">Concluir minha parte</button>`:`<button class="btn primary" data-act="abrir-assinar" data-area="${a.k}">Concluir e assinar</button>`)):''}</div>`}
+      ${pode?(done?`<button class="btn" data-act="reabrir" data-area="${a.k}">Reabrir para editar</button>`:(GOV()?`<button class="btn primary" data-act="concluir" data-area="${a.k}">Concluir minha parte</button>`:`<button class="btn primary" data-act="abrir-assinar" data-area="${a.k}">Concluir e assinar</button>`)):''}${btnCobrar(p,a.k,pid,done)}</div>`}
      ${altaForm&&altaForm.pts===p.id&&altaForm.k===a.k?altaFormHTML(p,a.k):(podeAlta&&!emAss?`<div class="area-alt"><button class="btn ghost sm" data-act="alta-abrir" data-area="${a.k}">Registrar alta desta área</button></div>`:'')}
     </article>`;
   };
-  const podeFalar=naEquipe(p,u.id);
+  const podeFalar=naEquipe(p,u.id)||ehCoord(u)||(ehSup(u)&&!!p.equipe[u.area]);
   if(ptsTab.id!==p.id)ptsTab={id:p.id,tab:'objetivos'};
   const tab=ptsTab.tab, nl=naoLidas(p);
   const msgs=p.mensagens.map(m=>{const au=prof(m.autorId);return `<div class="msg ${m.autorId===u.id?'mine':''}"><div class="meta">${avatarHTML(au,'lt')}<b>${esc(au?.nome||'Profissional removido')}</b>${au?`<span class="chip a-${au.area}">${AREA[au.area].nome}</span>`:''}<span>${fmtD(m.em)} ${fmtDT(m.em).split(' às ')[1]}</span></div><p>${esc(m.texto)}</p></div>`}).join('');
@@ -1100,13 +1162,14 @@ function vEquipe(){
   <section class="card stack"><h2>Cadastrar profissional</h2>
    <form id="form-prof" class="fgrid" novalidate>
     <label class="f c2" for="np-nome">Nome<input type="text" id="np-nome" required></label>
-    <label class="f c2" for="np-area">Área<select id="np-area">${AREAS.map(a=>`<option value="${a.k}">${a.nome}</option>`).join('')}</select></label>
+    <label class="f c2" for="np-area">Área<select id="np-area">${AREAS.map(a=>`<option value="${a.k}">${a.nome}</option>`).join('')}<option value="ti">Tecnologia da Informação</option></select></label>
     <label class="f c2" for="np-reg">Registro (conselho)<input type="text" id="np-reg" placeholder="Ex.: CREFITO 000000-F"></label>
+    <label class="f c2" for="np-papel">Perfil<select id="np-papel">${Object.entries(PAPEIS).filter(([k])=>k!=='coord'||!ehTI(me())).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
     <div class="c6 row"><button class="btn primary" type="submit">Cadastrar</button><span id="np-err" class="small" style="color:var(--late);font-weight:700" hidden></span></div>
    </form>
   </section>
-  <div class="grid-cards">${AREAS.map(a=>{const ps=S.profs.filter(p=>p.area===a.k);return `<section class="card stack a-${a.k}" style="border-top:4px solid var(--c)"><h3 style="color:var(--c)">${a.nome}</h3>${ps.length?ps.map(p=>`<div class="spread" style="border-top:1px solid var(--line);padding-top:8px"><div class="row" style="min-width:0;gap:10px;flex-wrap:nowrap">${avatarHTML(p,'lt')}<div style="min-width:0"><b>${esc(p.nome)}</b><div class="small muted">${esc(p.registro)||'Sem registro'}</div></div></div><button class="btn ghost small" data-act="rm-prof" data-id="${p.id}" aria-label="Remover ${esc(p.nome)}">Remover</button></div>`).join(''):'<p class="small muted" style="margin:0">Nenhum profissional cadastrado.</p>'}</section>`}).join('')}</div>
-  ${vRede()}
+  <div class="grid-cards">${AREAS.map(a=>{const ps=S.profs.filter(p=>p.area===a.k);return `<section class="card stack a-${a.k}" style="border-top:4px solid var(--c)"><h3 style="color:var(--c)">${a.nome}</h3>${ps.length?ps.map(p=>`<div class="spread" style="border-top:1px solid var(--line);padding-top:8px"><div class="row" style="min-width:0;gap:10px;flex-wrap:nowrap">${avatarHTML(p,'lt')}<div style="min-width:0"><b>${esc(p.nome)}</b><div class="small muted">${esc(p.registro)||'Sem registro'}${p.papel&&p.papel!=='prof'?' · '+PAPEIS[p.papel].toLowerCase():''}</div></div></div><button class="btn ghost small" data-act="rm-prof" data-id="${p.id}" aria-label="Remover ${esc(p.nome)}">Remover</button></div>`).join(''):'<p class="small muted" style="margin:0">Nenhum profissional cadastrado.</p>'}</section>`}).join('')}${(()=>{const ps=S.profs.filter(p=>p.area==='ti');return `<section class="card stack" style="border-top:4px solid var(--muted)"><h3 style="color:var(--muted)">Tecnologia da Informação</h3>${ps.length?ps.map(p=>`<div class="spread" style="border-top:1px solid var(--line);padding-top:8px"><div class="row" style="min-width:0;gap:10px;flex-wrap:nowrap">${avatarHTML(p,'lt')}<div style="min-width:0"><b>${esc(p.nome)}</b><div class="small muted">Suporte técnico, sem acesso a pacientes</div></div></div><button class="btn ghost small" data-act="rm-prof" data-id="${p.id}" aria-label="Remover ${esc(p.nome)}">Remover</button></div>`).join(''):'<p class="small muted" style="margin:0">Nenhuma conta de TI.</p>'}</section>`})()}</div>
+  ${ehTI(me())||ehSup(me())?'':vRede()}
   <section class="card stack"><div><h2>Assinatura dos profissionais</h2><p class="small muted" style="margin:4px 0 0">Vale para todos os PTS.</p></div>
    <div class="stack" style="gap:8px">
     <label class="row" for="cfg-gov" style="align-items:flex-start;gap:8px;flex-wrap:nowrap"><input type="radio" name="cfg-metodo" id="cfg-gov" value="govbr" ${GOV()?'checked':''}><span><b>gov.br (assinatura avançada)</b><br><span class="small muted">Cada profissional assina o PDF no assinador do gov.br e envia o arquivo de volta ao site. Tem validade legal para documentos de profissionais de saúde (Lei 14.063/2020, art. 14).</span></span></label>
@@ -1126,25 +1189,30 @@ function route(){return (location.hash||'#painel').slice(1)}
 function render(){
   if(!S.currentUser||!prof(S.currentUser))return;
   const r=route();
-  $('#user-select').innerHTML=AREAS.map(a=>{const ps=S.profs.filter(p=>p.area===a.k);return ps.length?`<optgroup label="${a.nome}">${ps.map(p=>`<option value="${p.id}" ${p.id===S.currentUser?'selected':''}>${esc(p.nome)}</option>`).join('')}</optgroup>`:''}).join('');
+  const rot=p=>p.papel==='sup'?' (supervisão)':p.papel==='coord'?' (coordenação)':'';
+  $('#user-select').innerHTML=AREAS.map(a=>{const ps=S.profs.filter(p=>p.area===a.k);return ps.length?`<optgroup label="${a.nome}">${ps.map(p=>`<option value="${p.id}" ${p.id===S.currentUser?'selected':''}>${esc(p.nome)}${rot(p)}</option>`).join('')}</optgroup>`:''}).join('')+(()=>{const ps=S.profs.filter(p=>p.area==='ti');return ps.length?`<optgroup label="TI">${ps.map(p=>`<option value="${p.id}" ${p.id===S.currentUser?'selected':''}>${esc(p.nome)}</option>`).join('')}</optgroup>`:''})();
   if(!prof(S.currentUser)&&S.profs[0])S.currentUser=S.profs[0].id;
   const npd=pedidosPara(S.currentUser).length;
-  const sec=r.startsWith('equipe')?'equipe':r==='verificar'?'verificar':(r==='pedidos'||r==='pedir')?'pedidos':(r==='lista'||/^(pts|ficha|editar|novo)/.test(r))?'lista':'painel';
-  const IC={painel:'<path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',lista:'<rect x="5" y="4" width="14" height="17" rx="1.5"/><path d="M9 3h6v3H9zM8.5 11h7M8.5 15h5"/>',pedidos:'<path d="M3 13h5l1.5 2.5h5L16 13h5"/><path d="M5 5h14l2 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z"/>',equipe:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><path d="M15.5 5.2a3 3 0 0 1 0 5.6M17.5 14.6c1.6.6 2.6 2 3 4.4"/>',verificar:'<path d="M12 3 5 6v5c0 4.4 3 8.2 7 9.5 4-1.3 7-5.1 7-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/>'};
+  const sec=r==='supervisao'?'supervisao':r.startsWith('equipe')?'equipe':r==='verificar'?'verificar':(r==='pedidos'||r==='pedir')?'pedidos':(r==='lista'||/^(pts|ficha|editar|novo)/.test(r))?'lista':'painel';
+  const IC={painel:'<path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',lista:'<rect x="5" y="4" width="14" height="17" rx="1.5"/><path d="M9 3h6v3H9zM8.5 11h7M8.5 15h5"/>',pedidos:'<path d="M3 13h5l1.5 2.5h5L16 13h5"/><path d="M5 5h14l2 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z"/>',equipe:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><path d="M15.5 5.2a3 3 0 0 1 0 5.6M17.5 14.6c1.6.6 2.6 2 3 4.4"/>',supervisao:'<path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',verificar:'<path d="M12 3 5 6v5c0 4.4 3 8.2 7 9.5 4-1.3 7-5.1 7-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/>'};
   const L=(k,t,extra)=>`<a href="#${k}" class="${sec===k?'on':''}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>${t}${extra||''}</a>`;
-  $('#tabs').innerHTML=`<div class="grp">Atendimento</div>${L('painel','Início')}${L('lista','Projetos terapêuticos')}${L('pedidos','Pedidos de abertura',npd?`<span class="navcount" aria-label="${npd} para você">${npd}</span>`:'')}<div class="grp">Cadastros</div>${L('equipe','Equipe e configurações')}<div class="grp">Ferramentas</div>${L('verificar','Verificar assinatura')}`;
-  const u=me();$('#sb-who').innerHTML=`<button class="sb-perfil" data-act="perfil" title="Meu perfil: trocar a foto">${avatarHTML(u)}<span style="min-width:0"><b>${esc(u.nome)}</b><span>${esc(AREA[u.area].nome)}</span></span><span class="edit">Perfil</span></button>`;
+  const uM=me();const nPend=ehCoord(uM)?pendencias(uM).length:0;
+  $('#tabs').innerHTML=ehTI(uM)?`<div class="grp">Suporte</div>${L('painel','Início')}${L('equipe','Equipe e contas')}`
+   :ehSup(uM)?`<div class="grp">Supervisão</div>${L('painel','Pendências da equipe')}${L('lista','Projetos terapêuticos')}<div class="grp">Cadastros</div>${L('equipe','Equipe e configurações')}<div class="grp">Ferramentas</div>${L('verificar','Verificar assinatura')}`
+   :`<div class="grp">Atendimento</div>${L('painel','Início')}${L('lista','Projetos terapêuticos')}${L('pedidos','Pedidos de abertura',npd?`<span class="navcount" aria-label="${npd} para você">${npd}</span>`:'')}${ehCoord(uM)?L('supervisao','Supervisão',nPend?`<span class="navcount" aria-label="${nPend} pendências">${nPend}</span>`:''):''}<div class="grp">Cadastros</div>${L('equipe','Equipe e configurações')}<div class="grp">Ferramentas</div>${L('verificar','Verificar assinatura')}`;
+  const u=me();$('#sb-who').innerHTML=`<button class="sb-perfil" data-act="perfil" title="Meu perfil: trocar a foto">${avatarHTML(u)}<span style="min-width:0"><b>${esc(u.nome)}</b><span>${esc(ehTI(u)?'TI (suporte técnico)':ehSup(u)?'Supervisão · '+AREA[u.area].nome:ehCoord(u)?'Coordenação · '+AREA[u.area].nome:AREA[u.area].nome)}</span></span><span class="edit">Perfil</span></button>`;
   const mm=r.match(/^(pts|ficha|editar)-(.+)$/);const pp=mm?ptsById(mm[2]):null;
   const C=(h,t)=>h?`<a href="#${h}">${esc(t)}</a>`:`<b>${esc(t)}</b>`;const SEP='<span class="sep">/</span>';
   let cr=[];
   if(pp){cr=[C('lista','Projetos terapêuticos'),mm[1]==='pts'?C(null,pp.nome):C('pts-'+pp.id,pp.nome)];if(mm[1]==='ficha')cr.push(C(null,'Ficha e assinaturas'));if(mm[1]==='editar')cr.push(C(null,'Editar'))}
   else if(r.startsWith('novo'))cr=[C('lista','Projetos terapêuticos'),C(null,'Novo PTS')];
   else if(r==='pedir')cr=[C('pedidos','Pedidos de abertura'),C(null,'Novo pedido')];
-  else cr=[C(null,{lista:'Projetos terapêuticos',pedidos:'Pedidos de abertura',equipe:'Equipe e configurações',verificar:'Verificar assinatura'}[sec]||'Início')];
+  else cr=[C(null,{supervisao:'Supervisão',lista:'Projetos terapêuticos',pedidos:'Pedidos de abertura',equipe:'Equipe e configurações',verificar:'Verificar assinatura'}[sec]||'Início')];
   $('#crumb').innerHTML=cr.join(SEP);
-  $('#top-actions').innerHTML=(sec==='painel'||sec==='lista'&&!pp&&!r.startsWith('novo')||r==='pedidos')?`<button class="btn" data-go="pedir">Pedir abertura de PTS</button><button class="btn primary" data-go="novo">Novo PTS</button>`:'';
+  $('#top-actions').innerHTML=!ehTI(uM)&&!ehSup(uM)&&(sec==='painel'||sec==='lista'&&!pp&&!r.startsWith('novo')||r==='pedidos')?`<button class="btn" data-go="pedir">Pedir abertura de PTS</button><button class="btn primary" data-go="novo">Novo PTS</button>`:'';
+  if(ehTI(uM)&&!['painel','equipe','verificar'].includes(r)){location.hash='#painel';return}
   let html;const m=r.match(/^(pts|ficha|editar)-(.+)$/);
-  if(m){const p=ptsById(m[2]);html=!p?`<div class="empty">PTS não encontrado. <a href="#painel">Voltar ao painel</a></div>`:m[1]==='pts'?vPTS(p):m[1]==='ficha'?vFicha(p):(p.respId===S.currentUser&&!p.assinadoEm?vForm(p):vPTS(p))}
+  if(m){const p=ptsById(m[2]);html=!p?`<div class="empty">PTS não encontrado. <a href="#painel">Voltar ao painel</a></div>`:!podeVer(p)?`<div class="callout info"><div><b>Você não faz parte da equipe deste PTS.</b> Por proteção dos dados do paciente, cada profissional só vê os PTS em que atende. <a href="#painel">Voltar ao início</a></div></div>`:m[1]==='pts'?vPTS(p):m[1]==='ficha'?vFicha(p):(p.respId===S.currentUser&&!p.assinadoEm?vForm(p):vPTS(p))}
   else if(r==='novo')html=vForm(null);
   else if(r.startsWith('novo-')){const pd=pedById(r.slice(5));html=pd&&pd.status==='aguardando'?vForm(null,pd):vForm(null)}
   else if(r==='pedir')html=vPedir();
@@ -1152,7 +1220,8 @@ function render(){
   else if(r==='equipe')html=vEquipe();
   else if(r==='verificar')html=vVerificar();
   else if(r==='lista')html=vLista();
-  else html=vPainel();
+  else if(r==='supervisao')html=supAreas(uM).length?vSupervisao():vPainel();
+  else html=ehTI(uM)?vTI():ehSup(uM)?vSupervisao():vPainel();
   html=html.replace(/<div><a href="[^"]*" class="small">← [^<]*<\/a>(<div class="eyebrow" style="margin-top:8px">)?/g,(m0,g)=>g?'<div><div class="eyebrow">':'<div>');
   $('#app').innerHTML=html;
   if(r==='lista')aplicarFiltro();
@@ -1191,6 +1260,9 @@ document.addEventListener('click',async e=>{
   if(act==='tab'){ptsTab.tab=b.dataset.tab;render();return}
   if(act==='ped-encaminhar'){encaminhando=b.dataset.id;render();return}
   if(act==='ped-enc-cancelar'){encaminhando=null;render();return}
+  if(act==='cobrar'||act==='cobrar-copiar'){const pc=ptsById(b.dataset.pts),pid=b.dataset.para,tipo=b.dataset.tipo,k=b.dataset.area;if(!pc)return;const txt=txtCob(tipo,k);
+    if(act==='cobrar'){S.cobrancas=S.cobrancas||[];S.cobrancas.push({id:uid()+uid(),ptsId:pc.id,deId:S.currentUser,paraId:pid,tipo,area:k,texto:txt,em:nowISO()});hist(pc,me().nome+' ('+(ehCoord(me())?'coordenação':ehSup(me())?'supervisão':'responsável')+') cobrou '+(prof(pid)?.nome||'')+': '+txt.charAt(0).toLowerCase()+txt.slice(1));save(true);render();toast('Cobrança enviada. Ela aparece no Início de '+(prof(pid)?.nome||'')+' até a pendência ser resolvida.');return}
+    const t=textoCob(pc,pid,txt);try{await navigator.clipboard.writeText(t);toast('Mensagem copiada. Cole no WhatsApp.')}catch(err){toast('Não foi possível copiar. Mensagem: '+t.split('\n')[1])}return}
   if(act==='ped-cobrar'){const x=pedById(b.dataset.id);x.cobrancas=x.cobrancas||[];x.cobrancas.push(nowISO());x.historico.push({em:nowISO(),texto:me().nome+' cobrou a abertura'});save(true);render();toast('Cobrança registrada. Aparece no painel de '+(prof(x.destinoId)?.nome||'')+'. Se quiser, copie a mensagem para o WhatsApp.');return}
   if(act==='ped-copiar'){const x=pedById(b.dataset.id);const t=textoCobranca(x);try{await navigator.clipboard.writeText(t);toast('Mensagem copiada. Cole no WhatsApp.')}catch(err){const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('aria-label','Mensagem para copiar');b.replaceWith(ta);ta.select();toast('Selecione e copie o texto.')}return}
   if(act==='ped-cancelar'){if(b.dataset.ok){S.pedidos=S.pedidos.filter(x=>x.id!==b.dataset.id);save(true);render();toast('Pedido cancelado.')}else{b.dataset.ok='1';b.textContent='Clique de novo para cancelar'}return}
@@ -1261,7 +1333,7 @@ document.addEventListener('submit',e=>{
   if(f.id==='form-encaminhar'){const x=pedById(f.dataset.id);const novo=$('#enc-para').value,mot=$('#enc-mot').value.trim();const ant=prof(x.destinoId)?.nome||'';x.destinoId=novo;x.historico.push({em:nowISO(),texto:ant+' encaminhou para '+(prof(novo)?.nome||'')+(mot?': '+mot:'')});if(mot)x.motivo=(x.motivo?x.motivo+'\n\n':'')+'Encaminhado por '+ant+': '+mot;encaminhando=null;save(true);render();toast('Pedido encaminhado para '+(prof(novo)?.nome||'')+'.');return}
   if(f.id==='form-verif'){verificar($('#v-cod').value).then(h=>{verifRes=h;$('#verif-res').innerHTML=h});return}
   if(f.id==='form-msg'){const p=ptsById(f.dataset.id),t=$('#msg-txt').value.trim();if(!t)return;p.mensagens.push({id:uid(),autorId:S.currentUser,texto:t,em:nowISO()});save(true);render();setTimeout(()=>$('#msg-txt')?.focus(),0)}
-  if(f.id==='form-prof'){const nome=$('#np-nome').value.trim();if(!nome){const er=$('#np-err');er.textContent='Informe o nome.';er.hidden=false;return}S.profs.push({id:uid(),nome,area:$('#np-area').value,registro:$('#np-reg').value.trim()});save(true);render();toast(nome+' cadastrado(a).')}
+  if(f.id==='form-prof'){const nome=$('#np-nome').value.trim();if(!nome){const er=$('#np-err');er.textContent='Informe o nome.';er.hidden=false;return}S.profs.push({id:uid(),nome,area:$('#np-area').value,registro:$('#np-reg').value.trim(),papel:$('#np-papel')?.value||'prof'});save(true);render();toast(nome+' cadastrado(a).')}
   if(f.id==='form-pts'){
     const fd=new FormData(f);const g=k=>(fd.get(k)||'').toString().trim();
     const err=$('#form-err');
@@ -1716,11 +1788,11 @@ async function rpc(fn,args){
   if(!r.ok){const msg=(j&&(j.message||j.hint))||('erro '+r.status);if(/sessao_invalida/.test(msg)){srvSessaoExpirada();throw new Error('sessão expirada')}throw new Error(msg)}
   return j;
 }
-const ERROS={senha_curta:'A senha precisa ter pelo menos 8 caracteres.',senha_atual_incorreta:'A senha atual está incorreta.',sem_permissao:'Só a coordenação pode fazer isso.',arquivo_grande:'O arquivo é grande demais (máximo de 10 MB).',proprio_coord:'Você não pode tirar o próprio perfil de coordenação nem se desativar.',codigo_invalido:'Código incorreto ou expirado. Confira no aplicativo e tente de novo.',foto_invalida:'Essa imagem não pôde ser salva. Tente outra foto, em JPG ou PNG.',sem_configuracao:'Comece a configuração de novo.',nome_vazio:'Informe o nome.',email_invalido:'Informe um e-mail válido.'};
+const ERROS={senha_curta:'A senha precisa ter pelo menos 8 caracteres.',senha_atual_incorreta:'A senha atual está incorreta.',sem_permissao:'O seu perfil não tem permissão para isso.',arquivo_grande:'O arquivo é grande demais (máximo de 10 MB).',proprio_coord:'Você não pode tirar o próprio perfil de coordenação nem se desativar.',codigo_invalido:'Código incorreto ou expirado. Confira no aplicativo e tente de novo.',foto_invalida:'Essa imagem não pôde ser salva. Tente outra foto, em JPG ou PNG.',sem_configuracao:'Comece a configuração de novo.',nome_vazio:'Informe o nome.',email_invalido:'Informe um e-mail válido.'};
 const msgErro=e=>{const m=String(e&&e.message||e);for(const k in ERROS)if(m.includes(k))return ERROS[k];if(/duplicate key|pts_usuarios_email_key/.test(m))return 'Já existe um profissional com este e-mail.';return m};
 function srvMontar(c){
   const eu=c.eu,cfg=c.config||{};
-  S={currentUser:eu.id,flags:{ex4:true,ped1:true,rede1:true,diag1:true,ss1:true},lidos:{[eu.id]:c.lidos||{}},
+  S={currentUser:eu.id,flags:{ex4:true,ped1:true,rede1:true,diag1:true,ss1:true,perfis1:true},cobrancas:c.cobrancas||[],lidos:{[eu.id]:c.lidos||{}},
     profs:(c.usuarios||[]).filter(u=>u.ativo).map(u=>u.id===eu.id?{...u,pinHash:eu.pinHash||undefined,assinaturaImg:eu.assinaturaImg||undefined}:u),
     inativos:(c.usuarios||[]).filter(u=>!u.ativo),
     inst1:cfg.inst1??'Associação de Pais e Amigos dos Excepcionais – APAE',inst2:cfg.inst2??'Centro Especializado de Reabilitação – CER',metodoAss:cfg.metodoAss||'govbr',
@@ -1737,6 +1809,7 @@ function srvEntidades(){
     (historico||[]).forEach(h=>{if(!h.id)h.id=uid()+uid();put('hist:'+h.id,'hist',{id:h.id,pts:p.id},h)});
     Object.entries((gov&&gov.ass)||{}).forEach(([pr,g])=>put('gov:'+p.id+':'+pr,'gov',{pts:p.id,prof:pr},g));}
   (S.pedidos||[]).forEach(x=>put('ped:'+x.id,'ped',{id:x.id},x));
+  (S.cobrancas||[]).forEach(x=>put('cob:'+x.id,'cob',{id:x.id},x));
   (S.rede||[]).forEach(x=>put('rede:'+x.id,'rede',{id:x.id},x));
   ['inst1','inst2','metodoAss'].forEach(k=>put('cfg:'+k,'cfg',{id:k},S[k]));
   Object.entries((S.lidos||{})[S.currentUser]||{}).forEach(([pid,em])=>put('lido:'+pid,'lido',{pts:pid},em));
@@ -1752,7 +1825,7 @@ async function srvSync(){
   cur.forEach((v,key)=>{const o=srvSnap.get(key);if(!o||o.s!==v.s)ops.push({t:v.t,op:'up',k:v.k,d:v.d})});
   srvSnap.forEach((v,key)=>{if(!cur.has(key)&&['pts','gov','ped','rede'].includes(v.t))ops.push({t:v.t,op:'del',k:v.k})});
   if(!ops.length){srvStatus('Tudo salvo');return}
-  const ord={pts:0,extra:1,area:2,msg:3,hist:4,gov:5,ped:6,rede:7,cfg:8,lido:9,eu:10},w=o=>o.op==='del'&&o.t==='pts'?99:ord[o.t];
+  const ord={pts:0,extra:1,area:2,msg:3,hist:4,gov:5,ped:6,rede:7,cfg:8,lido:9,eu:10,cob:11},w=o=>o.op==='del'&&o.t==='pts'?99:ord[o.t];
   ops.sort((a,b)=>w(a)-w(b));
   srvSyncing=true;
   try{const r=await rpc('pts_salvar',{p_token:srvToken,p_ops:ops});const outros=r.versao>srvVersao+1;srvSnap=cur;srvVersao=r.versao;srvStatus('Tudo salvo');if(outros)setTimeout(()=>srvRecarregar(),50);
@@ -1857,10 +1930,10 @@ document.addEventListener('click',async e=>{
     const proprio=pr.id===S.currentUser;
     d.innerHTML=`<form class="login-card" id="form-editar-prof" data-id="${pr.id}" novalidate><h2>Editar profissional</h2>
       <label class="f" for="ep-nome">Nome<input type="text" id="ep-nome" value="${esc(pr.nome)}"></label>
-      <label class="f" for="ep-area">Área<select id="ep-area">${AREAS.map(x=>`<option value="${x.k}" ${x.k===pr.area?'selected':''}>${x.nome}</option>`).join('')}</select></label>
+      <label class="f" for="ep-area">Área<select id="ep-area">${AREAS.map(x=>`<option value="${x.k}" ${x.k===pr.area?'selected':''}>${x.nome}</option>`).join('')}<option value="ti" ${pr.area==='ti'?'selected':''}>Tecnologia da Informação</option></select></label>
       <label class="f" for="ep-reg">Registro profissional<input type="text" id="ep-reg" value="${esc(pr.registro||'')}"></label>
       <label class="f" for="ep-email">E-mail (login)<input type="text" id="ep-email" inputmode="email" value="${esc(pr.email||'')}"></label>
-      <label class="f" for="ep-papel">Perfil<select id="ep-papel" ${proprio?'disabled':''}><option value="prof" ${pr.papel!=='coord'?'selected':''}>Profissional</option><option value="coord" ${pr.papel==='coord'?'selected':''}>Coordenação</option></select>${proprio?'<span class="hint">Você não pode mudar o próprio perfil.</span>':''}</label>
+      <label class="f" for="ep-papel">Perfil<select id="ep-papel" ${proprio?'disabled':''}>${Object.entries(PAPEIS).filter(([k])=>k!=='coord'||ehCoord(me())).map(([k,v])=>`<option value="${k}" ${(pr.papel||'prof')===k?'selected':''}>${v}</option>`).join('')}</select>${proprio?'<span class="hint">Você não pode mudar o próprio perfil.</span>':''}</label>
       <p class="small muted" style="margin:0">Mudar a área não altera os PTS já abertos: confira a equipe deles se for preciso.</p>
       <p class="small" id="ep-err" style="color:var(--late);font-weight:600;margin:0" hidden></p>
       <div class="row"><button class="btn primary" type="submit">Salvar</button><button class="btn" type="button" data-srv="fechar">Cancelar</button></div></form>`;
@@ -1869,7 +1942,7 @@ document.addEventListener('click',async e=>{
     try{await rpc('pts_usuario_atualizar',{p_token:srvToken,p_id:id,p_dados:{senha:inp.value}});toast('Senha redefinida. Passe a nova senha para a pessoa.');render()}catch(x){toast(msgErro(x))}}
 },true);
 function srvPosRender(r){
-  const u=me();if(!u)return;const coord=u.papel==='coord';
+  const u=me();if(!u)return;const coord=u.papel==='coord',gest=coord||u.papel==='ti';
   const mA=r.match(/^(pts|ficha|editar)-(.+)$/);
   if(mA){const p=ptsById(mA[2]);
     if(!p){const ix=(S.indice||[]).find(x=>x.id===mA[2]);$('#app').innerHTML=`<div class="callout info"><div><b>${ix?'Você não faz parte da equipe deste PTS.':'PTS não encontrado.'}</b> ${ix?'Por proteção dos dados do paciente, cada profissional só vê os PTS em que é responsável ou atende o paciente. Peça para '+esc(prof(ix.respId)?.nome||'o responsável')+' incluir você na equipe.':''} <a href="#painel">Voltar ao início</a></div></div>`}
@@ -1885,9 +1958,9 @@ function srvPosRender(r){
   if(r==='equipe'){
     document.querySelectorAll('#app section').forEach(s=>{const h=s.querySelector('h2');if(h&&/Dados do protótipo/.test(h.textContent))s.remove()});
     const f=$('#form-prof');
-    if(f&&!coord){f.closest('section').innerHTML='<h2>Cadastrar profissional</h2><p class="small muted" style="margin:0">Só a coordenação cadastra e desativa profissionais.</p>'}
-    else if(f&&!$('#np-email')){const reg=$('#np-reg').closest('label');reg.insertAdjacentHTML('afterend',`<label class="f c2" for="np-email">E-mail (login)<input type="text" id="np-email" inputmode="email"></label><label class="f c2" for="np-senha">Senha inicial (8+)<input type="text" id="np-senha"></label><label class="f c2" for="np-papel">Perfil<select id="np-papel"><option value="prof">Profissional</option><option value="coord">Coordenação</option></select></label>`)}
-    document.querySelectorAll('[data-act=rm-prof]').forEach(b=>{if(!coord)b.remove();else{b.textContent='Desativar';const pr=prof(b.dataset.id);b.classList.add('sm');const bx=document.createElement('div');bx.className='row';bx.style.cssText='flex-basis:100%;gap:2px;margin-left:-9px';bx.innerHTML=`<button class="btn sm ghost" data-srv="editar" data-id="${b.dataset.id}">Editar</button><button class="btn sm ghost" data-srv="redefinir" data-id="${b.dataset.id}">Redefinir senha</button>`;b.before(bx);bx.appendChild(b);if(pr){const sub=b.closest('.spread')?.querySelector('.small');if(sub&&pr.email)sub.textContent=(pr.registro||'Sem registro')+' · '+pr.email+(pr.papel==='coord'?' · coordenação':'')+(pr.doisFatores?' · duas etapas ativa':'');if(pr.doisFatores&&pr.id!==u.id)bx.insertAdjacentHTML('beforeend',`<button class="btn sm ghost" data-srv="rm2fa" data-id="${pr.id}">Desligar duas etapas</button>`)}}});
+    if(f&&!gest){f.closest('section').innerHTML='<h2>Cadastrar profissional</h2><p class="small muted" style="margin:0">Só a coordenação e a TI cadastram e desativam profissionais.</p>'}
+    else if(f&&!$('#np-email')){const reg=$('#np-reg').closest('label');reg.insertAdjacentHTML('afterend',`<label class="f c2" for="np-email">E-mail (login)<input type="text" id="np-email" inputmode="email"></label><label class="f c2" for="np-senha">Senha inicial (8+)<input type="text" id="np-senha"></label>`)}
+    document.querySelectorAll('[data-act=rm-prof]').forEach(b=>{const alvo=prof(b.dataset.id);if(!gest||(!coord&&alvo&&alvo.papel==='coord'))b.remove();else{b.textContent='Desativar';const pr=prof(b.dataset.id);b.classList.add('sm');const bx=document.createElement('div');bx.className='row';bx.style.cssText='flex-basis:100%;gap:2px;margin-left:-9px';bx.innerHTML=`<button class="btn sm ghost" data-srv="editar" data-id="${b.dataset.id}">Editar</button><button class="btn sm ghost" data-srv="redefinir" data-id="${b.dataset.id}">Redefinir senha</button>`;b.before(bx);bx.appendChild(b);if(pr){const sub=b.closest('.spread')?.querySelector('.small');if(sub&&pr.email)sub.textContent=(pr.registro||'Sem registro')+' · '+pr.email+(pr.papel&&pr.papel!=='prof'?' · '+PAPEIS[pr.papel].toLowerCase():'')+(pr.doisFatores?' · duas etapas ativa':'');if(pr.doisFatores&&pr.id!==u.id)bx.insertAdjacentHTML('beforeend',`<button class="btn sm ghost" data-srv="rm2fa" data-id="${pr.id}">Desligar duas etapas</button>`)}}});
     if(!coord)document.querySelectorAll('[name=cfg-metodo],[data-cfg]').forEach(x=>x.disabled=true);
   }
 }
