@@ -33,7 +33,7 @@ footer a{color:var(--accent)}
 <header><div class="in">
   <div class="k">PTS Compartilhado</div>
   <h1>Tutoriais em vídeo</h1>
-  <p>Nove vídeos curtos, de cerca de 1 minuto cada, mostrando como usar o site. Todos usam a <a href="demonstracao.html">demonstração</a>, com pacientes fictícios.</p>
+  <p>Dez vídeos curtos, de cerca de 1 minuto cada, mostrando como usar o site. Todos usam a <a href="demonstracao.html">demonstração</a>, com pacientes fictícios.</p>
 </div></header>
 <main><div class="in grid" id="lista"></div></main>
 <footer>Hugo Pereira dos Santos Machado · Programa de Residência Multiprofissional em Reabilitação Física · <a href="./">Abrir o site</a></footer>
@@ -47,7 +47,8 @@ const V=[
  ['06-supervisao','Supervisão','Acompanhar a equipe, filtrar e cobrar pendências.'],
  ['07-coordenacao-e-ti','Coordenação e TI','Cadastrar profissionais e escolher o perfil de cada um.'],
  ['08-notificacoes-e-indicadores','Notificações e indicadores','O sininho de avisos e o painel de indicadores da coordenação e da supervisão.'],
- ['09-trocar-profissional','Trocar profissional','Quando o paciente muda de profissional numa área, como no rodízio de residentes.']];
+ ['09-trocar-profissional','Trocar profissional','Quando o paciente muda de profissional numa área, como no rodízio de residentes.'],
+ ['10-resultados-e-documentos','Resultados e documentos','Resultado dos objetivos, plano de cuidado para a família, carta de contrarreferência e relatório.']];
 document.getElementById('lista').innerHTML=V.map(([f,t,d],i)=>`<article class="card"><video controls preload="none" poster="tutoriais/${f}.jpg" src="tutoriais/${f}.mp4"></video><div class="t"><div class="n">Tutorial ${i+1}</div><h2>${t}</h2><p>${d}</p></div></article>`).join('');
 </script>
 </body>
