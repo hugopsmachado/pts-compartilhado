@@ -39,6 +39,7 @@ src/
     15-troca-profissional.js  troca de profissional numa área (rodízio), inclusive com PTS assinado
     16-filtros.js          filtros das listas (PTS, supervisão, pedidos, equipe): cada lista declara data-flt-lista e as linhas data-fr; a regra de cada tela fica em FLT_REGRAS
     17-bairros.js          74 bairros oficiais de Campo Grande, por região, e seus parcelamentos (fonte: Planurb); consulta de CEP (ViaCEP/BrasilAPI)
+    18-documentos.js       resultado dos objetivos por área (areas[k].resultado), cópia do PTS anterior na renovação (p.anterior), plano de cuidado para a família, carta de contrarreferência e relatório de indicadores em PDF
   demo.js / demo-inicio.js           versão de demonstração (dados no navegador)
   servidor.js / servidor-inicio.js   versão com login (Supabase)
 assets/    logos (usadas só na ficha impressa)

@@ -44,7 +44,12 @@ function indicadores(){
   // discussão
   const desde30=new Date(Date.now()-30*DIA).toISOString();
   const msgs=todos.flatMap(p=>(p.mensagens||[]).filter(m=>m.em>=desde30&&!String(m.texto||'').startsWith('Registro automático')));
-  return {area,areaFixa,todos,periodo,situacao,tAss,assinados,fechados,noPrazo,porArea,meses,atencao,renovarLogo,
+  // resultados dos objetivos registrados no período (com profissional escolhido, só a área dele)
+  const areaRes=area||(indFiltro.prof&&prof(indFiltro.prof)?prof(indFiltro.prof).area:'');
+  const resAreas=AREAS.filter(a=>!areaRes||a.k===areaRes).map(a=>{const rs=todos.map(p=>p.equipe[a.k]&&p.areas[a.k]?.resultado).filter(r=>r&&RES[r.v]&&(r.em||'')>=ini);
+    return {a,n:rs.length,sim:rs.filter(r=>r.v==='sim').length,parcial:rs.filter(r=>r.v==='parcial').length,nao:rs.filter(r=>r.v==='nao').length}});
+  const res={porArea:resAreas,n:resAreas.reduce((s,x)=>s+x.n,0),sim:resAreas.reduce((s,x)=>s+x.sim,0),parcial:resAreas.reduce((s,x)=>s+x.parcial,0),nao:resAreas.reduce((s,x)=>s+x.nao,0)};
+  return {res,area,areaFixa,todos,periodo,situacao,tAss,assinados,fechados,noPrazo,porArea,meses,atencao,renovarLogo,
     msgs:msgs.length,autores:new Set(msgs.map(m=>m.autorId)).size};
 }
 function barrasH(linhas,unidade){
@@ -64,11 +69,13 @@ function vIndicadores(){
     ${I.areaFixa?'':`<label class="f" for="ind-area">Área<select id="ind-area"><option value="">Todas</option>${AREAS.map(a=>`<option value="${a.k}" ${indFiltro.area===a.k?'selected':''}>${a.nome}</option>`).join('')}</select></label>`}
     ${(()=>{const vis=S.pts.filter(p=>podeVer(p,u)&&(!I.area||p.equipe[I.area]));const ids=vis.flatMap(p=>I.area?[p.equipe[I.area]]:AREAS.map(a=>p.equipe[a.k]));
       return `<label class="f" for="ind-prof">Profissional<select id="ind-prof">${fltProfs(ids,'Todos').map(o=>Array.isArray(o)?`<option value="">${o[1]}</option>`:`<optgroup label="${esc(o.g)}">${o.ops.map(([v,t])=>`<option value="${v}" ${indFiltro.prof===v?'selected':''}>${esc(t)}</option>`).join('')}</optgroup>`).join('')}</select></label>`})()}
+    <button class="btn primary" data-act="ind-pdf">Relatório (PDF)</button>
     <button class="btn" data-act="ind-csv">Baixar dados (CSV)</button>
    </div></div>
-  <div class="stats">
+  <div class="stats s5">
    <div class="stat"><span class="v">${fmtDias(mediana(I.tAss))}</span><span class="l">Dias, em mediana, da abertura à assinatura da família</span><span class="small muted">${I.assinados.length} PTS assinados ${per}</span></div>
    <div class="stat ${pct!=null&&pct<70?'alert':''}"><span class="v">${pct==null?'—':pct+'%'}</span><span class="l">Concluídos pela equipe dentro do prazo</span><span class="small muted">${I.noPrazo.length} de ${I.fechados.length} abertos ${per}</span></div>
+   <div class="stat"><span class="v">${I.res.n?Math.round(100*I.res.sim/I.res.n)+'%':'—'}</span><span class="l">Das áreas alcançaram os objetivos</span><span class="small muted">${I.res.n?`${I.res.sim} de ${I.res.n} avaliações ${per} · ${I.res.parcial} em parte`:'nenhum resultado registrado '+per}</span></div>
    <div class="stat ${I.situacao.atrasado?'alert':''}"><span class="v">${I.situacao.atrasado}</span><span class="l">Com preenchimento atrasado agora</span></div>
    <div class="stat ${I.situacao.renovar?'alert':''}"><span class="v">${I.situacao.renovar+I.renovarLogo.length}</span><span class="l">A renovar (vencidos ou nos próximos 30 dias)</span></div>
   </div>
@@ -80,15 +87,16 @@ function vIndicadores(){
    <section class="panel"><div class="panel-h"><h2>Tempo de preenchimento por área</h2><span class="small muted">dias, em média, da abertura à conclusão da área, ${per}</span></div><div class="panel-b">${barrasH(I.porArea.map(x=>({rot:x.a.nome,v:x.media==null?null:Math.max(x.media,0.01),txt:fmtDias(x.media)+(x.media!=null&&Math.round(x.media)===1?' dia':' dias'),sub:x.n?`${x.n} PTS`:''})))}</div></section>
    <section class="panel"><div class="panel-h"><h2>Áreas pendentes agora</h2><span class="small muted">PTS em andamento com a área ainda não concluída</span></div><div class="panel-b">${barrasH(I.porArea.map(x=>({rot:x.a.nome,v:x.pend,txt:String(x.pend)})))}</div></section>
   </div>
+<section class="panel"><div class="panel-h"><h2>Resultados dos objetivos por área</h2><span class="small muted">% das áreas que alcançaram os objetivos, ${per}</span></div><div class="panel-b">${I.res.n?barrasH(I.res.porArea.filter(x=>x.n).map(x=>({rot:x.a.nome,v:Math.round(100*x.sim/x.n),txt:Math.round(100*x.sim/x.n)+'%',sub:`${x.sim} de ${x.n}`}))):'<div class="empty" style="padding:18px">Nenhum resultado registrado no período. Cada área registra o resultado no PTS assinado, antes da renovação.</div>'}</div></section>
   <section class="panel"><div class="panel-h"><h2>Pedem atenção</h2><span class="small muted">prazo vencido, renovação vencida ou nos próximos 30 dias</span></div>
    ${I.atencao.length+I.renovarLogo.length?`<div class="tbl-wrap"><table><thead><tr><th>Paciente</th><th>Responsável</th><th>Situação</th><th style="width:120px">Prazo / renovação</th></tr></thead><tbody>${[...I.atencao,...I.renovarLogo].map(linhaPTS).join('')}</tbody></table></div>`:'<div class="empty">Nenhum PTS pedindo atenção.</div>'}
   </section>
   <p class="small muted">Discussão nos últimos 30 dias: ${I.msgs} mensage${I.msgs===1?'m':'ns'} de ${I.autores} profissiona${I.autores===1?'l':'is'}. Os indicadores contam só o que foi feito pelo site, a partir da data de implantação.</p>`}
 function csvIndicadores(){
   const I=indicadores(),q=v=>{const s=String(v??'');return /[";\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
-  const cab=['prontuario','situacao','aberto_em','prazo','assinado_em','encerrado_em','dias_ate_assinatura',...AREAS.map(a=>'concluido_'+a.k)];
+  const cab=['prontuario','situacao','aberto_em','prazo','assinado_em','encerrado_em','dias_ate_assinatura',...AREAS.map(a=>'concluido_'+a.k),...AREAS.map(a=>'resultado_'+a.k)];
   const linhas=I.todos.map(p=>[p.prontuario,status(p).t,(p.criadoEm||'').slice(0,10),p.prazo||'',(p.assinadoEm||'').slice(0,10),(p.encerradoEm||'').slice(0,10),
-    p.assinadoEm&&p.criadoEm?Math.round(diasEntre(p.criadoEm,dataPTS(p.assinadoEm))):'',...AREAS.map(a=>!p.equipe[a.k]?'nao_se_aplica':(p.areas[a.k]?.concluidoEm||'').slice(0,10))]);
+    p.assinadoEm&&p.criadoEm?Math.round(diasEntre(p.criadoEm,dataPTS(p.assinadoEm))):'',...AREAS.map(a=>!p.equipe[a.k]?'nao_se_aplica':(p.areas[a.k]?.concluidoEm||'').slice(0,10)),...AREAS.map(a=>!p.equipe[a.k]?'nao_se_aplica':({sim:'alcancado',parcial:'em_parte',nao:'nao_alcancado'})[p.areas[a.k]?.resultado?.v]||'')]);
   return '﻿'+[cab,...linhas].map(l=>l.map(q).join(';')).join('\n')}
 document.addEventListener('change',e=>{
   if(e.target.id==='ind-per'){indFiltro.meses=+e.target.value;render()}

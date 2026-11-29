@@ -272,3 +272,21 @@ test('troca de profissional: quem sai troca a própria área; não troca a de ou
   const v = (await carregar(quem)).pts.map((x) => x.dados.id);
   if (!Object.values(f.equipe).includes(pid) && f.respId !== pid) assert.ok(!v.includes(id));
 });
+
+test('resultado dos objetivos: só a própria área (ou responsável/coordenação) registra', async () => {
+  const id = 'ex3';
+  const d = await cab(id);
+  const [area, pid] = Object.entries(d.equipe).find(([, v]) => v && v !== d.respId);
+  const quem = Object.keys(U).find((q) => U[q].id === pid);
+  const outro = Object.keys(U).find((q) => U[q].papel === 'prof' && U[q].id !== pid && U[q].id !== d.respId && Object.values(d.equipe).includes(U[q].id));
+  const atual = (await c.query('select dados from public.pts_areas where pts_id=$1 and area=$2', [id, area])).rows[0]?.dados || {};
+  const res = { v: 'parcial', obs: 'teste', em: '2026-11-29T12:00:00Z', por: pid };
+  const r1 = await salvar(outro, [{ t: 'area', op: 'up', k: { pts: id, area }, d: { ...atual, resultado: { ...res, por: U[outro].id, v: 'nao' } } }]);
+  assert.equal(r1.rejeitadas.length, 1, 'outro membro não grava o resultado de uma área que não é dele');
+  await salvar('marta', [{ t: 'area', op: 'up', k: { pts: id, area }, d: { ...atual, resultado: { ...res, v: 'nao' } } }]);
+  const r2 = await salvar(quem, [{ t: 'area', op: 'up', k: { pts: id, area }, d: { ...atual, resultado: res } }]);
+  assert.equal(r2.rejeitadas.length, 0);
+  const salvo = (await c.query('select dados from public.pts_areas where pts_id=$1 and area=$2', [id, area])).rows[0].dados;
+  assert.equal(salvo.resultado.v, 'parcial', 'a supervisão não altera; o profissional da área grava');
+  assert.equal(salvo.objetivos, atual.objetivos, 'os objetivos continuam os mesmos');
+});

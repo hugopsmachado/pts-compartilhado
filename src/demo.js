@@ -4,6 +4,8 @@ function save(now){clearTimeout(saveT);const f=()=>{try{localStorage.setItem(KEY
 function migracoesDemo(){
 if(!S.flags.residentes1){const ad=(id,nome,area,registro)=>{if(!S.profs.some(x=>x.id===id))S.profs.push({id,nome,area,registro})};ad('p11','Joana Prado','fono','CRFa 0-00002');ad('p12','Tiago Moura','fisio','CREFITO 000003-F');S.flags.residentes1=true;save(true)}
 if(!S.flags.hist1){const ja=new Set(S.pts.map(p=>p.id));historicoDemo().forEach(p=>{if(!ja.has(p.id))S.pts.push(p)});S.flags.hist1=true;save(true)}
+// resultados dos objetivos nos PTS históricos assinados (para o indicador ter dados)
+if(!S.flags.res1){const V=['sim','sim','parcial','sim','nao','sim','parcial','sim'];let n=0;S.pts.filter(p=>/^h\d+$/.test(p.id)&&p.assinadoEm).forEach((p,i)=>{AREAS.forEach((a,j)=>{if(!p.equipe[a.k])return;const ar=p.areas[a.k]||(p.areas[a.k]=novaArea());if(ar.resultado)return;const t=Math.min(Date.now()-86400000*(3+((i+j)%20)),Date.parse(p.assinadoEm.length<=10?p.assinadoEm+'T12:00:00':p.assinadoEm)+86400000*300);ar.resultado={v:V[(i*3+j)%V.length],obs:'',em:new Date(t).toISOString(),por:p.equipe[a.k]};n++})});S.flags.res1=true;if(n)save(true)}
 (S.pts||[]).forEach(normalizarPTS);
 if(!S.flags.m2){const novos=Object.fromEntries(seed().pts.map(x=>[x.id,x]));const e4=exemploAssinar();novos.ex4=e4;
   S.pts=S.pts.map(p=>{if(novos[p.id]&&S.profs.some(x=>x.id==='p1'))return novos[p.id];

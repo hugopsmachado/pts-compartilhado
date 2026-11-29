@@ -490,3 +490,20 @@ button.stat{font:inherit;color:inherit}
 .flt-pill:hover{filter:brightness(.95)}
 .flt-pill.on{box-shadow:0 0 0 2px var(--late)}
 @media (max-width:700px){.flt-f{flex:1 1 45%}.flt-q{flex-basis:100%}.flt-q input,.flt-f select{width:100%;max-width:none}.flt-fim{margin-left:0;flex-basis:100%}}
+
+/* resultados dos objetivos */
+.area-res{display:flex;flex-direction:column;gap:6px;padding:10px 16px;border-top:1px dashed var(--line);background:color-mix(in srgb,var(--accent) 4%,transparent)}
+.area-res.pend{background:color-mix(in srgb,#d98a1c 7%,transparent)}
+.area-res .lb{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.area-res .f{max-width:620px}
+details.ant{margin:0 0 4px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2,rgba(127,140,160,.06))}
+details.ant summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;cursor:pointer;font-size:13px;font-weight:600}
+details.ant .ant-b{padding:0 12px 10px;font-size:13px}details.ant .ant-b p{margin:2px 0 8px;white-space:pre-wrap;color:var(--muted)}
+/* menu de documentos do PTS */
+details.menu-doc{position:relative}details.menu-doc>summary{list-style:none;cursor:pointer}details.menu-doc>summary::-webkit-details-marker{display:none}
+details.menu-doc>summary::after{content:"▾";margin-left:6px;font-size:11px}
+.menu-doc-l{position:absolute;right:0;top:calc(100% + 6px);z-index:30;display:flex;flex-direction:column;align-items:stretch;min-width:280px;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.menu-doc-l .btn{justify-content:flex-start;text-align:left;width:100%}
+.carta-lk{display:inline-block;margin-top:3px}
+.stats.s5{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media (max-width:900px){.stats.s5{grid-template-columns:1fr 1fr}}

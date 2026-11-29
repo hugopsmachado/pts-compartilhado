@@ -117,6 +117,36 @@ describe('demonstração', () => {
     await fechar(pg);
   });
 
+  test('resultado dos objetivos, renovação com o PTS anterior e os novos PDFs', async () => {
+    const pg = await abrir(URL_DEMO);
+    const baixar = async (fn) => { const [d] = await Promise.all([pg.waitForEvent('download'), fn()]); return d.suggestedFilename(); };
+    await comoDemo(pg, 'p1');
+    await ir(pg, '#pts-ex3');
+    await pg.click('#area-fisio [data-act=res-escolher][data-v=sim]');
+    await pg.fill('#res-obs-fisio', 'equilíbrio melhorou');
+    await pg.click('#area-fisio [data-act=res-salvar]'); await pg.waitForTimeout(300);
+    assert.match(await pg.textContent('#area-fisio .area-res'), /Alcançados.*equilíbrio melhorou/s);
+    // outra área não pode registrar pela fisioterapia
+    assert.equal(await pg.locator('#area-nutri [data-act=res-escolher]').count(), 0);
+    await comoDemo(pg, 'p5');
+    await ir(pg, '#pts-ex3');
+    await pg.click('[data-act=renovar]'); await pg.waitForTimeout(500);
+    const novo = (await pg.evaluate(() => location.hash)).replace('#editar-', '');
+    await ir(pg, '#pts-' + novo);
+    assert.match(await pg.textContent('#area-fisio details.ant'), /Alcançados/);
+    await pg.click('details.menu-doc summary');
+    assert.match(await baixar(() => pg.click('[data-act=plano-familia]')), /^Plano_de_cuidado_.*\.pdf$/);
+    await ir(pg, '#carta-' + novo);
+    await pg.fill('#ct-nome', 'UBS Teste');
+    assert.match(await baixar(() => pg.click('#form-carta [type=submit]')), /^Carta_contrarreferencia_UBS_Teste_.*\.pdf$/);
+    await comoDemo(pg, 'p10');
+    await ir(pg, '#indicadores');
+    assert.match(await pg.textContent('.stats'), /alcançaram os objetivos/);
+    assert.match(await baixar(() => pg.click('[data-act=ind-pdf]')), /^Relatorio_indicadores_PTS_.*\.pdf$/);
+    assert.deepEqual(pg.erros, []);
+    await fechar(pg);
+  });
+
   test('abrir um PTS novo', async () => {
     const pg = await abrir(URL_DEMO);
     await ir(pg, '#novo');

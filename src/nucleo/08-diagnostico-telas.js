@@ -12,7 +12,7 @@ function vDiag(p){
     <td class="ck"><input type="checkbox" data-fam="${f.id}" data-k="falecido" ${f.falecido?'checked':''} aria-label="Falecido" ${dis}></td>
     <td class="act">${ed?`<button class="btn sm ghost" data-dx="famrm" data-id="${f.id}" aria-label="Remover">Remover</button>`:''}</td></tr>`).join('');
   const redeRows=d.rede.map(r=>`<tr><td><select data-rd="${r.id}" data-k="tipo" aria-label="Tipo" ${dis}>${TIPOS_REDE.map(t=>`<option ${r.tipo===t?'selected':''}>${t}</option>`).join('')}</select></td>
-    <td><input type="text" data-rd="${r.id}" data-k="nome" value="${esc(r.nome)}" aria-label="Nome" ${ro}>${r.endereco?`<span class="sub">${esc(r.endereco)}${r.bairro?' – '+esc(r.bairro):''}</span>`:''}</td>
+    <td><input type="text" data-rd="${r.id}" data-k="nome" value="${esc(r.nome)}" aria-label="Nome" ${ro}>${r.nome?`<a class="small carta-lk" href="#carta-${p.id}" data-carta-srv="${r.id}">Carta de contrarreferência</a>`:''}${r.endereco?`<span class="sub">${esc(r.endereco)}${r.bairro?' – '+esc(r.bairro):''}</span>`:''}</td>
     <td><input type="text" data-rd="${r.id}" data-k="telefone" value="${esc(r.telefone||'')}" aria-label="Telefone" ${ro}></td>
     <td><select data-rd="${r.id}" data-k="vinculo" aria-label="Vínculo" ${dis}>${VINC.map(([k,t])=>`<option value="${k}" ${r.vinculo===k?'selected':''}>${t}</option>`).join('')}</select></td>
     <td><input type="text" data-rd="${r.id}" data-k="obs" value="${esc(r.obs||'')}" placeholder="Ex.: acompanha vacinação" aria-label="Observação" ${ro}></td>
