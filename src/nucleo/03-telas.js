@@ -134,6 +134,7 @@ function vPedir(){
 function vPedidos(){
   const ord=[...S.pedidos].sort((a,b)=>(a.status==='aguardando'?0:1)-(b.status==='aguardando'?0:1)||(a.criadoEm<b.criadoEm?-1:1));
   const ag=S.pedidos.filter(x=>x.status==='aguardando'),T='pedidos';
+  const podeAbrir=!ehSup(me())&&!ehTI(me());
   return `<div class="spread"><div><div class="eyebrow">Pedidos de abertura</div><h1>Pacientes aguardando PTS</h1><p class="muted" style="margin:4px 0 0">${ag.length} aguardando${ag.filter(pedAtrasado).length?', '+ag.filter(pedAtrasado).length+' há 7 dias ou mais':''}. Visível para toda a equipe e a coordenação.</p></div><button class="btn" data-go="pedir">Pedir abertura de PTS</button></div>
   <section class="panel" data-flt-lista="${T}">
   ${S.pedidos.length?`<div class="flt-bar">
@@ -145,7 +146,7 @@ function vPedidos(){
    ${fltRodape(T)}
   </div>`:''}
   <div class="tbl-wrap"><table><thead><tr><th>Paciente</th><th>Pedido por</th><th>Quem deve abrir</th><th>Pedido em</th><th>Cobranças</th><th>Situação</th></tr></thead><tbody>
-  ${ord.map(x=>{const de=prof(x.solicitanteId),para=prof(x.destinoId);return `<tr data-fr data-q="${esc(fltNorm(x.nome+' '+(x.prontuario||'')))}" data-st="${x.status}" data-late="${pedAtrasado(x)?'1':''}" data-para="${x.destinoId||''}" data-de="${x.solicitanteId||''}" data-cri="${(x.criadoEm||'').slice(0,10)}" ${x.ptsId?`data-go="pts-${x.ptsId}"`:''} style="${x.ptsId?'':'cursor:default'}"><td><b>${esc(x.nome)}</b><div class="small muted">${x.prontuario?'Prontuário '+esc(x.prontuario):''}</div></td><td><span class="chip a-${de?.area}">${esc(de?.nome||'—')}</span></td><td>${esc(para?.nome||'—')}</td><td class="num">${fmtD(x.criadoEm)}</td><td class="num">${(x.cobrancas||[]).length||'—'}</td><td>${reqStatus(x)}</td></tr>`}).join('')||'<tr><td colspan="6" class="muted">Nenhum pedido.</td></tr>'}
+  ${ord.map(x=>{const de=prof(x.solicitanteId),para=prof(x.destinoId);return `<tr data-fr data-q="${esc(fltNorm(x.nome+' '+(x.prontuario||'')))}" data-st="${x.status}" data-late="${pedAtrasado(x)?'1':''}" data-para="${x.destinoId||''}" data-de="${x.solicitanteId||''}" data-cri="${(x.criadoEm||'').slice(0,10)}" ${x.ptsId?`data-go="pts-${x.ptsId}" title="Ver o PTS"`:podeAbrir&&x.status==='aguardando'?`data-go="novo-${x.id}" title="Abrir o PTS deste paciente"`:''} style="${x.ptsId||(podeAbrir&&x.status==='aguardando')?'':'cursor:default'}"><td><b>${esc(x.nome)}</b><div class="small muted">${x.prontuario?'Prontuário '+esc(x.prontuario):''}</div></td><td><span class="chip a-${de?.area}">${esc(de?.nome||'—')}</span></td><td>${esc(para?.nome||'—')}</td><td class="num">${fmtD(x.criadoEm)}</td><td class="num">${(x.cobrancas||[]).length||'—'}</td><td>${reqStatus(x)}${podeAbrir&&x.status==='aguardando'?' <span class="small" style="color:var(--accent);font-weight:600;white-space:nowrap">Abrir PTS →</span>':''}</td></tr>`}).join('')||'<tr><td colspan="6" class="muted">Nenhum pedido.</td></tr>'}
   </tbody></table><div class="empty" data-flt-vazio hidden>Nenhum pedido com esses filtros.</div></div></section>`;
 }
 function vForm(p,ped){
